@@ -28,6 +28,7 @@ import {
   Bell,
   Clock,
   Calendar,
+  Snowflake,
 } from 'lucide-react';
 
 export default function CommitmentsPage() {
@@ -554,44 +555,83 @@ export default function CommitmentsPage() {
               {debts.map((d: any) => {
                 const isPaid = d.isPaidOff || Number(d.remainingAmount) <= 0;
                 const strategy = d.mitigationStrategy || 'CUSTOM';
+                const hasLinkedCard = Boolean(d.accountId || d.account);
 
-                let strategyBadge = {
+                let strategyBadge: { label: string; color: string; icon?: 'zap' | 'snowflake' } = {
                   label: 'Personalizado',
                   color: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30',
                 };
                 if (strategy === 'AVALANCHE') {
                   strategyBadge = {
-                    label: '⚡ Avalancha',
+                    label: 'Avalancha',
                     color: 'text-rose-300 bg-rose-500/10 border-rose-500/30',
+                    icon: 'zap',
                   };
                 } else if (strategy === 'SNOWBALL') {
                   strategyBadge = {
-                    label: '❄️ Bola de Nieve',
+                    label: 'Bola de Nieve',
                     color: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/30',
+                    icon: 'snowflake',
                   };
                 }
 
                 return (
                   <div
                     key={d.id}
-                    className={`mint-card p-5 space-y-4 relative border transition-all ${
+                    className={`mint-card overflow-hidden relative border transition-all ${
                       isPaid
                         ? 'border-emerald-500/40 bg-gradient-to-br from-[#101A36] to-emerald-950/20'
-                        : 'border-[#1E2B4D] hover:border-rose-500/40'
+                        : 'border-[var(--border)] hover:border-rose-500/40'
                     }`}
                   >
+                    {/* Realistic Metallic Card Strip Header when linked to a Credit Card */}
+                    {hasLinkedCard && (
+                      <div
+                        style={{
+                          background: 'linear-gradient(135deg, #171618 0%, #26221C 55%, #0E0D0E 100%)',
+                          borderColor: 'rgba(245, 158, 11, 0.30)',
+                        }}
+                        className="hq-real-card rounded-none rounded-t-2xl border-b px-4 py-2.5 flex items-center justify-between gap-2 pr-20"
+                      >
+                        <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+                          <svg viewBox="0 0 28 20" className="w-6 h-4.5 shrink-0" aria-hidden="true">
+                            <rect x="0.5" y="0.5" width="27" height="19" rx="3.5" fill="#F59E0B" fillOpacity="0.88" stroke="rgba(0,0,0,0.4)" />
+                            <path d="M0.5 7H9M0.5 13H9M19 7H27.5M19 13H27.5M9 0.5V19.5M19 0.5V19.5" stroke="rgba(0,0,0,0.35)" strokeWidth="0.9" fill="none" />
+                          </svg>
+                          <div className="min-w-0">
+                            <span className="text-[11px] font-bold hq-card-text-primary truncate block">
+                              {d.account?.name || 'Tarjeta Vinculada'}
+                            </span>
+                            <span className="text-[9px] uppercase tracking-wider hq-card-text-subtle block">
+                              Tarjeta de Crédito • Compromiso
+                            </span>
+                          </div>
+                        </div>
+                        <CreditCard className="w-4 h-4 text-amber-300/80 relative z-10 shrink-0" />
+                      </div>
+                    )}
+
+                    <div className="p-5 space-y-4 relative">
                     {/* Botones de acción superiores */}
-                    <div className="absolute top-3.5 right-3.5 flex items-center gap-1">
+                    <div className={`absolute right-3.5 flex items-center gap-1 z-20 ${hasLinkedCard ? '-top-8.5' : 'top-3.5'}`}>
                       <button
                         onClick={() => handleOpenEditDebt(d)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-300 hover:bg-[#162347] transition-colors cursor-pointer"
+                        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          hasLinkedCard
+                            ? 'bg-black/35 text-white/80 hover:text-amber-300 hover:bg-black/55'
+                            : 'text-slate-400 hover:text-emerald-300 hover:bg-[var(--surface-hover)]'
+                        }`}
                         title="Editar plan de deuda"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteDebt(d.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-[#162347] transition-colors cursor-pointer"
+                        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          hasLinkedCard
+                            ? 'bg-black/35 text-white/80 hover:text-rose-300 hover:bg-black/55'
+                            : 'text-slate-400 hover:text-rose-400 hover:bg-[var(--surface-hover)]'
+                        }`}
                         title="Eliminar deuda"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -599,15 +639,17 @@ export default function CommitmentsPage() {
                     </div>
 
                     {/* Cabecera de la Deuda */}
-                    <div className="pr-16 space-y-1">
+                    <div className={`${hasLinkedCard ? '' : 'pr-16'} space-y-1`}>
                       <h3 className="text-sm font-semibold text-slate-100 truncate">{d.contactName}</h3>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`text-[10px] font-bold border px-2 py-0.5 rounded-full ${strategyBadge.color}`}
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold border px-2 py-0.5 rounded-full ${strategyBadge.color}`}
                         >
-                          {strategyBadge.label}
+                          {strategyBadge.icon === 'zap' && <Zap className="w-2.5 h-2.5" />}
+                          {strategyBadge.icon === 'snowflake' && <Snowflake className="w-2.5 h-2.5" />}
+                          <span>{strategyBadge.label}</span>
                         </span>
-                        {(d.accountId || d.account) && (
+                        {hasLinkedCard && (
                           <span className="text-[10px] font-bold text-sky-300 bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
                             <CreditCard className="w-3 h-3 text-sky-400" />
                             Tarjeta: {d.account?.name || 'Tarjeta Vinculada'}
@@ -772,6 +814,7 @@ export default function CommitmentsPage() {
                           <span>+ Abonar a Deuda</span>
                         </button>
                       )}
+                    </div>
                     </div>
                   </div>
                 );

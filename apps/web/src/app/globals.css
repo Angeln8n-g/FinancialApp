@@ -33,6 +33,13 @@
   --card-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.40);
   --modal-backdrop: rgba(10, 17, 40, 0.88);
   --input-bg: #0A1128;
+  --surface-elevated: #142042;
+  --surface-glass: rgba(16, 26, 54, 0.78);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --glow-primary: rgba(16, 185, 129, 0.16);
+  --glow-secondary: rgba(56, 189, 248, 0.10);
+  --card-shine: rgba(255, 255, 255, 0.14);
+  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 70%);
 }
 
 /* --------------------------------------------------------------------------
@@ -62,6 +69,13 @@
   --card-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.48);
   --modal-backdrop: rgba(18, 15, 13, 0.90);
   --input-bg: #120F0D;
+  --surface-elevated: #221C18;
+  --surface-glass: rgba(26, 22, 19, 0.82);
+  --hairline: rgba(253, 251, 247, 0.07);
+  --glow-primary: rgba(245, 158, 11, 0.16);
+  --glow-secondary: rgba(16, 185, 129, 0.09);
+  --card-shine: rgba(253, 211, 77, 0.16);
+  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(245, 158, 11, 0.12), transparent 70%);
 }
 
 /* --------------------------------------------------------------------------
@@ -91,6 +105,13 @@
   --card-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.48);
   --modal-backdrop: rgba(20, 16, 15, 0.90);
   --input-bg: #14100F;
+  --surface-elevated: #261E1C;
+  --surface-glass: rgba(30, 24, 22, 0.82);
+  --hairline: rgba(250, 245, 240, 0.07);
+  --glow-primary: rgba(234, 88, 12, 0.16);
+  --glow-secondary: rgba(245, 158, 11, 0.10);
+  --card-shine: rgba(253, 186, 116, 0.16);
+  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(234, 88, 12, 0.12), transparent 70%);
 }
 
 /* --------------------------------------------------------------------------
@@ -120,6 +141,13 @@
   --card-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.48);
   --modal-backdrop: rgba(15, 18, 15, 0.90);
   --input-bg: #0F120F;
+  --surface-elevated: #1E241E;
+  --surface-glass: rgba(23, 27, 23, 0.82);
+  --hairline: rgba(246, 248, 245, 0.07);
+  --glow-primary: rgba(234, 179, 8, 0.15);
+  --glow-secondary: rgba(34, 197, 94, 0.10);
+  --card-shine: rgba(253, 224, 71, 0.15);
+  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(234, 179, 8, 0.11), transparent 70%);
 }
 
 /* --------------------------------------------------------------------------
@@ -149,6 +177,13 @@
   --card-shadow: 0 2px 14px -2px rgba(60, 45, 30, 0.08), 0 1px 3px 0 rgba(60, 45, 30, 0.04);
   --modal-backdrop: rgba(28, 25, 23, 0.50);
   --input-bg: #FFFFFF;
+  --surface-elevated: #FAF8F3;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --hairline: rgba(255, 255, 255, 0.90);
+  --glow-primary: rgba(180, 83, 9, 0.10);
+  --glow-secondary: rgba(5, 150, 105, 0.08);
+  --card-shine: rgba(255, 255, 255, 0.22);
+  --ambient-top: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(180, 83, 9, 0.07), transparent 70%);
 }
 
 /* ==========================================================================
@@ -225,13 +260,76 @@ header {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 1rem;
-  box-shadow: var(--card-shadow);
+  box-shadow: inset 0 1px 0 var(--hairline), var(--card-shadow);
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mint-card-hover:hover {
   background-color: var(--surface-hover);
   border-color: var(--border-hover);
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* ==========================================================================
+   TARJETAS BANCARIAS REALISTAS (.hq-real-card)
+   ========================================================================== */
+.hq-real-card {
+  position: relative;
+  border-radius: 1.125rem;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 14px 28px -10px rgba(0, 0, 0, 0.45),
+    0 4px 10px -2px rgba(0, 0, 0, 0.28);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.hq-real-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    340px circle at var(--mx, 75%) var(--my, 20%),
+    var(--card-shine, rgba(255, 255, 255, 0.16)),
+    transparent 55%
+  );
+  opacity: 0.75;
+  transition: opacity 0.25s ease;
+  z-index: 1;
+}
+
+.hq-real-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.6) 0px,
+    rgba(255, 255, 255, 0.6) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 1;
+}
+
+.hq-real-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.40),
+    0 20px 36px -12px rgba(0, 0, 0, 0.58),
+    0 6px 14px -4px rgba(0, 0, 0, 0.34);
+}
+
+.hq-card-emboss {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
 }
 
 /* Botón con brillo de acento primario */
@@ -791,7 +889,9 @@ header {
 [data-theme="warm-ivory"] .bg-rose-600.text-white,
 [data-theme="warm-ivory"] .bg-blue-600 .text-white,
 [data-theme="warm-ivory"] .bg-blue-600.text-white,
-[data-theme="warm-ivory"] button.text-white {
+[data-theme="warm-ivory"] button.text-white,
+[data-theme="warm-ivory"] .glow-button,
+[data-theme="warm-ivory"] .glow-button * {
   color: #FFFFFF !important;
 }
 
@@ -833,6 +933,33 @@ header {
 [data-theme="warm-ivory"] textarea:focus {
   border-color: #B45309 !important;
   box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.20) !important;
+}
+
+/* Protección de tarjetas físicas oscuras dentro de Modo Claro (warm-ivory) */
+[data-theme="warm-ivory"] .hq-real-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 12px 26px -8px rgba(45, 32, 18, 0.28),
+    0 3px 8px -2px rgba(45, 32, 18, 0.16) !important;
+}
+
+[data-theme="warm-ivory"] .hq-real-card .hq-card-text-primary {
+  color: #FDFBF7 !important;
+}
+
+[data-theme="warm-ivory"] .hq-real-card .hq-card-text-muted {
+  color: rgba(253, 251, 247, 0.72) !important;
+}
+
+[data-theme="warm-ivory"] .hq-real-card .hq-card-text-subtle {
+  color: rgba(253, 251, 247, 0.56) !important;
+}
+
+[data-theme="warm-ivory"] .hq-real-card .hq-card-chip-badge {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #FDFBF7 !important;
 }
 
 /* --------------------------------------------------------------------------

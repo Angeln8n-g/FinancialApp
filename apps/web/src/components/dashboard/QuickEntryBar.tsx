@@ -2,14 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   Check,
   Zap,
   CornerDownLeft,
   Sparkles,
   Bot,
   SlidersHorizontal,
+  Folder,
+  CreditCard,
+  Users,
 } from 'lucide-react';
 import TelegramBotModal from '../modals/TelegramBotModal';
 
@@ -188,12 +189,12 @@ export default function QuickEntryBar({
 
   return (
     <>
-      <div className="bg-[#101A36] border border-[#1E2B4D] rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
+      <div className="mint-card p-4 sm:p-5 shadow-xl relative overflow-hidden">
         {/* Glow ambiental superior */}
         <div
           className={`absolute -top-12 left-1/4 w-96 h-24 blur-3xl pointer-events-none transition-colors duration-500 ${
             entryMode === 'SMART'
-              ? 'bg-emerald-500/10'
+              ? 'bg-[var(--glow-primary)]'
               : type === 'EXPENSE'
               ? 'bg-rose-500/10'
               : 'bg-emerald-500/10'
@@ -203,10 +204,10 @@ export default function QuickEntryBar({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Selector de Modo (Lenguaje Natural vs Manual) */}
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="p-1.5 rounded-lg bg-[var(--primary-muted)] text-[var(--primary)] border border-[var(--primary-border)]">
               <Zap className="w-4 h-4" />
             </span>
-            <div className="flex items-center bg-[#0A1128] p-1 rounded-xl border border-[#1E2B4D]">
+            <div className="flex items-center bg-[var(--input-bg)] p-1 rounded-xl border border-[var(--border)]">
               <button
                 type="button"
                 onClick={() => setEntryMode('SMART')}
@@ -255,7 +256,7 @@ export default function QuickEntryBar({
                 onChange={(e) => setSmartText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Escribe en lenguaje natural: ej. Almuerzo 14.50 tarjeta 50/50 o Gasolina 45"
-                className="w-full pl-4 pr-28 py-3 bg-[#0A1128] border border-[#1E2B4D] rounded-xl text-white placeholder-slate-500 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60 transition-all"
+                className="w-full pl-4 pr-28 py-3 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-slate-100 placeholder-slate-500 text-xs sm:text-sm font-medium focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-all"
               />
 
               <button
@@ -294,15 +295,18 @@ export default function QuickEntryBar({
                   {candidate.type === 'INCOME' ? '+' : '-'}${candidate.amount.toFixed(2)}
                 </span>
                 <span className="text-slate-300 font-medium">"{candidate.description}"</span>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  📁 {candidate.categoryName || 'General'}
+                <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  <Folder className="w-3 h-3" />
+                  <span>{candidate.categoryName || 'General'}</span>
                 </span>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
-                  💳 {candidate.accountName}
+                <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                  <CreditCard className="w-3 h-3" />
+                  <span>{candidate.accountName}</span>
                 </span>
                 {candidate.isShared && (
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
-                    🤝 50/50 Pareja
+                  <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
+                    <Users className="w-3 h-3" />
+                    <span>50/50 Pareja</span>
                   </span>
                 )}
               </div>

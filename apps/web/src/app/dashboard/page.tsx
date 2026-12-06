@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import KPICards from '@/components/dashboard/KPICards';
 import QuickEntryBar from '@/components/dashboard/QuickEntryBar';
 import CashFlowProjection from '@/components/dashboard/CashFlowProjection';
+import RealAccountCard from '@/components/cards/RealAccountCard';
 import TransactionModal from '@/components/modals/TransactionModal';
 import AccountModal from '@/components/modals/AccountModal';
 import EditAccountModal from '@/components/modals/EditAccountModal';
@@ -53,6 +55,10 @@ import {
   Target,
   X,
 } from 'lucide-react';
+
+const AmbientMeshBg = dynamic(() => import('@/components/visuals/AmbientMeshBg'), {
+  ssr: false,
+});
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -356,21 +362,6 @@ export default function DashboardPage() {
       setKidFeedback({ type: 'err', text: err?.message || 'No pudimos guardar en tu alcancía.' });
     } finally {
       setSavingToGoal(false);
-    }
-  };
-
-  const getAccountIcon = (type: string) => {
-    switch (type) {
-      case 'PAYROLL':
-        return <Briefcase className="w-4 h-4 text-emerald-400" />;
-      case 'CASH':
-        return <Banknote className="w-4 h-4 text-emerald-400" />;
-      case 'CREDIT_CARD':
-        return <CreditCard className="w-4 h-4 text-sky-400" />;
-      case 'SAVINGS':
-        return <PiggyBank className="w-4 h-4 text-amber-400" />;
-      default:
-        return <Landmark className="w-4 h-4 text-indigo-400" />;
     }
   };
 
@@ -1087,11 +1078,15 @@ export default function DashboardPage() {
       />
 
       <main className="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-6">
-        {/* Quick Actions Panel */}
-        <section className="mint-card p-5 sm:p-6 border border-[#1E2B4D] relative overflow-hidden bg-gradient-to-r from-[#101A36] via-[#121E40] to-[#101A36]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Quick Actions Panel with Ambient 3D Shader Backdrop */}
+        <section
+          data-gsap="reveal"
+          className="mint-card p-5 sm:p-6 border border-[#1E2B4D] relative overflow-hidden bg-gradient-to-r from-[#101A36] via-[#121E40] to-[#101A36]"
+        >
+          <AmbientMeshBg />
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-100 tracking-tight">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100 tracking-tight">
                 Control Financiero Familiar
               </h2>
               <p className="text-xs text-slate-400 mt-1">
@@ -1184,7 +1179,7 @@ export default function DashboardPage() {
         />
 
         {/* ⏰ Recordatorios de Pago */}
-        <div className="mint-card p-5 sm:p-6 space-y-4">
+        <div data-gsap="reveal" className="mint-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm sm:text-base font-semibold text-slate-100 flex items-center gap-2">
               <CalendarClock className="w-4 h-4 text-emerald-400" />
@@ -1251,7 +1246,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Accounts & Transactions Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div data-gsap="reveal" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Cuentas */}
           <div className="space-y-3">
             <div className="flex items-center justify-between pb-1">
@@ -1279,188 +1274,24 @@ export default function DashboardPage() {
                 </button>
               </div>
             ) : (
-              accounts.map((acc) => {
-                const isPayroll = acc.type === 'PAYROLL';
-                const isCreditCard = acc.type === 'CREDIT_CARD';
-                const hasPayrollConfig = isPayroll && acc.payrollAmount && Number(acc.payrollAmount) > 0;
-                const linkedDebt = acc.debts && acc.debts.length > 0 ? acc.debts[0] : null;
-
-                return (
-                  <div
+              <div className="space-y-3">
+                {accounts.map((acc) => (
+                  <RealAccountCard
                     key={acc.id}
-                    className={`mint-card p-3.5 space-y-2.5 transition-colors group border ${
-                      isPayroll
-                        ? 'border-emerald-500/30 bg-gradient-to-br from-[#101A36] to-emerald-950/15'
-                        : isCreditCard
-                        ? 'border-amber-500/30 bg-gradient-to-br from-[#101A36] to-amber-950/15'
-                        : 'border-[#1E2B4D] hover:border-[#2D3E6B]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${
-                          isPayroll
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-                            : isCreditCard
-                            ? 'bg-amber-500/15 border-amber-500/30 text-amber-400'
-                            : 'bg-[#162347] border-[#1E2B4D]'
-                        }`}>
-                          {getAccountIcon(acc.type)}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <p className="text-xs font-semibold text-slate-100">{acc.name}</p>
-                            {isPayroll && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                Nómina
-                              </span>
-                            )}
-                            {isCreditCard && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                                <CreditCard className="w-2.5 h-2.5" />
-                                Tarjeta • Deuda Vinculada
-                              </span>
-                            )}
-                            {acc.isChildAccount && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                                <ShieldCheck className="w-2.5 h-2.5" />
-                                Cuenta de Niño • {acc.parentalControls?.isFrozen ? 'Pausada' : 'Control Parental'}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[10px] text-slate-400 uppercase tracking-wider font-medium">
-                            {acc.isChildAccount
-                              ? `Niño: ${acc.childName || 'Hijo/a'} • Tutor: ${acc.parentEmail || ''}`
-                              : isPayroll
-                              ? 'Cuenta de Nómina'
-                              : isCreditCard
-                              ? 'Tarjeta de Crédito'
-                              : acc.type.replace('_', ' ')}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <div className="text-right">
-                          <p className={`text-sm font-bold tabular-nums ${Number(acc.balance) < 0 ? 'text-rose-400' : 'text-slate-100'}`}>
-                            ${Number(acc.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                          </p>
-                          <p className="text-[10px] text-slate-400">{acc.currency}</p>
-                        </div>
-
-                        <button
-                          onClick={() => {
-                            setSelectedAccountForEdit(acc);
-                            setShowEditAccountModal(true);
-                          }}
-                          className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg bg-[#162347] hover:bg-[#1D2D5A] text-slate-400 hover:text-emerald-300 border border-[#1E2B4D] transition-all cursor-pointer"
-                          title="Configurar cuenta"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Fila de detalles para cuenta de nómina */}
-                    {isPayroll && (
-                      <div className="pt-2 border-t border-[#1E2B4D]/60 flex items-center justify-between text-[11px]">
-                        <div className="text-slate-300 flex items-center gap-1.5">
-                          {hasPayrollConfig ? (
-                            <span>
-                              Fijo: <strong className="text-emerald-400 font-semibold tabular-nums">
-                                ${Number(acc.payrollAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                              </strong>{' '}
-                              <span className="text-slate-400">
-                                ({acc.payrollFrequency === 'BIWEEKLY' ? `quincenal • días ${acc.payrollDay1 || 15} y ${acc.payrollDay2 || 30}` : `mensual • día ${acc.payrollDay1 || 30}`})
-                              </span>
-                            </span>
-                          ) : (
-                            <span className="text-amber-400 font-medium">Sin monto fijo configurado</span>
-                          )}
-                        </div>
-
-                        {hasPayrollConfig && (
-                          <button
-                            onClick={() => handleManualPayrollDeposit(acc.id)}
-                            className="px-2 py-0.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold transition-all cursor-pointer shadow-xs"
-                            title="Abonar el sueldo de nómina en esta cuenta inmediatamente"
-                          >
-                            + Cobrar Nómina
-                          </button>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Fila de detalles para tarjeta de crédito con deuda vinculada */}
-                    {isCreditCard && linkedDebt && (
-                      <div className="pt-2 border-t border-[#1E2B4D]/60 space-y-2 text-[11px]">
-                        <div className="flex items-center justify-between text-slate-300">
-                          <span>
-                            Límite: <strong className="text-slate-100 font-semibold tabular-nums">
-                              ${Number(linkedDebt.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                            </strong>
-                          </span>
-                          <span className="text-rose-400 font-medium tabular-nums">
-                            Deuda: ${Number(linkedDebt.remainingAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                          </span>
-                        </div>
-
-                        {/* Barra de utilización de crédito */}
-                        <div className="space-y-0.5">
-                          <div className="flex justify-between text-[10px] text-slate-400">
-                            <span>
-                              Utilización: {Number(linkedDebt.totalAmount) > 0 ? Math.round((Number(linkedDebt.remainingAmount) / Number(linkedDebt.totalAmount)) * 100) : 0}%
-                            </span>
-                            {linkedDebt.minimumPayment && (
-                              <span className="tabular-nums">
-                                Mínimo: ${Number(linkedDebt.minimumPayment).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                              </span>
-                            )}
-                          </div>
-                          <div className="w-full h-1.5 rounded-full bg-[#0A1128] overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all duration-300 ${
-                                Number(linkedDebt.remainingAmount) / (Number(linkedDebt.totalAmount) || 1) > 0.7
-                                  ? 'bg-gradient-to-r from-amber-500 to-rose-500'
-                                  : 'bg-gradient-to-r from-emerald-500 to-amber-400'
-                              }`}
-                              style={{
-                                width: `${Math.min(100, Number(linkedDebt.totalAmount) > 0 ? Math.round((Number(linkedDebt.remainingAmount) / Number(linkedDebt.totalAmount)) * 100) : 0)}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
-                          <span>
-                            {linkedDebt.cutoffDay ? `Corte: día ${linkedDebt.cutoffDay}` : ''}
-                            {linkedDebt.cutoffDay && linkedDebt.paymentDueDay ? ' • ' : ''}
-                            {linkedDebt.paymentDueDay ? `Límite: día ${linkedDebt.paymentDueDay}` : ''}
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            <Link
-                              href="/dashboard/commitments"
-                              className="px-2 py-0.5 rounded-lg bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 hover:text-white border border-[#1E2B4D] transition-colors"
-                            >
-                              Detalles
-                            </Link>
-                            <button
-                              onClick={() => {
-                                setSelectedDebtForPay(linkedDebt);
-                                setShowPayDebtModal(true);
-                              }}
-                              className="px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold transition-all cursor-pointer shadow-xs"
-                              title="Abonar a esta tarjeta de crédito"
-                            >
-                              Abonar Tarjeta
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })
+                    account={acc}
+                    variant="full"
+                    onEdit={(selected) => {
+                      setSelectedAccountForEdit(selected);
+                      setShowEditAccountModal(true);
+                    }}
+                    onManualPayrollDeposit={handleManualPayrollDeposit}
+                    onPayDebt={(debt) => {
+                      setSelectedDebtForPay(debt);
+                      setShowPayDebtModal(true);
+                    }}
+                  />
+                ))}
+              </div>
             )}
           </div>
 

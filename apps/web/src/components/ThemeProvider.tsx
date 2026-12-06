@@ -15,6 +15,11 @@ export interface ThemeOption {
   accentHex: string;
   accentHoverHex: string;
   borderHex: string;
+  threePrimaryHex: string;
+  threeSecondaryHex: string;
+  threeBgHex: string;
+  threeFogHex: string;
+  threeMetalHex: string;
   isLight?: boolean;
 }
 
@@ -30,6 +35,11 @@ export const THEMES: ThemeOption[] = [
     accentHex: '#F59E0B',
     accentHoverHex: '#D97706',
     borderHex: '#362C24',
+    threePrimaryHex: '#F59E0B',
+    threeSecondaryHex: '#10B981',
+    threeBgHex: '#120F0D',
+    threeFogHex: '#1A1613',
+    threeMetalHex: '#D97706',
   },
   {
     id: 'warm-copper',
@@ -42,6 +52,11 @@ export const THEMES: ThemeOption[] = [
     accentHex: '#EA580C',
     accentHoverHex: '#C2410C',
     borderHex: '#42322E',
+    threePrimaryHex: '#EA580C',
+    threeSecondaryHex: '#F59E0B',
+    threeBgHex: '#14100F',
+    threeFogHex: '#1E1816',
+    threeMetalHex: '#FB923C',
   },
   {
     id: 'warm-olive',
@@ -54,6 +69,11 @@ export const THEMES: ThemeOption[] = [
     accentHex: '#EAB308',
     accentHoverHex: '#CA8A04',
     borderHex: '#353F35',
+    threePrimaryHex: '#EAB308',
+    threeSecondaryHex: '#22C55E',
+    threeBgHex: '#0F120F',
+    threeFogHex: '#171B17',
+    threeMetalHex: '#FACC15',
   },
   {
     id: 'warm-ivory',
@@ -66,6 +86,11 @@ export const THEMES: ThemeOption[] = [
     accentHex: '#B45309',
     accentHoverHex: '#92400E',
     borderHex: '#DCD3C3',
+    threePrimaryHex: '#B45309',
+    threeSecondaryHex: '#059669',
+    threeBgHex: '#EDE7DC',
+    threeFogHex: '#F6F3EC',
+    threeMetalHex: '#D97706',
     isLight: true,
   },
   {
@@ -79,6 +104,11 @@ export const THEMES: ThemeOption[] = [
     accentHex: '#10B981',
     accentHoverHex: '#059669',
     borderHex: '#1E2B4D',
+    threePrimaryHex: '#10B981',
+    threeSecondaryHex: '#38BDF8',
+    threeBgHex: '#0A1128',
+    threeFogHex: '#101A36',
+    threeMetalHex: '#34D399',
   },
 ];
 

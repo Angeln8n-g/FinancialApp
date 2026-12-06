@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import Logo from './Logo';
 import {
   LayoutDashboard,
@@ -480,6 +482,8 @@ export default function Navbar({
 }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -519,6 +523,50 @@ export default function Navbar({
 
   const navLinks = isChildAccount ? childNavLinks : adultNavLinks;
 
+  // GSAP Sliding Active Indicator Pill on desktop nav (Adult mode)
+  useGSAP(
+    () => {
+      if (isChildAccount) return;
+      const nav = navRef.current;
+      const pill = pillRef.current;
+      if (!nav || !pill) return;
+
+      const updatePill = (immediate = false) => {
+        const activeLink = nav.querySelector<HTMLElement>('[data-nav-active="true"]');
+        if (!activeLink) {
+          gsap.set(pill, { autoAlpha: 0 });
+          return;
+        }
+        const x = activeLink.offsetLeft;
+        const width = activeLink.offsetWidth;
+        if (immediate) {
+          gsap.set(pill, { x, width, autoAlpha: 1 });
+        } else {
+          gsap.to(pill, {
+            x,
+            width,
+            autoAlpha: 1,
+            duration: 0.28,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          });
+        }
+      };
+
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: reduce)', () => updatePill(true));
+      mm.add('(prefers-reduced-motion: no-preference)', () => updatePill(false));
+
+      const onResize = () => updatePill(true);
+      window.addEventListener('resize', onResize);
+      return () => {
+        window.removeEventListener('resize', onResize);
+        mm.revert();
+      };
+    },
+    { scope: navRef, dependencies: [pathname, isChildAccount] }
+  );
+
   const handleLogout = () => {
     localStorage.removeItem('hogariq_token');
     localStorage.removeItem('hogariq_user');
@@ -549,10 +597,18 @@ export default function Navbar({
 
             {/* Desktop Navigation Links */}
             <nav
-              className={`hidden lg:flex items-center space-x-1.5 pl-4 ${
-                isChildAccount ? 'border-l-2 border-sky-200' : 'border-l border-[#1E2B4D]'
+              ref={navRef}
+              className={`relative hidden lg:flex items-center gap-1.5 pl-4 ${
+                isChildAccount ? 'border-l-2 border-sky-200' : 'border-l border-[var(--border)]'
               }`}
             >
+              {!isChildAccount && (
+                <span
+                  ref={pillRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-xl bg-[var(--primary-muted)] border border-[var(--primary-border)] opacity-0 z-0"
+                />
+              )}
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 const Icon = link.icon;
@@ -560,13 +616,14 @@ export default function Navbar({
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-3.5 py-2 rounded-xl text-[13px] font-semibold flex items-center space-x-2 ${
+                    data-nav-active={isActive ? 'true' : 'false'}
+                    className={`relative z-10 px-3.5 py-2 rounded-xl text-[13px] font-semibold flex items-center space-x-2 transition-colors ${
                       isChildAccount
                         ? isActive
                           ? 'kids-nav-active'
                           : 'kids-nav-inactive'
                         : isActive
-                        ? 'nav-link-active'
+                        ? 'text-[var(--primary-text)]'
                         : 'nav-link-inactive'
                     }`}
                   >

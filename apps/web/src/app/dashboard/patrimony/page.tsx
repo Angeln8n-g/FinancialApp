@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import AssetModal from '@/components/modals/AssetModal';
 import UpdateValuationModal from '@/components/modals/UpdateValuationModal';
+import RealAccountCard from '@/components/cards/RealAccountCard';
+import AnimatedNumber from '@/components/motion/AnimatedNumber';
 import { apiFetch, getUser, getHousehold, getToken } from '@/lib/api';
 import {
   Landmark,
@@ -29,6 +32,11 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react';
+
+const FinancialHealthOrb3D = dynamic(
+  () => import('@/components/visuals/FinancialHealthOrb3D'),
+  { ssr: false, loading: () => <div className="w-[84px] h-[84px]" aria-hidden="true" /> }
+);
 
 export default function PatrimonyPage() {
   const router = useRouter();
@@ -301,27 +309,38 @@ export default function PatrimonyPage() {
         {/* 2. TARJETA KPI PATRIMONIO NETO CONSOLIDADO                   */}
         {/* ============================================================ */}
         <div className="mint-card p-6 sm:p-8 border border-[#1E2B4D] relative overflow-hidden bg-gradient-to-br from-[#101A36] via-[#101A36] to-[#0D152F] space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xs font-semibold text-emerald-400 uppercase tracking-widest flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Patrimonio Neto Familiar Consolidado</span>
               </p>
-              <h2 className="text-3xl sm:text-4xl font-bold text-slate-100 tracking-tight tabular-nums mt-1">
-                ${Number(patrimony.netWorth || 0).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-100 tracking-tight tabular-nums mt-1">
+                <AnimatedNumber value={Number(patrimony.netWorth || 0)} prefix="$" decimals={2} />
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`text-xs font-bold border px-3 py-1 rounded-full ${solvencyBadge.class}`}>
-                {solvencyBadge.label} ({patrimony.solvencyRatio}x)
-              </span>
-              <span className={`text-xs font-bold border px-3 py-1 rounded-full ${leverageBadge.class}`}>
-                {leverageBadge.label} ({patrimony.debtToAssetRatio}%)
-              </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`text-xs font-bold border px-3 py-1 rounded-full ${solvencyBadge.class}`}>
+                  {solvencyBadge.label} ({patrimony.solvencyRatio}x)
+                </span>
+                <span className={`text-xs font-bold border px-3 py-1 rounded-full ${leverageBadge.class}`}>
+                  {leverageBadge.label} ({patrimony.debtToAssetRatio}%)
+                </span>
+              </div>
+              <FinancialHealthOrb3D
+                score={Math.max(15, Math.min(100, Math.round(100 - Number(patrimony.debtToAssetRatio || 0))))}
+                status={
+                  Number(patrimony.solvencyRatio) >= 2
+                    ? 'HEALTHY'
+                    : Number(patrimony.solvencyRatio) >= 1.2
+                    ? 'MODERATE'
+                    : 'CRITICAL'
+                }
+                size={84}
+                label={`${patrimony.solvencyRatio || 1}x`}
+              />
             </div>
           </div>
 
@@ -329,8 +348,8 @@ export default function PatrimonyPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#1E2B4D]">
             <div>
               <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium">Total Activos</p>
-              <p className="text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">
-                +${Number(patrimony.totalAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              <p className="font-display text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">
+                +<AnimatedNumber value={Number(patrimony.totalAssets || 0)} prefix="$" decimals={2} />
               </p>
               <p className="text-[10px] text-slate-500 mt-0.5">
                 Fijos: ${Number(patrimony.fixedAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 0 })} | Líquidos: ${Number(patrimony.liquidAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 0 })}
@@ -339,8 +358,8 @@ export default function PatrimonyPage() {
 
             <div>
               <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium">Total Pasivos</p>
-              <p className="text-xl sm:text-2xl font-bold text-rose-400 tabular-nums">
-                -${Number(patrimony.totalLiabilities || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              <p className="font-display text-xl sm:text-2xl font-bold text-rose-400 tabular-nums">
+                -<AnimatedNumber value={Number(patrimony.totalLiabilities || 0)} prefix="$" decimals={2} />
               </p>
               <p className="text-[10px] text-slate-500 mt-0.5">
                 {patrimony.liabilitiesList?.length || 0} deudas e hipotecas
@@ -350,11 +369,11 @@ export default function PatrimonyPage() {
             <div>
               <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium">Patrimonio Líquido</p>
               <p
-                className={`text-xl sm:text-2xl font-bold tabular-nums ${
+                className={`font-display text-xl sm:text-2xl font-bold tabular-nums ${
                   Number(patrimony.liquidNetWorth) >= 0 ? 'text-cyan-400' : 'text-amber-400'
                 }`}
               >
-                ${Number(patrimony.liquidNetWorth || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                <AnimatedNumber value={Number(patrimony.liquidNetWorth || 0)} prefix="$" decimals={2} />
               </p>
               <p className="text-[10px] text-slate-500 mt-0.5">Disponibilidad neta inmediata</p>
             </div>
@@ -362,12 +381,16 @@ export default function PatrimonyPage() {
             <div>
               <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium">Plusvalía Acumulada</p>
               <p
-                className={`text-xl sm:text-2xl font-bold tabular-nums ${
+                className={`font-display text-xl sm:text-2xl font-bold tabular-nums ${
                   Number(patrimony.totalAppreciation) >= 0 ? 'text-emerald-400' : 'text-rose-400'
                 }`}
               >
-                {Number(patrimony.totalAppreciation) >= 0 ? '+' : ''}$
-                {Number(patrimony.totalAppreciation || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                <AnimatedNumber
+                  value={Number(patrimony.totalAppreciation || 0)}
+                  prefix="$"
+                  decimals={2}
+                  showSign={true}
+                />
               </p>
               <p className="text-[10px] text-slate-500 mt-0.5">Ganancia sobre costo de compra</p>
             </div>
@@ -676,25 +699,9 @@ export default function PatrimonyPage() {
               </span>
             </div>
 
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-72 overflow-y-auto pr-1 custom-scrollbar">
               {(patrimony.accountsList || []).map((acc: any) => (
-                <div
-                  key={acc.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-xs"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-[#162347] flex items-center justify-center text-teal-400 font-bold text-[10px]">
-                      {acc.type === 'SAVINGS' ? 'AH' : acc.type === 'PAYROLL' ? 'NO' : 'CT'}
-                    </div>
-                    <div>
-                      <p className="font-semibold text-slate-100">{acc.name}</p>
-                      <p className="text-[10px] text-slate-400 uppercase">{acc.type}</p>
-                    </div>
-                  </div>
-                  <span className="font-bold text-slate-100 tabular-nums">
-                    ${Number(acc.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
+                <RealAccountCard key={acc.id} account={acc} variant="compact" />
               ))}
             </div>
           </div>

@@ -1,20 +1,28 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
+import dynamic from 'next/dynamic';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import AnimatedNumber from '@/components/motion/AnimatedNumber';
 import {
   TrendingUp,
   ShieldCheck,
   AlertTriangle,
   AlertCircle,
   Sliders,
-  Calendar,
   Sparkles,
-  ArrowRight,
   ChevronDown,
   ChevronUp,
-  Wallet,
-  Zap
+  CheckCircle2,
 } from 'lucide-react';
+
+gsap.registerPlugin(useGSAP);
+
+const FinancialHealthOrb3D = dynamic(
+  () => import('@/components/visuals/FinancialHealthOrb3D'),
+  { ssr: false, loading: () => <div className="w-[76px] h-[76px]" aria-hidden="true" /> }
+);
 
 interface CashFlowProjectionProps {
   summary: {
@@ -42,6 +50,7 @@ export default function CashFlowProjection({
   const [expenseCutPercent, setExpenseCutPercent] = useState<number>(0);
   const [extraIncome, setExtraIncome] = useState<number>(0);
   const [expandedDetails, setExpandedDetails] = useState<boolean>(false);
+  const barsRef = useRef<HTMLDivElement>(null);
 
   const totalBalance = Number(summary?.totalBalance || 0);
   const monthlyIncome = Number(summary?.monthlyIncome || 0);
@@ -239,6 +248,39 @@ export default function CashFlowProjection({
 
   const StatusIcon = healthScoreAnalysis.icon;
 
+  const orbStatus: 'HEALTHY' | 'MODERATE' | 'CRITICAL' =
+    healthScoreAnalysis.score >= 70
+      ? 'HEALTHY'
+      : healthScoreAnalysis.score >= 50
+      ? 'MODERATE'
+      : 'CRITICAL';
+
+  useGSAP(
+    () => {
+      const container = barsRef.current;
+      if (!container) return;
+      const bars = container.querySelectorAll<HTMLElement>('[data-flow-bar]');
+      if (bars.length === 0) return;
+
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          bars,
+          { scaleY: 0.15, transformOrigin: 'bottom center' },
+          {
+            scaleY: 1,
+            duration: 0.42,
+            stagger: 0.03,
+            ease: 'power2.out',
+            clearProps: 'transform',
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: barsRef, dependencies: [horizonDays, expenseCutPercent, extraIncome, totalBalance] }
+  );
+
   return (
     <div className="mint-card p-5 sm:p-6 space-y-5 border border-[#1E2B4D]">
       {/* Header & Quick Horizon Toggle */}
@@ -293,9 +335,11 @@ export default function CashFlowProjection({
               Salud Financiera
             </span>
             <div className="flex items-baseline gap-1.5 mt-1">
-              <span className={`text-3xl font-extrabold tabular-nums ${healthScoreAnalysis.statusColor}`}>
-                {healthScoreAnalysis.score}
-              </span>
+              <AnimatedNumber
+                value={healthScoreAnalysis.score}
+                decimals={0}
+                className={`font-display text-3xl font-extrabold ${healthScoreAnalysis.statusColor}`}
+              />
               <span className="text-xs text-slate-400 font-medium">/100</span>
             </div>
             <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border mt-1.5 ${healthScoreAnalysis.badgeClass}`}>
@@ -304,9 +348,7 @@ export default function CashFlowProjection({
             </span>
           </div>
 
-          <div className="w-14 h-14 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 flex items-center justify-center font-bold text-xs text-slate-200 shrink-0">
-            {healthScoreAnalysis.score}%
-          </div>
+          <FinancialHealthOrb3D score={healthScoreAnalysis.score} status={orbStatus} size={76} />
         </div>
 
         {/* Pista de Aterrizaje / Runway */}
@@ -318,10 +360,18 @@ export default function CashFlowProjection({
             {healthScoreAnalysis.runwayMonths.toFixed(1)}{' '}
             <span className="text-xs font-normal text-slate-400">meses</span>
           </p>
-          <span className="text-[11px] text-slate-400 mt-1 block">
-            {healthScoreAnalysis.runwayMonths >= 3
-              ? '✓ Colchón holgado para imprevistos'
-              : '⚠️ Colchón bajo: construir fondo de emergencia'}
+          <span className="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5">
+            {healthScoreAnalysis.runwayMonths >= 3 ? (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Colchón holgado para imprevistos</span>
+              </>
+            ) : (
+              <>
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Colchón bajo: construir fondo de emergencia</span>
+              </>
+            )}
           </span>
         </div>
 
@@ -330,8 +380,8 @@ export default function CashFlowProjection({
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
             Saldo al Día +{horizonDays}
           </span>
-          <p className={`text-2xl font-bold mt-1 tabular-nums ${simulation.endBaseline >= 0 ? 'text-slate-100' : 'text-rose-400'}`}>
-            ${simulation.endBaseline.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          <p className={`font-display text-2xl font-bold mt-1 tabular-nums ${simulation.endBaseline >= 0 ? 'text-slate-100' : 'text-rose-400'}`}>
+            <AnimatedNumber value={simulation.endBaseline} prefix="$" decimals={2} />
           </p>
           <span className="text-[11px] text-slate-400 mt-1 block">
             {simulation.netGain > 0 ? (
@@ -384,7 +434,7 @@ export default function CashFlowProjection({
         </div>
 
         {/* Barras de muestra en 7 intervalos */}
-        <div className="grid grid-cols-7 gap-2 pt-2 items-end h-28">
+        <div ref={barsRef} className="grid grid-cols-7 gap-2 pt-2 items-end h-28">
           {simulation.dataPoints
             .filter((_, idx, arr) => idx % Math.ceil(arr.length / 7) === 0 || idx === arr.length - 1)
             .slice(0, 7)
@@ -400,14 +450,16 @@ export default function CashFlowProjection({
                 <div key={idx} className="flex flex-col items-center h-full justify-end group">
                   <div className="w-full flex items-end justify-center gap-1 h-20">
                     <div
+                      data-flow-bar
                       style={{ height: `${baseHeight}%` }}
-                      className="w-3 rounded-t bg-slate-600/80 group-hover:bg-slate-500 transition-all"
+                      className="w-3 rounded-t bg-slate-600/80 group-hover:bg-slate-500 transition-colors"
                       title={`Base: $${dp.baselineBalance}`}
                     />
                     {(expenseCutPercent > 0 || extraIncome > 0) && (
                       <div
+                        data-flow-bar
                         style={{ height: `${simHeight}%` }}
-                        className="w-3 rounded-t bg-emerald-500/90 group-hover:bg-emerald-400 transition-all shadow-sm"
+                        className="w-3 rounded-t bg-emerald-500/90 group-hover:bg-emerald-400 transition-colors shadow-sm"
                         title={`Simulado: $${dp.simulatedBalance}`}
                       />
                     )}
