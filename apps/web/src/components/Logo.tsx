@@ -4,6 +4,7 @@ interface LogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showText?: boolean;
   showTagline?: boolean;
+  compactBadge?: boolean;
   className?: string;
   variant?: 'default' | 'kids';
 }
@@ -12,6 +13,7 @@ export default function Logo({
   size = 'md',
   showText = true,
   showTagline = false,
+  compactBadge = false,
   className = '',
   variant = 'default',
 }: LogoProps) {
@@ -106,7 +108,9 @@ export default function Logo({
                   Hogar<span className="text-[var(--primary)]">IQ</span>
                 </span>
                 <span
-                  className={`${badgeSizes[size]} font-semibold rounded-md bg-[var(--primary-muted)] text-[var(--primary-text)] border border-[var(--primary-border)] tracking-wider leading-none`}
+                  className={`${badgeSizes[size]} ${
+                    compactBadge ? 'hidden 2xl:inline-flex' : 'inline-flex'
+                  } font-semibold rounded-md bg-[var(--primary-muted)] text-[var(--primary-text)] border border-[var(--primary-border)] tracking-wider leading-none`}
                 >
                   HOGAR
                 </span>

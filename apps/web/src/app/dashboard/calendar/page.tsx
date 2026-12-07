@@ -237,21 +237,28 @@ export default function CalendarPage() {
         </div>
 
         {/* Grilla del Calendario Mensual */}
-        <div className="mint-card p-4 sm:p-6 border border-[#1E2B4D] overflow-x-auto">
+        <div className="mint-card p-3 sm:p-6 border border-[#1E2B4D]">
           {/* Encabezado Días de la Semana */}
-          <div className="grid grid-cols-7 gap-2 min-w-[700px] mb-2 text-center">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center">
             {daysOfWeek.map((day) => (
-              <div key={day} className="py-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-400 bg-[#0A1128] rounded-lg border border-[#1E2B4D]">
-                {day}
+              <div
+                key={day}
+                className="py-1.5 sm:py-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-emerald-400 bg-[#0A1128] rounded-lg border border-[#1E2B4D] min-w-0 truncate"
+              >
+                <span className="sm:hidden">{day.slice(0, 1)}</span>
+                <span className="hidden sm:inline">{day}</span>
               </div>
             ))}
           </div>
 
           {/* Celda Días */}
-          <div className="grid grid-cols-7 gap-2 min-w-[700px]">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {/* Celdas vacías antes del día 1 */}
             {Array.from({ length: firstDayOfWeekIndex }).map((_, idx) => (
-              <div key={`empty-${idx}`} className="h-28 rounded-xl bg-[#0A1128]/30 border border-[#1E2B4D]/30 opacity-20" />
+              <div
+                key={`empty-${idx}`}
+                className="min-h-[68px] sm:h-24 lg:h-28 rounded-lg sm:rounded-xl bg-[#0A1128]/30 border border-[#1E2B4D]/30 opacity-20"
+              />
             ))}
 
             {/* Celdas de Días del Mes */}
@@ -285,36 +292,36 @@ export default function CalendarPage() {
                     setSelectedDayNumber(dayNum);
                     setShowDayModal(true);
                   }}
-                  className={`h-28 rounded-xl p-2.5 bg-[#101A36] border transition-all cursor-pointer flex flex-col justify-between hover:border-emerald-500/50 hover:bg-[#162347] ${
+                  className={`min-h-[68px] sm:h-24 lg:h-28 rounded-lg sm:rounded-xl p-1 sm:p-2 bg-[#101A36] border transition-all cursor-pointer flex flex-col justify-between min-w-0 overflow-hidden hover:border-emerald-500/50 hover:bg-[#162347] ${
                     isToday ? 'border-emerald-500 bg-emerald-950/20 shadow-md shadow-emerald-950/30' : 'border-[#1E2B4D]'
                   }`}
                 >
-                  <div className="flex justify-between items-center">
-                    <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center tabular-nums ${isToday ? 'bg-emerald-500 text-[#0A1128] font-bold' : 'text-slate-300'}`}>
+                  <div className="flex justify-between items-center gap-0.5">
+                    <span className={`text-[11px] sm:text-xs font-bold w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center tabular-nums shrink-0 ${isToday ? 'bg-emerald-500 text-[#0A1128] font-bold' : 'text-slate-300'}`}>
                       {dayNum}
                     </span>
                     {pendingRems.length > 0 && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1 tabular-nums">
-                        <Clock className="w-2.5 h-2.5" />
+                      <span className="text-[9px] sm:text-[10px] font-bold px-1 sm:px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-0.5 sm:gap-1 tabular-nums shrink-0">
+                        <Clock className="w-2.5 h-2.5 hidden sm:inline" />
                         {pendingRems.length}
                       </span>
                     )}
                   </div>
 
-                  <div className="space-y-1 my-auto">
+                  <div className="space-y-0.5 sm:space-y-1 my-auto min-w-0">
                     {dayIncome > 0 && (
-                      <div className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 truncate tabular-nums">
+                      <div className="text-[9px] sm:text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1 sm:px-1.5 py-0.5 rounded border border-emerald-500/20 truncate tabular-nums">
                         +${dayIncome.toLocaleString('en-US', { minimumFractionDigits: 0 })}
                       </div>
                     )}
                     {dayExpense > 0 && (
-                      <div className="text-[10px] font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20 truncate tabular-nums">
+                      <div className="text-[9px] sm:text-[10px] font-bold text-rose-400 bg-rose-500/10 px-1 sm:px-1.5 py-0.5 rounded border border-rose-500/20 truncate tabular-nums">
                         -${dayExpense.toLocaleString('en-US', { minimumFractionDigits: 0 })}
                       </div>
                     )}
                   </div>
 
-                  <div className="text-[9px] text-slate-400 font-medium text-right tabular-nums">
+                  <div className="hidden sm:block text-[9px] text-slate-400 font-medium text-right tabular-nums truncate">
                     {activeTxs.length > 0 ? `${activeTxs.length} movs` : ''}
                   </div>
                 </div>

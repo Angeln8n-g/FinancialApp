@@ -190,6 +190,37 @@
    ESTILOS Y SUPERFICIES BASE DEL NAVEGADOR
    ========================================================================== */
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) var(--background);
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+  border: 2px solid var(--background);
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);

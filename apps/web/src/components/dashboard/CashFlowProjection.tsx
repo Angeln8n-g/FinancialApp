@@ -327,10 +327,10 @@ export default function CashFlowProjection({
       </div>
 
       {/* KPI Gauge Strip: Score + Pista + Saldo Proyectado */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Score Card */}
-        <div className="p-4 rounded-xl mint-card border border-[#1E2B4D] flex items-center justify-between">
-          <div>
+        <div className="p-4 rounded-xl mint-card border border-[#1E2B4D] flex items-center justify-between gap-3 min-w-0">
+          <div className="min-w-0">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
               Salud Financiera
             </span>
@@ -348,7 +348,9 @@ export default function CashFlowProjection({
             </span>
           </div>
 
-          <FinancialHealthOrb3D score={healthScoreAnalysis.score} status={orbStatus} size={76} />
+          <div className="shrink-0">
+            <FinancialHealthOrb3D score={healthScoreAnalysis.score} status={orbStatus} size={76} />
+          </div>
         </div>
 
         {/* Pista de Aterrizaje / Runway */}
@@ -538,8 +540,8 @@ export default function CashFlowProjection({
         </div>
 
         {(expenseCutPercent > 0 || extraIncome > 0) && (
-          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>
                 Con este escenario sumarás <strong>+${simulation.netGain.toFixed(2)}</strong> a tu cuenta a fin de mes.
@@ -556,13 +558,13 @@ export default function CashFlowProjection({
       <div className="pt-1">
         <button
           onClick={() => setExpandedDetails(!expandedDetails)}
-          className="w-full py-2 px-3 rounded-xl mint-card border border-[#1E2B4D] hover:bg-[#162347] transition-colors flex items-center justify-between text-xs font-semibold text-slate-300 cursor-pointer"
+          className="w-full py-2 px-3 rounded-xl mint-card border border-[#1E2B4D] hover:bg-[#162347] transition-colors flex items-center justify-between gap-2 text-xs font-semibold text-slate-300 cursor-pointer"
         >
-          <span className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Recomendaciones personalizadas del Asesor HogarIQ ({healthScoreAnalysis.recommendations.length})</span>
+          <span className="flex items-center gap-2 min-w-0 text-left">
+            <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span className="truncate">Recomendaciones personalizadas del Asesor HogarIQ ({healthScoreAnalysis.recommendations.length})</span>
           </span>
-          {expandedDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          {expandedDetails ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
         </button>
 
         {expandedDetails && (

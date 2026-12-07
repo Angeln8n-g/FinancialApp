@@ -29,6 +29,8 @@ interface QuickEntryBarProps {
   }) => Promise<void>;
   onOpenModal?: (type: 'EXPENSE' | 'INCOME' | 'TRANSFER') => void;
   onRefresh?: () => void;
+  hasLiveEmailSync?: boolean;
+  onOpenEmailSync?: () => void;
 }
 
 export default function QuickEntryBar({
@@ -37,6 +39,8 @@ export default function QuickEntryBar({
   onSubmit,
   onOpenModal,
   onRefresh,
+  hasLiveEmailSync = false,
+  onOpenEmailSync,
 }: QuickEntryBarProps) {
   // Modo: 'SMART' (lenguaje natural) o 'MANUAL' (inputs tradicionales)
   const [entryMode, setEntryMode] = useState<'SMART' | 'MANUAL'>('SMART');
@@ -220,8 +224,9 @@ export default function QuickEntryBar({
                     : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Express (Lenguaje Natural)</span>
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span className="sm:hidden">Express</span>
+                <span className="hidden sm:inline">Express (Lenguaje Natural)</span>
               </button>
               <button
                 type="button"
@@ -242,20 +247,27 @@ export default function QuickEntryBar({
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
-              onClick={() => setShowEmailModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-all cursor-pointer"
+              onClick={() => (onOpenEmailSync ? onOpenEmailSync() : setShowEmailModal(true))}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
+              title="Conectar correo para registrar automáticamente consumos y depósitos bancarios"
             >
-              <Mail className="w-3.5 h-3.5" />
-              <span>Conectar Correo</span>
+              <Mail className="w-3.5 h-3.5 shrink-0" />
+              <span>{hasLiveEmailSync ? 'Correo Activo' : 'Correo Automático'}</span>
+              {hasLiveEmailSync && (
+                <span
+                  className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+                  title="Escuchando en vivo"
+                />
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setShowTelegramModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
             >
-              <Bot className="w-3.5 h-3.5" />
-              <span>Conectar Bot Telegram</span>
+              <Bot className="w-3.5 h-3.5 shrink-0" />
+              <span>Bot Telegram</span>
             </button>
           </div>
         </div>
@@ -333,7 +345,7 @@ export default function QuickEntryBar({
             className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center"
           >
             {/* Input de Monto */}
-            <div className="lg:col-span-3 relative">
+            <div className="lg:col-span-3 relative min-w-0">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-medium">
                 $
               </div>
@@ -351,7 +363,7 @@ export default function QuickEntryBar({
             </div>
 
             {/* Input de Descripción */}
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-3 min-w-0">
               <input
                 type="text"
                 value={description}
@@ -367,7 +379,7 @@ export default function QuickEntryBar({
             </div>
 
             {/* Selector de Categoría */}
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 min-w-0">
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -382,7 +394,7 @@ export default function QuickEntryBar({
             </div>
 
             {/* Selector de Cuenta */}
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 min-w-0">
               <select
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
@@ -397,7 +409,7 @@ export default function QuickEntryBar({
             </div>
 
             {/* Botón de Enviar */}
-            <div className="lg:col-span-2 flex items-center gap-2">
+            <div className="lg:col-span-2 flex items-center gap-2 min-w-0">
               <button
                 type="submit"
                 disabled={loading || !amount || parseFloat(amount) <= 0}
@@ -434,13 +446,15 @@ export default function QuickEntryBar({
         onClose={() => setShowTelegramModal(false)}
       />
 
-      {/* Modal Sincronización Automática por Correo */}
-      <EmailSyncModal
-        isOpen={showEmailModal}
-        onClose={() => setShowEmailModal(false)}
-        accounts={accounts}
-        onSynced={onRefresh}
-      />
+      {/* Modal Sincronización Automática por Correo (fallback si no se pasa onOpenEmailSync) */}
+      {!onOpenEmailSync && (
+        <EmailSyncModal
+          isOpen={showEmailModal}
+          onClose={() => setShowEmailModal(false)}
+          accounts={accounts}
+          onSynced={onRefresh}
+        />
+      )}
     </>
   );
 }

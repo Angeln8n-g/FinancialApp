@@ -137,18 +137,18 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
         {/* 1. Safe-to-Spend (Disponible Real Diario) */}
         <div
           data-kpi-card
-          className={`mint-card mint-card-hover p-5 relative overflow-hidden transition-all duration-200 ${statusColors.border} ${
+          className={`mint-card mint-card-hover p-5 relative overflow-hidden transition-all duration-200 min-w-0 ${statusColors.border} ${
             showBreakdown ? 'ring-1 ring-emerald-500/50' : ''
           }`}
         >
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-1.5">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">
                   Disponible Hoy
                 </span>
@@ -158,12 +158,12 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
                   {statusColors.badgeText}
                 </span>
               </div>
-              <div className="mt-2 flex items-baseline gap-1">
+              <div className="mt-2 flex items-baseline gap-1 min-w-0">
                 <span className="text-lg text-slate-400 font-medium">{sym}</span>
                 <AnimatedNumber
                   value={safeDaily}
                   decimals={2}
-                  className="font-display text-3xl font-bold text-slate-100 tracking-tight"
+                  className="font-display text-2xl 2xl:text-3xl font-bold text-slate-100 tracking-tight"
                 />
                 <span className="text-xs text-slate-400 font-medium">/ día</span>
               </div>
@@ -173,7 +173,7 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
               onClick={() => setShowBreakdown(!showBreakdown)}
               title="Ver desglose de compromisos del mes"
               aria-label="Ver desglose de compromisos del mes"
-              className="w-10 h-10 rounded-xl bg-[var(--surface-hover)] hover:bg-[var(--surface-active)] border border-[var(--border)] flex items-center justify-center text-emerald-400 shadow-sm transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-[var(--surface-hover)] hover:bg-[var(--surface-active)] border border-[var(--border)] flex items-center justify-center text-emerald-400 shadow-sm transition-colors cursor-pointer shrink-0"
             >
               <ShieldCheck className="w-5 h-5" />
             </button>
@@ -194,23 +194,23 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
         </div>
 
         {/* 2. Balance Consolidado */}
-        <div data-kpi-card className="mint-card mint-card-hover p-5 relative overflow-hidden">
+        <div data-kpi-card className="mint-card mint-card-hover p-5 relative overflow-hidden min-w-0">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--primary)]/50 to-transparent" />
-          <div className="flex items-start justify-between">
-            <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
                 Balance Total
               </span>
-              <div className="mt-2 flex items-baseline gap-1">
+              <div className="mt-2 flex items-baseline gap-1 min-w-0">
                 <span className="text-lg text-slate-400 font-medium">{sym}</span>
                 <AnimatedNumber
                   value={balance}
                   decimals={2}
-                  className="font-display text-3xl font-bold text-slate-100 tracking-tight"
+                  className="font-display text-2xl 2xl:text-3xl font-bold text-slate-100 tracking-tight"
                 />
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--primary)] shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-[var(--surface-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--primary)] shadow-sm shrink-0">
               <Wallet className="w-5 h-5" />
             </div>
           </div>
@@ -227,23 +227,23 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
         </div>
 
         {/* 3. Ingresos del Mes */}
-        <div data-kpi-card className="mint-card mint-card-hover p-5 relative overflow-hidden">
+        <div data-kpi-card className="mint-card mint-card-hover p-5 relative overflow-hidden min-w-0">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/45 to-transparent" />
-          <div className="flex items-start justify-between">
-            <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <span className="text-[11px] font-medium text-emerald-400 uppercase tracking-wider">
                 Ingresos Mes
               </span>
-              <div className="mt-2 flex items-baseline gap-1">
+              <div className="mt-2 flex items-baseline gap-1 min-w-0">
                 <span className="text-lg text-emerald-500 font-medium">+{sym}</span>
                 <AnimatedNumber
                   value={income}
                   decimals={2}
-                  className="font-display text-3xl font-bold text-emerald-300 tracking-tight"
+                  className="font-display text-2xl 2xl:text-3xl font-bold text-emerald-300 tracking-tight"
                 />
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shadow-sm shrink-0">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
@@ -254,23 +254,23 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
         </div>
 
         {/* 4. Gastos del Mes */}
-        <div data-kpi-card className="mint-card mint-card-hover p-5 relative overflow-hidden">
+        <div data-kpi-card className="mint-card mint-card-hover p-5 relative overflow-hidden min-w-0">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-rose-400/45 to-transparent" />
-          <div className="flex items-start justify-between">
-            <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <span className="text-[11px] font-medium text-rose-400 uppercase tracking-wider">
                 Gastos Mes
               </span>
-              <div className="mt-2 flex items-baseline gap-1">
+              <div className="mt-2 flex items-baseline gap-1 min-w-0">
                 <span className="text-lg text-rose-500 font-medium">-{sym}</span>
                 <AnimatedNumber
                   value={expense}
                   decimals={2}
-                  className="font-display text-3xl font-bold text-rose-300 tracking-tight"
+                  className="font-display text-2xl 2xl:text-3xl font-bold text-rose-300 tracking-tight"
                 />
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 shadow-sm shrink-0">
               <TrendingDown className="w-5 h-5" />
             </div>
           </div>

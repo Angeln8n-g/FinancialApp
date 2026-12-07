@@ -1090,8 +1090,8 @@ export default function DashboardPage() {
           className="mint-card p-5 sm:p-6 border border-[#1E2B4D] relative overflow-hidden bg-gradient-to-r from-[#101A36] via-[#121E40] to-[#101A36]"
         >
           <AmbientMeshBg />
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div className="min-w-0">
               <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100 tracking-tight">
                 Control Financiero Familiar
               </h2>
@@ -1100,15 +1100,15 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
               <button
                 onClick={() => {
                   setTxInitialType('EXPENSE');
                   setShowTxModal(true);
                 }}
-                className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
               >
-                <ArrowDownRight className="w-4 h-4 text-rose-400" />
+                <ArrowDownRight className="w-4 h-4 text-rose-400 shrink-0" />
                 <span>Gasto <kbd className="hidden md:inline px-1 py-0.5 rounded bg-rose-950/60 text-[10px] text-rose-300 font-mono">G</kbd></span>
               </button>
 
@@ -1117,9 +1117,9 @@ export default function DashboardPage() {
                   setTxInitialType('INCOME');
                   setShowTxModal(true);
                 }}
-                className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
               >
-                <ArrowUpRight className="w-4 h-4 text-white" />
+                <ArrowUpRight className="w-4 h-4 text-white shrink-0" />
                 <span>Ingreso <kbd className="hidden md:inline px-1 py-0.5 rounded bg-emerald-800 text-[10px] text-emerald-100 font-mono">I</kbd></span>
               </button>
 
@@ -1128,45 +1128,28 @@ export default function DashboardPage() {
                   setTxInitialType('TRANSFER');
                   setShowTxModal(true);
                 }}
-                className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="px-3 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
               >
-                <ArrowLeftRight className="w-4 h-4 text-sky-400" />
+                <ArrowLeftRight className="w-4 h-4 text-sky-400 shrink-0" />
                 <span>Transferir <kbd className="hidden md:inline px-1 py-0.5 rounded bg-[#101A36] text-[10px] text-slate-400 font-mono">T</kbd></span>
               </button>
 
               <button
                 onClick={() => setShowImportModal(true)}
-                className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="px-3 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
                 title="Subir extracto bancario CSV / Excel para carga masiva"
               >
-                <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+                <FileSpreadsheet className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Importar Extracto</span>
               </button>
 
               <button
                 onClick={() => setShowReceiptModal(true)}
-                className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
                 title="Escanear ticket o recibo de compra con OCR inteligente"
               >
-                <Camera className="w-4 h-4 text-purple-400" />
+                <Camera className="w-4 h-4 text-purple-400 shrink-0" />
                 <span>Escanear Ticket</span>
-              </button>
-
-              <button
-                onClick={() => setShowEmailSyncModal(true)}
-                className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                title="Conectar correo para registrar automáticamente consumos y depósitos bancarios"
-              >
-                <Mail className="w-4 h-4 text-emerald-400" />
-                <span>Correo Automático</span>
-                {emailConnections.some(
-                  (c) => c.isActive && (c.status === 'IDLE_LISTENING' || c.status === 'CONNECTED'),
-                ) && (
-                  <span
-                    className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
-                    title="Escuchando en vivo"
-                  />
-                )}
               </button>
             </div>
           </div>
@@ -1178,6 +1161,10 @@ export default function DashboardPage() {
           categories={categories}
           onSubmit={handleCreateTransaction}
           onRefresh={fetchData}
+          hasLiveEmailSync={emailConnections.some(
+            (c) => c.isActive && (c.status === 'IDLE_LISTENING' || c.status === 'CONNECTED'),
+          )}
+          onOpenEmailSync={() => setShowEmailSyncModal(true)}
           onOpenModal={(type) => {
             setTxInitialType(type);
             setShowTxModal(true);
@@ -1227,7 +1214,7 @@ export default function DashboardPage() {
               No tienes pagos programados ni vencimientos pendientes este mes.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
               {reminders.map((r) => (
                 <div
                   key={r.id}
@@ -1271,7 +1258,7 @@ export default function DashboardPage() {
         {/* Accounts & Transactions Grid */}
         <div data-gsap="reveal" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Cuentas */}
-          <div className="space-y-3">
+          <div className="space-y-3 min-w-0">
             <div className="flex items-center justify-between pb-1">
               <div className="flex items-center gap-2">
                 <Landmark className="w-4 h-4 text-emerald-400" />
@@ -1319,7 +1306,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Transacciones Recientes */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-3 min-w-0">
             <div className="flex items-center justify-between pb-1">
               <div className="flex items-center gap-2">
                 <Receipt className="w-4 h-4 text-emerald-400" />
@@ -1343,14 +1330,14 @@ export default function DashboardPage() {
                 {transactions.map((tx) => (
                   <div
                     key={tx.id}
-                    className={`mint-card p-3.5 flex items-center justify-between transition-colors group ${
+                    className={`mint-card p-3.5 flex items-center justify-between gap-3 min-w-0 transition-colors group ${
                       tx.isVoided
                         ? 'opacity-40 bg-rose-950/5 border-rose-900/30'
                         : 'hover:border-[#2D3E6B]'
                     }`}
                   >
-                    <div className="flex items-center space-x-3">
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
+                    <div className="flex items-center space-x-3 min-w-0 flex-1">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${
                         tx.type === 'INCOME'
                           ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                           : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
@@ -1361,30 +1348,30 @@ export default function DashboardPage() {
                           <ArrowDownRight className="w-4 h-4" />
                         )}
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className={`text-xs font-semibold ${tx.isVoided ? 'line-through text-slate-500' : 'text-slate-100'}`}>
+                          <p className={`text-xs font-semibold truncate ${tx.isVoided ? 'line-through text-slate-500' : 'text-slate-100'}`}>
                             {(tx.description || '').replace(/\s*\[Auto-Email\]/g, '').trim() ||
                               (tx.type === 'INCOME' ? 'Ingreso General' : 'Gasto General')}
                           </p>
                           {(tx.description || '').includes('[Auto-Email]') && !tx.isVoided && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
                               <Mail className="w-2.5 h-2.5" />
                               Auto-Email
                             </span>
                           )}
                           {tx.isVoided && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
                               Anulado
                             </span>
                           )}
                           {tx.isEdited && !tx.isVoided && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
                               Editado
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[10px] text-slate-400 truncate">
                           {tx.account?.name} • {new Date(tx.date).toLocaleDateString()}
                           {tx.createdBy?.fullName || tx.createdBy?.email
                             ? ` • ${tx.createdBy?.fullName || tx.createdBy?.email.split('@')[0]}`
@@ -1393,7 +1380,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                       <div className="text-right">
                         <p
                           className={`text-xs font-bold tabular-nums ${
@@ -1410,7 +1397,7 @@ export default function DashboardPage() {
                       </div>
 
                       {!tx.isVoided && (
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                        <div className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-1">
                           <button
                             onClick={() => {
                               setSelectedTxForEdit(tx);
