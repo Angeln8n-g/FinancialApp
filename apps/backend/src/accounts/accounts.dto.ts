@@ -1,5 +1,5 @@
 import { AccountType, MitigationStrategy, PayrollFrequency } from '@prisma/client';
-import { IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Max, Min, ValidateIf } from 'class-validator';
+import { IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Matches, Max, Min, ValidateIf } from 'class-validator';
 
 export class CreateAccountDto {
   @IsString()
@@ -16,6 +16,15 @@ export class CreateAccountDto {
   @IsOptional()
   @IsString()
   currency?: string;
+
+  @IsOptional()
+  @IsString()
+  institutionName?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{0,4}$/, { message: 'Los últimos 4 dígitos deben ser numéricos' })
+  lastFourDigits?: string;
 
   // Configuración de Cuenta para Niño & Control Parental
   @IsOptional()
@@ -150,6 +159,15 @@ export class UpdateAccountDto {
   @IsOptional()
   @IsString()
   currency?: string;
+
+  @IsOptional()
+  @IsString()
+  institutionName?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{0,4}$/, { message: 'Los últimos 4 dígitos deben ser numéricos' })
+  lastFourDigits?: string;
 
   // Configuración de Nómina
   @IsOptional()

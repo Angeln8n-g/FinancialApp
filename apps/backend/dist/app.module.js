@@ -32,6 +32,7 @@ const allowances_module_1 = require("./allowances/allowances.module");
 const currency_module_1 = require("./currency/currency.module");
 const quick_entry_module_1 = require("./quick-entry/quick-entry.module");
 const ocr_module_1 = require("./ocr/ocr.module");
+const email_sync_module_1 = require("./email-sync/email-sync.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -67,6 +68,7 @@ exports.AppModule = AppModule = __decorate([
             currency_module_1.CurrencyModule,
             quick_entry_module_1.QuickEntryModule,
             ocr_module_1.OcrModule,
+            email_sync_module_1.EmailSyncModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [

@@ -17,6 +17,8 @@ class CreateAccountDto {
     type;
     balance;
     currency;
+    institutionName;
+    lastFourDigits;
     isChildAccount;
     parentEmail;
     childEmail;
@@ -63,6 +65,17 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateAccountDto.prototype, "currency", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateAccountDto.prototype, "institutionName", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Matches)(/^\d{0,4}$/, { message: 'Los últimos 4 dígitos deben ser numéricos' }),
+    __metadata("design:type", String)
+], CreateAccountDto.prototype, "lastFourDigits", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsBoolean)(),
@@ -206,6 +219,8 @@ class UpdateAccountDto {
     type;
     balance;
     currency;
+    institutionName;
+    lastFourDigits;
     payrollAmount;
     payrollFrequency;
     payrollDay1;
@@ -245,6 +260,17 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], UpdateAccountDto.prototype, "currency", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateAccountDto.prototype, "institutionName", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Matches)(/^\d{0,4}$/, { message: 'Los últimos 4 dígitos deben ser numéricos' }),
+    __metadata("design:type", String)
+], UpdateAccountDto.prototype, "lastFourDigits", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsNumber)({}, { message: 'El monto de nómina debe ser un número válido' }),

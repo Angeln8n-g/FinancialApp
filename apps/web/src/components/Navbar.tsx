@@ -90,7 +90,12 @@ function NotificationBell({
 
   // Actualización en tiempo real vía WebSocket
   useHouseholdSocket(householdId, (payload) => {
-    if (!payload || payload.entity === 'notification' || payload.type === 'TRANSACTION_CREATED') {
+    if (
+      !payload ||
+      payload.entity === 'notification' ||
+      payload.entity === 'email_sync' ||
+      payload.type === 'TRANSACTION_CREATED'
+    ) {
       fetchNotifs();
     }
   });
@@ -194,6 +199,8 @@ function NotificationBell({
       router.push('/dashboard/family');
     } else if (n.type === 'REMINDER_DUE' && !isChildAccount) {
       router.push('/dashboard/commitments');
+    } else if (n.type === 'EMAIL_AUTO_SYNC') {
+      router.push('/dashboard');
     } else {
       router.push('/dashboard');
     }

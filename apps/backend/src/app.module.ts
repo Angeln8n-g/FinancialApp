@@ -23,6 +23,7 @@ import { AllowancesModule } from './allowances/allowances.module';
 import { CurrencyModule } from './currency/currency.module';
 import { QuickEntryModule } from './quick-entry/quick-entry.module';
 import { OcrModule } from './ocr/ocr.module';
+import { EmailSyncModule } from './email-sync/email-sync.module';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { OcrModule } from './ocr/ocr.module';
     CurrencyModule,
     QuickEntryModule,
     OcrModule,
+    EmailSyncModule,
   ],
   controllers: [AppController],
   providers: [

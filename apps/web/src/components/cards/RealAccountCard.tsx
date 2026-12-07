@@ -170,7 +170,10 @@ export default function RealAccountCard({
   onPayDebt,
 }: RealAccountCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const lastFour = getLastFour(account.id, account.name);
+  const lastFour =
+    account.lastFourDigits && /^\d{4}$/.test(String(account.lastFourDigits))
+      ? String(account.lastFourDigits)
+      : getLastFour(account.id, account.name);
   const finish = getCardFinish(account);
 
   const isPayroll = account.type === 'PAYROLL';
@@ -301,6 +304,8 @@ export default function RealAccountCard({
                       <ShieldCheck className="w-3 h-3 text-sky-300 inline" />
                       {finish.typeLabel}
                     </span>
+                  ) : account.institutionName ? (
+                    `${account.institutionName} • ${finish.typeLabel}`
                   ) : (
                     finish.typeLabel
                   )}

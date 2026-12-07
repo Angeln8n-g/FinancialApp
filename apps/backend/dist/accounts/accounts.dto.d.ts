@@ -4,6 +4,8 @@ export declare class CreateAccountDto {
     type: AccountType;
     balance?: number;
     currency?: string;
+    institutionName?: string;
+    lastFourDigits?: string;
     isChildAccount?: boolean;
     parentEmail?: string;
     childEmail?: string;
@@ -35,6 +37,8 @@ export declare class UpdateAccountDto {
     type?: AccountType;
     balance?: number;
     currency?: string;
+    institutionName?: string;
+    lastFourDigits?: string;
     payrollAmount?: number;
     payrollFrequency?: PayrollFrequency;
     payrollDay1?: number;

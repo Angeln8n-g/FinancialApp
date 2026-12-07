@@ -1,0 +1,433 @@
+import { UserPayload } from '../auth/get-user.decorator';
+import { EmailSyncService } from './email-sync.service';
+import { EmailImapWorkerService } from './email-imap-worker.service';
+import { CreateEmailConnectionDto, SimulateBankEmailDto, SyncNowDto, TestEmailConnectionDto, UpdateEmailConnectionDto } from './email-sync.dto';
+export declare class EmailSyncController {
+    private readonly emailSyncService;
+    private readonly imapWorkerService;
+    constructor(emailSyncService: EmailSyncService, imapWorkerService: EmailImapWorkerService);
+    getPresets(): {
+        presets: import("./email-presets").EmailProviderPreset[];
+    };
+    testConnection(user: UserPayload, dto: TestEmailConnectionDto): Promise<{
+        success: boolean;
+        message: string;
+        resolvedConfig: {
+            providerPreset: "CUSTOM" | "GMAIL" | "OUTLOOK" | "ICLOUD" | "YAHOO" | "ZOHO";
+            imapHost: string;
+            imapPort: number;
+            imapSecure: boolean;
+            mailboxFolder: string;
+        };
+        mailbox: {
+            uidNext: number;
+            uidValidity: string;
+            exists: number;
+        };
+    }>;
+    getConnections(user: UserPayload): Promise<any[]>;
+    createConnection(user: UserPayload, dto: CreateEmailConnectionDto): Promise<any>;
+    updateConnection(user: UserPayload, id: string, dto: UpdateEmailConnectionDto): Promise<any>;
+    deleteConnection(user: UserPayload, id: string): Promise<{
+        success: boolean;
+        id: string;
+    }>;
+    syncNow(user: UserPayload, id: string, dto: SyncNowDto): Promise<{
+        success: boolean;
+        scannedCount: number;
+        processedCount: number;
+        duplicateCount: number;
+        ignoredCount: number;
+        failedCount: number;
+    }>;
+    getLogs(user: UserPayload, connectionId?: string): Promise<({
+        transaction: {
+            id: string;
+            type: import(".prisma/client").$Enums.TransactionType;
+            amount: import("@prisma/client/runtime/library").Decimal;
+            description: string | null;
+            date: Date;
+        } | null;
+        connection: {
+            id: string;
+            emailAddress: string;
+        };
+        matchedAccount: {
+            id: string;
+            name: string;
+            type: import(".prisma/client").$Enums.AccountType;
+            currency: string;
+            lastFourDigits: string | null;
+        } | null;
+    } & {
+        id: string;
+        householdId: string;
+        createdAt: Date;
+        status: import(".prisma/client").$Enums.EmailSyncResultStatus;
+        fromAddress: string;
+        subject: string;
+        connectionId: string;
+        messageId: string;
+        imapUid: number | null;
+        receivedAt: Date;
+        snippet: string | null;
+        detectedType: import(".prisma/client").$Enums.TransactionType | null;
+        detectedAmount: import("@prisma/client/runtime/library").Decimal | null;
+        detectedCurrency: string | null;
+        detectedMerchant: string | null;
+        detectedBank: string | null;
+        detectedLastFour: string | null;
+        matchedAccountId: string | null;
+        transactionId: string | null;
+        errorMessage: string | null;
+    })[]>;
+    simulate(user: UserPayload, dto: SimulateBankEmailDto): Promise<{
+        dryRun: boolean;
+        parsed: import("./bank-email-parser.service").ParsedBankEmailResult;
+        matchedAccount: {
+            id: string;
+            name: string;
+            type: import(".prisma/client").$Enums.AccountType;
+            currency: string;
+            lastFourDigits: string | null;
+            institutionName: string | null;
+        } | null;
+        matchedCategory: {
+            id: string;
+            name: string;
+        } | null;
+        status?: undefined;
+        transaction?: undefined;
+    } | {
+        status: "DUPLICATE";
+        log: {
+            id: string;
+            householdId: string;
+            createdAt: Date;
+            status: import(".prisma/client").$Enums.EmailSyncResultStatus;
+            fromAddress: string;
+            subject: string;
+            connectionId: string;
+            messageId: string;
+            imapUid: number | null;
+            receivedAt: Date;
+            snippet: string | null;
+            detectedType: import(".prisma/client").$Enums.TransactionType | null;
+            detectedAmount: import("@prisma/client/runtime/library").Decimal | null;
+            detectedCurrency: string | null;
+            detectedMerchant: string | null;
+            detectedBank: string | null;
+            detectedLastFour: string | null;
+            matchedAccountId: string | null;
+            transactionId: string | null;
+            errorMessage: string | null;
+        };
+        reason?: undefined;
+        parsed?: undefined;
+        transaction?: undefined;
+        matchedAccount?: undefined;
+        matchedCategory?: undefined;
+        error?: undefined;
+        dryRun: boolean;
+    } | {
+        status: "IGNORED_NON_BANKING";
+        reason: string | undefined;
+        parsed: import("./bank-email-parser.service").ParsedBankEmailResult;
+        log?: undefined;
+        transaction?: undefined;
+        matchedAccount?: undefined;
+        matchedCategory?: undefined;
+        error?: undefined;
+        dryRun: boolean;
+    } | {
+        status: "FAILED";
+        log: {
+            id: string;
+            householdId: string;
+            createdAt: Date;
+            status: import(".prisma/client").$Enums.EmailSyncResultStatus;
+            fromAddress: string;
+            subject: string;
+            connectionId: string;
+            messageId: string;
+            imapUid: number | null;
+            receivedAt: Date;
+            snippet: string | null;
+            detectedType: import(".prisma/client").$Enums.TransactionType | null;
+            detectedAmount: import("@prisma/client/runtime/library").Decimal | null;
+            detectedCurrency: string | null;
+            detectedMerchant: string | null;
+            detectedBank: string | null;
+            detectedLastFour: string | null;
+            matchedAccountId: string | null;
+            transactionId: string | null;
+            errorMessage: string | null;
+        };
+        reason?: undefined;
+        parsed?: undefined;
+        transaction?: undefined;
+        matchedAccount?: undefined;
+        matchedCategory?: undefined;
+        error?: undefined;
+        dryRun: boolean;
+    } | {
+        status: "PROCESSED";
+        log: {
+            id: string;
+            householdId: string;
+            createdAt: Date;
+            status: import(".prisma/client").$Enums.EmailSyncResultStatus;
+            fromAddress: string;
+            subject: string;
+            connectionId: string;
+            messageId: string;
+            imapUid: number | null;
+            receivedAt: Date;
+            snippet: string | null;
+            detectedType: import(".prisma/client").$Enums.TransactionType | null;
+            detectedAmount: import("@prisma/client/runtime/library").Decimal | null;
+            detectedCurrency: string | null;
+            detectedMerchant: string | null;
+            detectedBank: string | null;
+            detectedLastFour: string | null;
+            matchedAccountId: string | null;
+            transactionId: string | null;
+            errorMessage: string | null;
+        };
+        transaction: {
+            account: {
+                id: string;
+                householdId: string;
+                name: string;
+                type: import(".prisma/client").$Enums.AccountType;
+                balance: import("@prisma/client/runtime/library").Decimal;
+                currency: string;
+                institutionName: string | null;
+                lastFourDigits: string | null;
+                payrollAmount: import("@prisma/client/runtime/library").Decimal | null;
+                payrollFrequency: import(".prisma/client").$Enums.PayrollFrequency | null;
+                payrollDay1: number | null;
+                payrollDay2: number | null;
+                payrollAutoDeposit: boolean;
+                lastPayrollDeposit: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+            };
+            category: {
+                id: string;
+                householdId: string | null;
+                name: string;
+                createdAt: Date;
+                icon: string;
+                color: string;
+            } | null;
+            destinationAccount: {
+                id: string;
+                householdId: string;
+                name: string;
+                type: import(".prisma/client").$Enums.AccountType;
+                balance: import("@prisma/client/runtime/library").Decimal;
+                currency: string;
+                institutionName: string | null;
+                lastFourDigits: string | null;
+                payrollAmount: import("@prisma/client/runtime/library").Decimal | null;
+                payrollFrequency: import(".prisma/client").$Enums.PayrollFrequency | null;
+                payrollDay1: number | null;
+                payrollDay2: number | null;
+                payrollAutoDeposit: boolean;
+                lastPayrollDeposit: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+            } | null;
+            createdBy: {
+                email: string;
+                fullName: string | null;
+                id: string;
+                avatarUrl: string | null;
+            } | null;
+        } & {
+            id: string;
+            householdId: string;
+            type: import(".prisma/client").$Enums.TransactionType;
+            createdAt: Date;
+            updatedAt: Date;
+            accountId: string;
+            categoryId: string | null;
+            amount: import("@prisma/client/runtime/library").Decimal;
+            description: string | null;
+            date: Date;
+            isCleared: boolean;
+            isEdited: boolean;
+            editReason: string | null;
+            editedAt: Date | null;
+            isVoided: boolean;
+            voidReason: string | null;
+            voidedAt: Date | null;
+            destinationAccountId: string | null;
+            createdById: string | null;
+        };
+        matchedAccount: {
+            id: string;
+            householdId: string;
+            name: string;
+            type: import(".prisma/client").$Enums.AccountType;
+            balance: import("@prisma/client/runtime/library").Decimal;
+            currency: string;
+            institutionName: string | null;
+            lastFourDigits: string | null;
+            payrollAmount: import("@prisma/client/runtime/library").Decimal | null;
+            payrollFrequency: import(".prisma/client").$Enums.PayrollFrequency | null;
+            payrollDay1: number | null;
+            payrollDay2: number | null;
+            payrollAutoDeposit: boolean;
+            lastPayrollDeposit: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        matchedCategory: {
+            id: string;
+            householdId: string | null;
+            name: string;
+            createdAt: Date;
+            icon: string;
+            color: string;
+        } | null;
+        parsed: import("./bank-email-parser.service").ParsedBankEmailResult;
+        reason?: undefined;
+        error?: undefined;
+        dryRun: boolean;
+    } | {
+        status: "FAILED";
+        log: {
+            id: string;
+            householdId: string;
+            createdAt: Date;
+            status: import(".prisma/client").$Enums.EmailSyncResultStatus;
+            fromAddress: string;
+            subject: string;
+            connectionId: string;
+            messageId: string;
+            imapUid: number | null;
+            receivedAt: Date;
+            snippet: string | null;
+            detectedType: import(".prisma/client").$Enums.TransactionType | null;
+            detectedAmount: import("@prisma/client/runtime/library").Decimal | null;
+            detectedCurrency: string | null;
+            detectedMerchant: string | null;
+            detectedBank: string | null;
+            detectedLastFour: string | null;
+            matchedAccountId: string | null;
+            transactionId: string | null;
+            errorMessage: string | null;
+        };
+        error: any;
+        reason?: undefined;
+        parsed?: undefined;
+        transaction?: undefined;
+        matchedAccount?: undefined;
+        matchedCategory?: undefined;
+        dryRun: boolean;
+    } | {
+        dryRun: boolean;
+        status: "PROCESSED";
+        transaction: {
+            account: {
+                id: string;
+                householdId: string;
+                name: string;
+                type: import(".prisma/client").$Enums.AccountType;
+                balance: import("@prisma/client/runtime/library").Decimal;
+                currency: string;
+                institutionName: string | null;
+                lastFourDigits: string | null;
+                payrollAmount: import("@prisma/client/runtime/library").Decimal | null;
+                payrollFrequency: import(".prisma/client").$Enums.PayrollFrequency | null;
+                payrollDay1: number | null;
+                payrollDay2: number | null;
+                payrollAutoDeposit: boolean;
+                lastPayrollDeposit: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+            };
+            category: {
+                id: string;
+                householdId: string | null;
+                name: string;
+                createdAt: Date;
+                icon: string;
+                color: string;
+            } | null;
+            destinationAccount: {
+                id: string;
+                householdId: string;
+                name: string;
+                type: import(".prisma/client").$Enums.AccountType;
+                balance: import("@prisma/client/runtime/library").Decimal;
+                currency: string;
+                institutionName: string | null;
+                lastFourDigits: string | null;
+                payrollAmount: import("@prisma/client/runtime/library").Decimal | null;
+                payrollFrequency: import(".prisma/client").$Enums.PayrollFrequency | null;
+                payrollDay1: number | null;
+                payrollDay2: number | null;
+                payrollAutoDeposit: boolean;
+                lastPayrollDeposit: Date | null;
+                createdAt: Date;
+                updatedAt: Date;
+            } | null;
+            createdBy: {
+                email: string;
+                fullName: string | null;
+                id: string;
+                avatarUrl: string | null;
+            } | null;
+        } & {
+            id: string;
+            householdId: string;
+            type: import(".prisma/client").$Enums.TransactionType;
+            createdAt: Date;
+            updatedAt: Date;
+            accountId: string;
+            categoryId: string | null;
+            amount: import("@prisma/client/runtime/library").Decimal;
+            description: string | null;
+            date: Date;
+            isCleared: boolean;
+            isEdited: boolean;
+            editReason: string | null;
+            editedAt: Date | null;
+            isVoided: boolean;
+            voidReason: string | null;
+            voidedAt: Date | null;
+            destinationAccountId: string | null;
+            createdById: string | null;
+        };
+        matchedAccount: {
+            id: string;
+            householdId: string;
+            name: string;
+            type: import(".prisma/client").$Enums.AccountType;
+            balance: import("@prisma/client/runtime/library").Decimal;
+            currency: string;
+            institutionName: string | null;
+            lastFourDigits: string | null;
+            payrollAmount: import("@prisma/client/runtime/library").Decimal | null;
+            payrollFrequency: import(".prisma/client").$Enums.PayrollFrequency | null;
+            payrollDay1: number | null;
+            payrollDay2: number | null;
+            payrollAutoDeposit: boolean;
+            lastPayrollDeposit: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        matchedCategory: {
+            id: string;
+            householdId: string | null;
+            name: string;
+            createdAt: Date;
+            icon: string;
+            color: string;
+        } | null;
+        parsed: import("./bank-email-parser.service").ParsedBankEmailResult;
+    }>;
+}

@@ -35,6 +35,8 @@ export default function EditAccountModal({
   const [name, setName] = useState('');
   const [type, setType] = useState('BANK_ACCOUNT');
   const [currency, setCurrency] = useState('USD');
+  const [institutionName, setInstitutionName] = useState('');
+  const [lastFourDigits, setLastFourDigits] = useState('');
 
   // Configuración de Nómina
   const [payrollAmount, setPayrollAmount] = useState('');
@@ -65,6 +67,8 @@ export default function EditAccountModal({
       setName(account.name || '');
       setType(account.type || 'BANK_ACCOUNT');
       setCurrency(account.currency || 'USD');
+      setInstitutionName(account.institutionName || '');
+      setLastFourDigits(account.lastFourDigits || '');
       setPayrollAmount(account.payrollAmount ? account.payrollAmount.toString() : '');
       setPayrollFrequency(account.payrollFrequency || 'BIWEEKLY');
       setPayrollDay1(account.payrollDay1 ? account.payrollDay1.toString() : '15');
@@ -126,6 +130,11 @@ export default function EditAccountModal({
     const isCreditCard = type === 'CREDIT_CARD';
     const isPayroll = type === 'PAYROLL';
 
+    if (type !== 'CASH' && lastFourDigits.trim() && !/^\d{4}$/.test(lastFourDigits.trim())) {
+      setError('Los últimos 4 dígitos de la tarjeta/cuenta deben ser exactamente 4 números.');
+      return;
+    }
+
     if (isCreditCard) {
       const cDay = parseInt(debtCutoffDay, 10);
       if (debtCutoffDay.trim() && (isNaN(cDay) || cDay < 1 || cDay > 31)) {
@@ -148,6 +157,8 @@ export default function EditAccountModal({
         name: name.trim(),
         type,
         currency,
+        institutionName: type === 'CASH' ? '' : institutionName.trim(),
+        lastFourDigits: type === 'CASH' ? '' : lastFourDigits.trim(),
       };
 
       if (isPayroll) {
@@ -307,6 +318,47 @@ export default function EditAccountModal({
               </select>
             </div>
           </div>
+
+          {type !== 'CASH' && (
+            <div className="p-3.5 rounded-2xl bg-[#0A1128] border border-[#1E2B4D] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                  Identificación Bancaria (Auto-Email)
+                </span>
+                <span className="text-[10px] text-emerald-400 font-medium">
+                  Emparejamiento por correo
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-medium text-slate-400 uppercase tracking-wider mb-1">
+                    Entidad Bancaria
+                  </label>
+                  <input
+                    type="text"
+                    value={institutionName}
+                    onChange={(e) => setInstitutionName(e.target.value)}
+                    placeholder="Ej. Banco Popular, BHD, Chase"
+                    className="w-full px-3 py-2 rounded-xl bg-[#101A36] border border-[#1E2B4D] text-slate-100 text-xs focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-medium text-slate-400 uppercase tracking-wider mb-1">
+                    Últimos 4 Dígitos
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={lastFourDigits}
+                    onChange={(e) => setLastFourDigits(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="Ej. 4521"
+                    className="w-full px-3 py-2 rounded-xl bg-[#101A36] border border-[#1E2B4D] text-slate-100 text-xs font-mono tabular-nums tracking-widest focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Configuración de Tarjeta de Crédito vinculada */}
           {type === 'CREDIT_CARD' && (

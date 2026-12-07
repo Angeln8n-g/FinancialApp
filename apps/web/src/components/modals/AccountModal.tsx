@@ -25,6 +25,8 @@ interface AccountModalProps {
     type: string;
     balance: number;
     currency: string;
+    institutionName?: string;
+    lastFourDigits?: string;
     isChildAccount?: boolean;
     parentEmail?: string;
     childEmail?: string;
@@ -63,6 +65,8 @@ export default function AccountModal({
   const [type, setType] = useState('BANK_ACCOUNT');
   const [balance, setBalance] = useState('0');
   const [currency, setCurrency] = useState('USD');
+  const [institutionName, setInstitutionName] = useState('');
+  const [lastFourDigits, setLastFourDigits] = useState('');
 
   // Configuración de Cuenta para Niño & Control Parental
   const [isChildAccount, setIsChildAccount] = useState(false);
@@ -149,6 +153,11 @@ export default function AccountModal({
     const isCreditCard = !isChildAccount && type === 'CREDIT_CARD';
     const isPayroll = !isChildAccount && type === 'PAYROLL';
 
+    if (!isChildAccount && type !== 'CASH' && lastFourDigits.trim() && !/^\d{4}$/.test(lastFourDigits.trim())) {
+      setError('Los últimos 4 dígitos de la tarjeta/cuenta deben ser exactamente 4 números.');
+      return;
+    }
+
     if (isCreditCard) {
       const total = parseFloat(debtTotalAmount);
       if (isNaN(total) || total <= 0) {
@@ -182,6 +191,12 @@ export default function AccountModal({
         type: isChildAccount ? 'SAVINGS' : type,
         balance: isCreditCard ? (parsedRemainingAmount > 0 ? -Math.abs(parsedRemainingAmount) : 0) : (parseFloat(balance) || 0),
         currency,
+        ...(!isChildAccount && type !== 'CASH'
+          ? {
+              institutionName: institutionName.trim() || undefined,
+              lastFourDigits: lastFourDigits.trim() || undefined,
+            }
+          : {}),
         ...(isChildAccount
           ? {
               isChildAccount: true,
@@ -225,6 +240,8 @@ export default function AccountModal({
       // Reset
       setName('');
       setBalance('0');
+      setInstitutionName('');
+      setLastFourDigits('');
       setIsChildAccount(false);
       setChildEmail('');
       setChildName('');
@@ -542,6 +559,47 @@ export default function AccountModal({
               </select>
             </div>
           </div>
+
+          {!isChildAccount && type !== 'CASH' && (
+            <div className="p-3.5 rounded-2xl bg-[#0A1128] border border-[#1E2B4D] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                  Identificación Bancaria (Opcional • Auto-Email)
+                </span>
+                <span className="text-[10px] text-emerald-400 font-medium">
+                  Para lectura de correos
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-medium text-slate-400 uppercase tracking-wider mb-1">
+                    Entidad Bancaria
+                  </label>
+                  <input
+                    type="text"
+                    value={institutionName}
+                    onChange={(e) => setInstitutionName(e.target.value)}
+                    placeholder="Ej. Banco Popular, BHD, Chase"
+                    className="w-full px-3 py-2 rounded-xl bg-[#101A36] border border-[#1E2B4D] text-slate-100 text-xs focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-medium text-slate-400 uppercase tracking-wider mb-1">
+                    Últimos 4 Dígitos
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={lastFourDigits}
+                    onChange={(e) => setLastFourDigits(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="Ej. 4521"
+                    className="w-full px-3 py-2 rounded-xl bg-[#101A36] border border-[#1E2B4D] text-slate-100 text-xs font-mono tabular-nums tracking-widest focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* ============================================================== */}
           {/* SECCIÓN COMPLETA DE DEUDA Y COMPROMISOS (TARJETA DE CRÉDITO)   */}

@@ -11,8 +11,10 @@ import {
   Folder,
   CreditCard,
   Users,
+  Mail,
 } from 'lucide-react';
 import TelegramBotModal from '../modals/TelegramBotModal';
+import EmailSyncModal from '../modals/EmailSyncModal';
 
 interface QuickEntryBarProps {
   accounts: any[];
@@ -55,6 +57,7 @@ export default function QuickEntryBar({
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showTelegramModal, setShowTelegramModal] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
   const getToken = () => (typeof window !== 'undefined' ? localStorage.getItem('hogariq_token') : null);
@@ -235,15 +238,26 @@ export default function QuickEntryBar({
             </div>
           </div>
 
-          {/* Botón Integración Telegram Bot */}
-          <button
-            type="button"
-            onClick={() => setShowTelegramModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold transition-all self-start sm:self-auto cursor-pointer"
-          >
-            <Bot className="w-3.5 h-3.5" />
-            <span>Conectar Bot Telegram</span>
-          </button>
+          {/* Botones de Integración Automática */}
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setShowEmailModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition-all cursor-pointer"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>Conectar Correo</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowTelegramModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold transition-all cursor-pointer"
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>Conectar Bot Telegram</span>
+            </button>
+          </div>
         </div>
 
         {/* MODO SMART: Input de Lenguaje Natural */}
@@ -418,6 +432,14 @@ export default function QuickEntryBar({
       <TelegramBotModal
         isOpen={showTelegramModal}
         onClose={() => setShowTelegramModal(false)}
+      />
+
+      {/* Modal Sincronización Automática por Correo */}
+      <EmailSyncModal
+        isOpen={showEmailModal}
+        onClose={() => setShowEmailModal(false)}
+        accounts={accounts}
+        onSynced={onRefresh}
       />
     </>
   );

@@ -39,6 +39,8 @@ export declare class OcrController {
                 type: import(".prisma/client").$Enums.AccountType;
                 balance: import("@prisma/client/runtime/library").Decimal;
                 currency: string;
+                institutionName: string | null;
+                lastFourDigits: string | null;
                 payrollAmount: import("@prisma/client/runtime/library").Decimal | null;
                 payrollFrequency: import(".prisma/client").$Enums.PayrollFrequency | null;
                 payrollDay1: number | null;
@@ -63,6 +65,8 @@ export declare class OcrController {
                 type: import(".prisma/client").$Enums.AccountType;
                 balance: import("@prisma/client/runtime/library").Decimal;
                 currency: string;
+                institutionName: string | null;
+                lastFourDigits: string | null;
                 payrollAmount: import("@prisma/client/runtime/library").Decimal | null;
                 payrollFrequency: import(".prisma/client").$Enums.PayrollFrequency | null;
                 payrollDay1: number | null;

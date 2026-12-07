@@ -19,6 +19,7 @@ import EditTransactionModal from '@/components/modals/EditTransactionModal';
 import VoidTransactionModal from '@/components/modals/VoidTransactionModal';
 import ImportModal from '@/components/modals/ImportModal';
 import ReceiptScanModal from '@/components/modals/ReceiptScanModal';
+import EmailSyncModal from '@/components/modals/EmailSyncModal';
 import { PiggyBuddyIllustration } from '@/components/kids/KidsIllustrations';
 import { apiFetch, getUser, getHousehold, getToken } from '@/lib/api';
 import { useHouseholdSocket } from '@/hooks/useHouseholdSocket';
@@ -54,6 +55,7 @@ import {
   ShoppingBag,
   Target,
   X,
+  Mail,
 } from 'lucide-react';
 
 const AmbientMeshBg = dynamic(() => import('@/components/visuals/AmbientMeshBg'), {
@@ -95,6 +97,8 @@ export default function DashboardPage() {
   const [showTxModal, setShowTxModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [showEmailSyncModal, setShowEmailSyncModal] = useState(false);
+  const [emailConnections, setEmailConnections] = useState<any[]>([]);
   const [txInitialType, setTxInitialType] = useState<'EXPENSE' | 'INCOME' | 'TRANSFER'>('EXPENSE');
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showEditAccountModal, setShowEditAccountModal] = useState(false);
@@ -118,7 +122,7 @@ export default function DashboardPage() {
     }
 
     try {
-      const [sum, accs, txs, cats, rems, subs, dbts, piggy] = await Promise.all([
+      const [sum, accs, txs, cats, rems, subs, dbts, piggy, emailConns] = await Promise.all([
         apiFetch(`/api/transactions/summary?currency=${selectedCurrency}`).catch(() => ({ totalBalance: 0, monthlyIncome: 0, monthlyExpense: 0 })),
         apiFetch('/api/accounts').catch(() => []),
         apiFetch('/api/transactions?limit=25').catch(() => []),
@@ -127,6 +131,7 @@ export default function DashboardPage() {
         apiFetch('/api/subscriptions').catch(() => ({ subscriptions: [] })),
         apiFetch('/api/debts').catch(() => []),
         apiFetch('/api/goals/piggy-bank').catch(() => null),
+        apiFetch('/api/email-sync/connections').catch(() => []),
       ]);
 
       setSummary(sum);
@@ -137,6 +142,7 @@ export default function DashboardPage() {
       setSubscriptions(subs?.subscriptions || []);
       setDebts(Array.isArray(dbts) ? dbts : []);
       setPiggyBank(piggy);
+      setEmailConnections(Array.isArray(emailConns) ? emailConns : []);
     } catch (err) {
       console.error('Error cargando datos del dashboard:', err);
     } finally {
@@ -1145,6 +1151,23 @@ export default function DashboardPage() {
                 <Camera className="w-4 h-4 text-purple-400" />
                 <span>Escanear Ticket</span>
               </button>
+
+              <button
+                onClick={() => setShowEmailSyncModal(true)}
+                className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                title="Conectar correo para registrar automáticamente consumos y depósitos bancarios"
+              >
+                <Mail className="w-4 h-4 text-emerald-400" />
+                <span>Correo Automático</span>
+                {emailConnections.some(
+                  (c) => c.isActive && (c.status === 'IDLE_LISTENING' || c.status === 'CONNECTED'),
+                ) && (
+                  <span
+                    className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+                    title="Escuchando en vivo"
+                  />
+                )}
+              </button>
             </div>
           </div>
         </section>
@@ -1339,10 +1362,17 @@ export default function DashboardPage() {
                         )}
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <p className={`text-xs font-semibold ${tx.isVoided ? 'line-through text-slate-500' : 'text-slate-100'}`}>
-                            {tx.description || (tx.type === 'INCOME' ? 'Ingreso General' : 'Gasto General')}
+                            {(tx.description || '').replace(/\s*\[Auto-Email\]/g, '').trim() ||
+                              (tx.type === 'INCOME' ? 'Ingreso General' : 'Gasto General')}
                           </p>
+                          {(tx.description || '').includes('[Auto-Email]') && !tx.isVoided && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                              <Mail className="w-2.5 h-2.5" />
+                              Auto-Email
+                            </span>
+                          )}
                           {tx.isVoided && (
                             <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30">
                               Anulado
@@ -1505,6 +1535,13 @@ export default function DashboardPage() {
         accounts={accounts}
         categories={categories}
         onSuccess={fetchData}
+      />
+
+      <EmailSyncModal
+        isOpen={showEmailSyncModal}
+        onClose={() => setShowEmailSyncModal(false)}
+        accounts={accounts}
+        onSynced={fetchData}
       />
     </div>
   );
