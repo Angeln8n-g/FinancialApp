@@ -146,6 +146,16 @@ export default function EditTransactionModal({
             </select>
           </div>
 
+          {transaction.isEdited && transaction.editReason && (
+            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200">
+              <span className="font-semibold text-amber-300">Última nota de edición:</span>{' '}
+              <span className="italic">&ldquo;{transaction.editReason}&rdquo;</span>
+              {transaction.editedAt ? (
+                <span className="text-slate-400"> · {new Date(transaction.editedAt).toLocaleDateString()}</span>
+              ) : null}
+            </div>
+          )}
+
           <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-1.5">
             <label className="block text-[11px] font-bold text-amber-300 uppercase tracking-wider">
               Motivo / Razón del Cambio (Obligatorio) *

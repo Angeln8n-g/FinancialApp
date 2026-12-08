@@ -854,13 +854,36 @@ export default function DashboardPage() {
                             >
                               {meta.badge}
                             </span>
+                            {tx.isVoided && (
+                              <span className="px-2 py-0.5 rounded-full text-[13px] font-bold bg-rose-100 text-rose-800">
+                                Anulado
+                              </span>
+                            )}
+                            {tx.isEdited && !tx.isVoided && (
+                              <span
+                                title={tx.editReason ? `Nota de edición: ${tx.editReason}` : 'Movimiento editado'}
+                                className="px-2 py-0.5 rounded-full text-[13px] font-bold bg-amber-100 text-amber-900"
+                              >
+                                Editado
+                              </span>
+                            )}
                             <span className="text-[13px] text-slate-600 tabular-nums">
                               {new Date(tx.date).toLocaleDateString()}
                             </span>
                           </div>
-                          <p className="text-sm font-bold text-[#1E1B4B] mt-1 truncate">
+                          <p className={`text-sm font-bold mt-1 truncate ${tx.isVoided ? 'line-through text-slate-500' : 'text-[#1E1B4B]'}`}>
                             {tx.description || meta.badge}
                           </p>
+                          {tx.isEdited && tx.editReason && !tx.isVoided && (
+                            <p className="text-[13px] text-amber-800 italic mt-0.5 break-words">
+                              Nota de edición: &ldquo;{tx.editReason}&rdquo;
+                            </p>
+                          )}
+                          {tx.isVoided && tx.voidReason && (
+                            <p className="text-[13px] text-rose-700 italic mt-0.5 break-words">
+                              Motivo anulación: &ldquo;{tx.voidReason}&rdquo;
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="text-right shrink-0">
@@ -1332,7 +1355,7 @@ export default function DashboardPage() {
                     key={tx.id}
                     className={`mint-card p-3.5 flex items-center justify-between gap-3 min-w-0 transition-colors group ${
                       tx.isVoided
-                        ? 'opacity-40 bg-rose-950/5 border-rose-900/30'
+                        ? 'opacity-65 bg-rose-950/5 border-rose-900/30'
                         : 'hover:border-[#2D3E6B]'
                     }`}
                   >
@@ -1361,12 +1384,18 @@ export default function DashboardPage() {
                             </span>
                           )}
                           {tx.isVoided && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
+                            <span
+                              title={tx.voidReason ? `Motivo anulación: ${tx.voidReason}` : 'Movimiento anulado'}
+                              className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"
+                            >
                               Anulado
                             </span>
                           )}
                           {tx.isEdited && !tx.isVoided && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+                            <span
+                              title={tx.editReason ? `Nota de edición: ${tx.editReason}` : 'Movimiento editado'}
+                              className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"
+                            >
                               Editado
                             </span>
                           )}
@@ -1377,6 +1406,18 @@ export default function DashboardPage() {
                             ? ` • ${tx.createdBy?.fullName || tx.createdBy?.email.split('@')[0]}`
                             : ''}
                         </p>
+                        {tx.isEdited && tx.editReason && !tx.isVoided && (
+                          <p className="text-[11px] text-amber-300 italic mt-1 break-words">
+                            Nota de edición: &ldquo;{tx.editReason}&rdquo;
+                            {tx.editedAt ? ` · ${new Date(tx.editedAt).toLocaleDateString()}` : ''}
+                          </p>
+                        )}
+                        {tx.isVoided && tx.voidReason && (
+                          <p className="text-[11px] text-rose-300 italic mt-1 break-words">
+                            Motivo anulación: &ldquo;{tx.voidReason}&rdquo;
+                            {tx.voidedAt ? ` · ${new Date(tx.voidedAt).toLocaleDateString()}` : ''}
+                          </p>
+                        )}
                       </div>
                     </div>
 

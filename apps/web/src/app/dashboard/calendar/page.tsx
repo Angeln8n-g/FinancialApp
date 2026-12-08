@@ -380,23 +380,50 @@ export default function CalendarPage() {
                   </div>
                 ) : (
                   dayTxs.map((tx) => (
-                    <div key={tx.id} className={`p-3 rounded-xl bg-[#0A1128] border border-[#1E2B4D] flex items-center justify-between ${tx.isVoided ? 'opacity-50' : ''}`}>
-                      <div className="flex items-center space-x-2.5">
-                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center border ${
+                    <div key={tx.id} className={`p-3 rounded-xl bg-[#0A1128] border border-[#1E2B4D] flex items-center justify-between gap-3 ${tx.isVoided ? 'opacity-65' : ''}`}>
+                      <div className="flex items-center space-x-2.5 min-w-0 flex-1">
+                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center border shrink-0 ${
                           tx.type === 'INCOME'
                             ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                             : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
                         }`}>
                           {tx.type === 'INCOME' ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
                         </div>
-                        <div>
-                          <p className={`text-xs font-semibold ${tx.isVoided ? 'line-through text-slate-400' : 'text-slate-100'}`}>
-                            {tx.description || tx.category?.name || 'Movimiento'}
-                          </p>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <p className={`text-xs font-semibold truncate ${tx.isVoided ? 'line-through text-slate-400' : 'text-slate-100'}`}>
+                              {tx.description || tx.category?.name || 'Movimiento'}
+                            </p>
+                            {tx.isVoided && (
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
+                                Anulado
+                              </span>
+                            )}
+                            {tx.isEdited && !tx.isVoided && (
+                              <span
+                                title={tx.editReason ? `Nota de edición: ${tx.editReason}` : 'Movimiento editado'}
+                                className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"
+                              >
+                                Editado
+                              </span>
+                            )}
+                          </div>
                           <p className="text-[10px] text-slate-400">{tx.account?.name}</p>
+                          {tx.isEdited && tx.editReason && !tx.isVoided && (
+                            <p className="text-[11px] text-amber-300 italic mt-0.5 break-words">
+                              Nota de edición: &ldquo;{tx.editReason}&rdquo;
+                              {tx.editedAt ? ` · ${new Date(tx.editedAt).toLocaleDateString()}` : ''}
+                            </p>
+                          )}
+                          {tx.isVoided && tx.voidReason && (
+                            <p className="text-[11px] text-rose-300 italic mt-0.5 break-words">
+                              Motivo anulación: &ldquo;{tx.voidReason}&rdquo;
+                              {tx.voidedAt ? ` · ${new Date(tx.voidedAt).toLocaleDateString()}` : ''}
+                            </p>
+                          )}
                         </div>
                       </div>
-                      <span className={`text-xs font-bold tabular-nums ${tx.isVoided ? 'line-through text-slate-500' : tx.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      <span className={`text-xs font-bold tabular-nums shrink-0 ${tx.isVoided ? 'line-through text-slate-500' : tx.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-400'}`}>
                         {tx.type === 'INCOME' ? '+' : '-'}${Number(tx.amount).toFixed(2)}
                       </span>
                     </div>
