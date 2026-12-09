@@ -43,6 +43,9 @@ import {
   Coins,
   ShoppingBag,
   X,
+  Mail,
+  FileSpreadsheet,
+  UserCog,
 } from 'lucide-react-native';
 import {
   API_URL,
@@ -62,10 +65,15 @@ import AccountModal from '@/components/modals/AccountModal';
 import EditAccountModal from '@/components/modals/EditAccountModal';
 import ReceiptScanModal from '@/components/modals/ReceiptScanModal';
 import TelegramBotModal from '@/components/modals/TelegramBotModal';
+import EmailSyncModal from '@/components/modals/EmailSyncModal';
+import ImportModal from '@/components/modals/ImportModal';
+import AccountSettingsModal from '@/components/modals/AccountSettingsModal';
+import { useTheme } from '@/contexts/ThemeContext';
 import { useHouseholdSocket } from '@/hooks/useHouseholdSocket';
 
 export default function MobileDashboardScreen() {
   const router = useRouter();
+  const { theme } = useTheme();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [user, setUserState] = useState<any>(null);
@@ -128,6 +136,13 @@ export default function MobileDashboardScreen() {
   // Registro Express en Lenguaje Natural
   const [quickText, setQuickText] = useState('');
   const [quickSubmitting, setQuickSubmitting] = useState(false);
+  const [quickPreview, setQuickPreview] = useState<any>(null);
+  const [quickParsing, setQuickParsing] = useState(false);
+
+  // Modales de Automatización y Cuenta
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
 
   // Motor Offline-First
   const [offlineCount, setOfflineCount] = useState(0);
@@ -508,6 +523,33 @@ export default function MobileDashboardScreen() {
     setSelectedCurrency(curr);
     loadData(curr);
   };
+
+  useEffect(() => {
+    const trimmed = quickText.trim();
+    if (trimmed.length < 3) {
+      setQuickPreview(null);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setQuickParsing(true);
+      try {
+        const res = await fetchWithAuth('/api/quick-entry/parse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: trimmed }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setQuickPreview(data?.candidate || data || null);
+        }
+      } catch {
+        // Silencioso en preview
+      } finally {
+        setQuickParsing(false);
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [quickText]);
 
   const handleQuickEntrySubmit = async () => {
     if (!quickText.trim()) return;
@@ -1428,28 +1470,75 @@ export default function MobileDashboardScreen() {
       )}
 
       {/* ⚡ Registro Express en Lenguaje Natural */}
-      <View style={{ backgroundColor: FamilyMint.surface, borderWidth: 1, borderColor: FamilyMint.border, borderRadius: 14, padding: 6, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+      <View style={{ backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 6, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
         <TextInput
-          style={{ flex: 1, color: FamilyMint.foreground, fontSize: 13, paddingHorizontal: 10, paddingVertical: 6 }}
-          placeholder="⚡ Express: ej. Almuerzo 15 tarjeta 50/50"
-          placeholderTextColor={FamilyMint.foregroundSubtle}
+          style={{ flex: 1, color: theme.foreground, fontSize: 13, paddingHorizontal: 10, paddingVertical: 6 }}
+          placeholder="Express: ej. Almuerzo 15 tarjeta 50/50"
+          placeholderTextColor={theme.foregroundSubtle}
           value={quickText}
           onChangeText={setQuickText}
           onSubmitEditing={handleQuickEntrySubmit}
           returnKeyType="done"
         />
         <TouchableOpacity
-          style={{ backgroundColor: FamilyMint.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, opacity: quickSubmitting || !quickText.trim() ? 0.4 : 1 }}
+          style={{ backgroundColor: theme.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, opacity: quickSubmitting || !quickText.trim() ? 0.4 : 1 }}
           disabled={quickSubmitting || !quickText.trim()}
           onPress={handleQuickEntrySubmit}
         >
           {quickSubmitting ? (
-            <ActivityIndicator size="small" color="#0A1128" />
+            <ActivityIndicator size="small" color="#FFFFFF" />
           ) : (
-            <Zap size={14} color="#0A1128" />
+            <Zap size={14} color="#FFFFFF" />
           )}
         </TouchableOpacity>
       </View>
+
+      {/* Vista previa NLP en vivo */}
+      {(quickParsing || quickPreview) && quickText.trim().length >= 3 && (
+        <View
+          style={{
+            marginTop: 6,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            borderRadius: 12,
+            backgroundColor: theme.surface,
+            borderWidth: 1,
+            borderColor: theme.border,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          {quickParsing ? (
+            <Text style={{ fontSize: 11, color: theme.foregroundMuted }}>Analizando texto...</Text>
+          ) : quickPreview?.amount ? (
+            <>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: theme.foreground }} numberOfLines={1}>
+                  {quickPreview.description || quickText.trim()}
+                </Text>
+                <Text style={{ fontSize: 11, color: theme.foregroundMuted }}>
+                  {quickPreview.categoryName || 'General'} • {quickPreview.accountName || 'Cuenta'}
+                  {quickPreview.isShared ? ' • 50/50' : ''}
+                </Text>
+              </View>
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: '800',
+                  color: quickPreview.type === 'INCOME' ? theme.income : theme.expense,
+                }}
+              >
+                {quickPreview.type === 'INCOME' ? '+' : '-'}${Number(quickPreview.amount).toFixed(2)}
+              </Text>
+            </>
+          ) : (
+            <Text style={{ fontSize: 11, color: theme.foregroundMuted }}>
+              Escribe un monto y concepto (ej. "Café 4.50 efectivo")
+            </Text>
+          )}
+        </View>
+      )}
 
       {/* 🤖 Botón & Guía de Conexión con Telegram */}
       <TouchableOpacity
@@ -1516,7 +1605,34 @@ export default function MobileDashboardScreen() {
           style={[styles.quickAddBtn, { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.4)' }]}
         >
           <Camera size={16} color={FamilyMint.primary} />
-          <Text style={[styles.quickAddText, { color: FamilyMint.primary }]}>OCR 🧾</Text>
+          <Text style={[styles.quickAddText, { color: FamilyMint.primary }]}>OCR</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Herramientas Web 1:1 (Email Sync, Importar CSV, Mi Cuenta & Tema) */}
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+        <TouchableOpacity
+          onPress={() => setShowEmailModal(true)}
+          style={[styles.quickAddBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <Mail size={14} color={theme.primary} />
+          <Text style={[styles.quickAddText, { color: theme.foreground }]}>Email Sync</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setShowImportModal(true)}
+          style={[styles.quickAddBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <FileSpreadsheet size={14} color={theme.income} />
+          <Text style={[styles.quickAddText, { color: theme.foreground }]}>Importar CSV</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setShowSettingsModal(true)}
+          style={[styles.quickAddBtn, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <UserCog size={14} color={theme.info} />
+          <Text style={[styles.quickAddText, { color: theme.foreground }]}>Tema / Cuenta</Text>
         </TouchableOpacity>
       </View>
 
@@ -1915,6 +2031,26 @@ export default function MobileDashboardScreen() {
       <TelegramBotModal
         visible={showTelegramModal}
         onClose={() => setShowTelegramModal(false)}
+      />
+
+      <EmailSyncModal
+        visible={showEmailModal}
+        onClose={() => setShowEmailModal(false)}
+        accounts={accounts}
+        onSynced={() => loadData()}
+      />
+
+      <ImportModal
+        visible={showImportModal}
+        onClose={() => setShowImportModal(false)}
+        accounts={accounts}
+        categories={categories}
+        onImportComplete={() => loadData()}
+      />
+
+      <AccountSettingsModal
+        visible={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
       />
 
       {/* Modal Notificaciones */}

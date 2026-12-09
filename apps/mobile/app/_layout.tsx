@@ -11,11 +11,12 @@ if (typeof globalThis !== 'undefined') {
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
 import { getAuthToken, initStorage } from '@/constants/Api';
+import { HogarThemeProvider, useTheme } from '@/contexts/ThemeContext';
 
 export {
   ErrorBoundary,
@@ -45,11 +46,15 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return (
+    <HogarThemeProvider>
+      <RootLayoutNav />
+    </HogarThemeProvider>
+  );
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  const { theme } = useTheme();
   const router = useRouter();
   const segments = useSegments();
   const [isReady, setIsReady] = useState(false);
@@ -62,12 +67,13 @@ function RootLayoutNav() {
       if (!isMounted) return;
 
       const token = getAuthToken();
-      const inAuthGroup = (segments[0] as string) === 'login';
+      const firstSegment = segments[0] as string;
+      const isPublicRoute = firstSegment === 'login' || firstSegment === 'privacy';
 
-      if (!token && !inAuthGroup) {
+      if (!token && !isPublicRoute) {
         // Si no hay token guardado, redirige a la pantalla de login
         router.replace('/login' as any);
-      } else if (token && inAuthGroup) {
+      } else if (token && firstSegment === 'login') {
         // Si ya hay token y está en login, ir a dashboard
         router.replace('/(tabs)');
       }
@@ -81,10 +87,36 @@ function RootLayoutNav() {
     };
   }, [segments]);
 
+  const navTheme = theme.isLight
+    ? {
+        ...DefaultTheme,
+        colors: {
+          ...DefaultTheme.colors,
+          background: theme.background,
+          card: theme.surface,
+          text: theme.foreground,
+          border: theme.border,
+          primary: theme.primary,
+        },
+      }
+    : {
+        ...DarkTheme,
+        colors: {
+          ...DarkTheme.colors,
+          background: theme.background,
+          card: theme.surface,
+          text: theme.foreground,
+          border: theme.border,
+          primary: theme.primary,
+        },
+      };
+
   return (
-    <ThemeProvider value={DarkTheme}>
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={theme.isLight ? 'dark' : 'light'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="privacy" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
     </ThemeProvider>

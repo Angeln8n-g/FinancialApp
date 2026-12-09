@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   StyleSheet,
   View,
@@ -12,13 +12,16 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { ShieldCheck, Server, Fingerprint } from 'lucide-react-native';
 import Logo from '@/components/Logo';
-import { FamilyMint } from '@/constants/Colors';
+import { useTheme, ThemeId, AppTheme } from '@/contexts/ThemeContext';
 import { getApiUrl, setApiUrl, setAuthToken, setUser, setHousehold, getAuthToken } from '@/constants/Api';
 import { checkBiometricsAvailable, authenticateWithBiometrics } from '@/constants/Biometrics';
 
 export default function MobileLoginScreen() {
   const router = useRouter();
+  const { theme, themeId, themes, setTheme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [isRegister, setIsRegister] = useState(false);
   const [isChildAccount, setIsChildAccount] = useState(false);
@@ -124,6 +127,30 @@ export default function MobileLoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
+        {/* Selector de Tema Inline */}
+        <View style={styles.themeBar}>
+          {themes.map((t) => {
+            const active = t.id === themeId;
+            return (
+              <TouchableOpacity
+                key={t.id}
+                onPress={() => setTheme(t.id as ThemeId)}
+                style={[
+                  styles.themeDotWrap,
+                  active && { borderColor: theme.primary, backgroundColor: theme.surface },
+                ]}
+              >
+                <View style={[styles.themeDot, { backgroundColor: t.primary }]} />
+                {active && (
+                  <Text style={[styles.themeDotLabel, { color: theme.foreground }]} numberOfLines={1}>
+                    {t.name.split(' ')[0]}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         <View style={styles.card}>
           {/* Header Branding */}
           <View style={styles.brandHeader}>
@@ -151,7 +178,7 @@ export default function MobileLoginScreen() {
                         !isChildAccount && styles.accountTypeBtnActive,
                       ]}
                     >
-                      <Text style={[styles.accountTypeTitle, !isChildAccount && { color: FamilyMint.primary }]}>
+                      <Text style={[styles.accountTypeTitle, !isChildAccount && { color: theme.primary }]}>
                         Cuenta Adulto
                       </Text>
                       <Text style={styles.accountTypeSub}>Control del hogar</Text>
@@ -185,7 +212,7 @@ export default function MobileLoginScreen() {
                       value={parentEmail}
                       onChangeText={setParentEmail}
                       placeholder="padre.tutor@ejemplo.com"
-                      placeholderTextColor="#64748B"
+                      placeholderTextColor={theme.foregroundSubtle}
                       keyboardType="email-address"
                       autoCapitalize="none"
                     />
@@ -199,7 +226,7 @@ export default function MobileLoginScreen() {
                     value={fullName}
                     onChangeText={setFullName}
                     placeholder={isChildAccount ? 'Ej. Mateo Fraga' : 'Ej. Angela Fraga'}
-                    placeholderTextColor="#64748B"
+                    placeholderTextColor={theme.foregroundSubtle}
                     autoCapitalize="words"
                   />
                 </View>
@@ -215,7 +242,7 @@ export default function MobileLoginScreen() {
                 value={email}
                 onChangeText={setEmail}
                 placeholder="correo@ejemplo.com"
-                placeholderTextColor="#64748B"
+                placeholderTextColor={theme.foregroundSubtle}
                 keyboardType="email-address"
                 autoCapitalize="none"
               />
@@ -228,7 +255,7 @@ export default function MobileLoginScreen() {
                 value={password}
                 onChangeText={setPassword}
                 placeholder="••••••••"
-                placeholderTextColor="#64748B"
+                placeholderTextColor={theme.foregroundSubtle}
                 secureTextEntry
               />
             </View>
@@ -238,20 +265,23 @@ export default function MobileLoginScreen() {
               onPress={() => setShowServerConfig(!showServerConfig)}
               style={styles.serverToggle}
             >
-              <Text style={styles.serverToggleText}>
-                ⚙️ {showServerConfig ? 'Ocultar Servidor API' : 'Configurar Servidor API (Producción/IP)'}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Server size={14} color={theme.info} />
+                <Text style={styles.serverToggleText}>
+                  {showServerConfig ? 'Ocultar Servidor API' : 'Configurar Servidor API (Producción/IP)'}
+                </Text>
+              </View>
             </TouchableOpacity>
 
             {showServerConfig && (
               <View style={styles.field}>
                 <Text style={styles.label}>URL Servidor Backend API</Text>
                 <TextInput
-                  style={[styles.input, { borderColor: '#A855F7' }]}
+                  style={[styles.input, { borderColor: theme.primary }]}
                   value={apiUrlInput}
                   onChangeText={setApiUrlInput}
                   placeholder="https://api.tudominio.com"
-                  placeholderTextColor="#64748B"
+                  placeholderTextColor={theme.foregroundSubtle}
                   autoCapitalize="none"
                 />
                 <Text style={styles.hint}>
@@ -264,17 +294,21 @@ export default function MobileLoginScreen() {
               <TouchableOpacity
                 onPress={handleBiometricUnlock}
                 style={{
-                  backgroundColor: 'rgba(168, 85, 247, 0.15)',
-                  borderColor: '#A855F7',
+                  backgroundColor: theme.primaryMuted,
+                  borderColor: theme.primary,
                   borderWidth: 1,
                   borderRadius: 14,
                   paddingVertical: 12,
                   alignItems: 'center',
+                  justifyContent: 'center',
+                  flexDirection: 'row',
+                  gap: 8,
                   marginTop: 6,
                 }}
               >
-                <Text style={{ color: FamilyMint.primary, fontSize: 14, fontWeight: '700' }}>
-                  🔒 Desbloquear con Huella / FaceID
+                <Fingerprint size={18} color={theme.primary} />
+                <Text style={{ color: theme.primary, fontSize: 14, fontWeight: '700' }}>
+                  Desbloquear con Huella / FaceID
                 </Text>
               </TouchableOpacity>
             )}
@@ -308,6 +342,16 @@ export default function MobileLoginScreen() {
                 {isRegister ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate gratis'}
               </Text>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => router.push('/privacy' as any)}
+              style={styles.privacyLink}
+            >
+              <ShieldCheck size={14} color={theme.foregroundMuted} />
+              <Text style={styles.privacyLinkText}>
+                Políticas de Privacidad y Soberanía de Datos
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
@@ -315,129 +359,170 @@ export default function MobileLoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  scrollContainer: {
-    flexGrow: 1,
-    backgroundColor: FamilyMint.background,
-    justifyContent: 'center',
-    padding: 20,
-  },
-  card: {
-    backgroundColor: FamilyMint.surface,
-    borderRadius: 24,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: FamilyMint.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  brandHeader: {
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  subtext: {
-    fontSize: 13,
-    color: '#94A3B8',
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  formGroup: {
-    gap: 14,
-  },
-  field: {
-    gap: 6,
-  },
-  label: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#CBD5E1',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  input: {
-    backgroundColor: FamilyMint.surfaceElevated,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: FamilyMint.border,
-  },
-  accountTypeBtn: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: FamilyMint.border,
-    backgroundColor: FamilyMint.surfaceElevated,
-  },
-  accountTypeBtnActive: {
-    borderColor: FamilyMint.primary,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-  },
-  accountTypeBtnChildActive: {
-    borderColor: '#F59E0B',
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-  },
-  accountTypeTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#F8FAFC',
-  },
-  accountTypeSub: {
-    fontSize: 10,
-    color: '#94A3B8',
-    marginTop: 2,
-  },
-  childBox: {
-    padding: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.4)',
-    backgroundColor: 'rgba(245, 158, 11, 0.08)',
-  },
-  childBoxInfo: {
-    fontSize: 11,
-    color: '#FDE68A',
-    lineHeight: 16,
-  },
-  hint: {
-    fontSize: 11,
-    color: '#64748B',
-    marginTop: 2,
-  },
-  serverToggle: {
-    paddingVertical: 6,
-    alignItems: 'center',
-  },
-  serverToggleText: {
-    color: '#38BDF8',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  btnSubmit: {
-    backgroundColor: FamilyMint.primary,
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  btnSubmitText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  toggleAuth: {
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  toggleAuthText: {
-    color: '#C084FC',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-});
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    scrollContainer: {
+      flexGrow: 1,
+      backgroundColor: theme.background,
+      justifyContent: 'center',
+      padding: 20,
+      gap: 14,
+    },
+    themeBar: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: 8,
+      flexWrap: 'wrap',
+    },
+    themeDotWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      paddingHorizontal: 8,
+      paddingVertical: 6,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: 'transparent',
+    },
+    themeDot: {
+      width: 14,
+      height: 14,
+      borderRadius: 7,
+    },
+    themeDotLabel: {
+      fontSize: 11,
+      fontWeight: '700',
+    },
+    card: {
+      backgroundColor: theme.surface,
+      borderRadius: 24,
+      padding: 24,
+      borderWidth: 1,
+      borderColor: theme.border,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: theme.isLight ? 0.08 : 0.45,
+      shadowRadius: 20,
+      elevation: 8,
+    },
+    brandHeader: {
+      alignItems: 'center',
+      marginBottom: 24,
+    },
+    subtext: {
+      fontSize: 13,
+      color: theme.foregroundMuted,
+      marginTop: 8,
+      textAlign: 'center',
+    },
+    formGroup: {
+      gap: 14,
+    },
+    field: {
+      gap: 6,
+    },
+    label: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: theme.foregroundMuted,
+      textTransform: 'uppercase',
+      letterSpacing: 0.8,
+    },
+    input: {
+      backgroundColor: theme.surfaceElevated,
+      borderRadius: 14,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      fontSize: 15,
+      color: theme.foreground,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    accountTypeBtn: {
+      flex: 1,
+      padding: 12,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surfaceElevated,
+    },
+    accountTypeBtnActive: {
+      borderColor: theme.primary,
+      backgroundColor: theme.primaryMuted,
+    },
+    accountTypeBtnChildActive: {
+      borderColor: theme.warning,
+      backgroundColor: theme.warningBg,
+    },
+    accountTypeTitle: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: theme.foreground,
+    },
+    accountTypeSub: {
+      fontSize: 10,
+      color: theme.foregroundMuted,
+      marginTop: 2,
+    },
+    childBox: {
+      padding: 12,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: theme.warning,
+      backgroundColor: theme.warningBg,
+    },
+    childBoxInfo: {
+      fontSize: 11,
+      color: theme.foreground,
+      lineHeight: 16,
+    },
+    hint: {
+      fontSize: 11,
+      color: theme.foregroundSubtle,
+      marginTop: 2,
+    },
+    serverToggle: {
+      paddingVertical: 6,
+      alignItems: 'center',
+    },
+    serverToggleText: {
+      color: theme.info,
+      fontSize: 12,
+      fontWeight: '600',
+    },
+    btnSubmit: {
+      backgroundColor: theme.primary,
+      borderRadius: 14,
+      paddingVertical: 14,
+      alignItems: 'center',
+      marginTop: 10,
+    },
+    btnSubmitText: {
+      color: '#FFFFFF',
+      fontSize: 16,
+      fontWeight: '700',
+    },
+    toggleAuth: {
+      alignItems: 'center',
+      marginTop: 10,
+    },
+    toggleAuthText: {
+      color: theme.primary,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    privacyLink: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      marginTop: 6,
+      paddingVertical: 6,
+    },
+    privacyLinkText: {
+      color: theme.foregroundMuted,
+      fontSize: 12,
+      fontWeight: '600',
+    },
+  });

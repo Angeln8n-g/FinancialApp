@@ -6,11 +6,10 @@ import {
   Calendar,
   Target,
   CreditCard,
-  Gem,
   Users,
-  BarChart3,
+  Menu,
 } from 'lucide-react-native';
-import { FamilyMint } from '@/constants/Colors';
+import { useTheme } from '@/contexts/ThemeContext';
 import { getUser, getHousehold } from '@/constants/Api';
 
 interface TabBarIconProps {
@@ -20,8 +19,9 @@ interface TabBarIconProps {
 }
 
 function TabBarIcon({ Icon, focused, isKids }: TabBarIconProps) {
-  const activeColor = isKids ? '#0284C7' : FamilyMint.primary;
-  const inactiveColor = isKids ? '#64748B' : FamilyMint.foregroundSubtle;
+  const { theme } = useTheme();
+  const activeColor = isKids ? '#0284C7' : theme.primary;
+  const inactiveColor = isKids ? '#64748B' : theme.foregroundSubtle;
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
       <Icon
@@ -34,6 +34,7 @@ function TabBarIcon({ Icon, focused, isKids }: TabBarIconProps) {
 }
 
 export default function TabLayout() {
+  const { theme } = useTheme();
   const [isChildAccount, setIsChildAccount] = useState(false);
 
   useEffect(() => {
@@ -50,11 +51,11 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: isChildAccount ? '#0284C7' : FamilyMint.primary,
-        tabBarInactiveTintColor: isChildAccount ? '#64748B' : FamilyMint.foregroundSubtle,
+        tabBarActiveTintColor: isChildAccount ? '#0284C7' : theme.primary,
+        tabBarInactiveTintColor: isChildAccount ? '#64748B' : theme.foregroundSubtle,
         tabBarStyle: {
-          backgroundColor: isChildAccount ? '#FFFFFF' : FamilyMint.background,
-          borderTopColor: isChildAccount ? '#BAE6FD' : FamilyMint.border,
+          backgroundColor: isChildAccount ? '#FFFFFF' : theme.background,
+          borderTopColor: isChildAccount ? '#BAE6FD' : theme.border,
           borderTopWidth: isChildAccount ? 2 : 1,
           height: 64,
           paddingBottom: 8,
@@ -70,7 +71,9 @@ export default function TabLayout() {
         name="index"
         options={{
           title: isChildAccount ? 'Mi Alcancía' : 'Inicio',
-          tabBarIcon: ({ focused }) => <TabBarIcon Icon={Home} focused={focused} isKids={isChildAccount} />,
+          tabBarIcon: ({ focused }) => (
+            <TabBarIcon Icon={Home} focused={focused} isKids={isChildAccount} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -98,26 +101,35 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="more"
+        options={{
+          title: 'Más',
+          href: isChildAccount ? null : undefined,
+          tabBarIcon: ({ focused }) => <TabBarIcon Icon={Menu} focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
         name="patrimony"
         options={{
           title: 'Patrimonio',
-          href: isChildAccount ? null : undefined,
-          tabBarIcon: ({ focused }) => <TabBarIcon Icon={Gem} focused={focused} />,
+          href: null,
         }}
       />
       <Tabs.Screen
         name="family"
         options={{
           title: isChildAccount ? 'Misiones' : 'Familia',
-          tabBarIcon: ({ focused }) => <TabBarIcon Icon={Users} focused={focused} isKids={isChildAccount} />,
+          href: isChildAccount ? undefined : null,
+          tabBarIcon: ({ focused }) => (
+            <TabBarIcon Icon={Users} focused={focused} isKids={isChildAccount} />
+          ),
         }}
       />
       <Tabs.Screen
         name="reports"
         options={{
           title: 'Reportes',
-          href: isChildAccount ? null : undefined,
-          tabBarIcon: ({ focused }) => <TabBarIcon Icon={BarChart3} focused={focused} />,
+          href: null,
         }}
       />
     </Tabs>

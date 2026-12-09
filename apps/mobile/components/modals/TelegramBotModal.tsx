@@ -11,6 +11,7 @@ import {
   Linking,
   StyleSheet,
 } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import {
   Bot,
   Copy,
@@ -61,7 +62,10 @@ export default function TelegramBotModal({ visible, onClose }: TelegramBotModalP
     }
   }, [visible]);
 
-  const handleCopy = (text: string, type: 'start' | 'webhook') => {
+  const handleCopy = async (text: string, type: 'start' | 'webhook') => {
+    try {
+      await Clipboard.setStringAsync(text);
+    } catch {}
     if (type === 'start') {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

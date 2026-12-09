@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   StyleSheet,
   ScrollView,
@@ -9,46 +9,51 @@ import {
   Share,
   Alert,
   RefreshControl,
+  Platform,
 } from 'react-native';
 import {
-  BarChart3,
   Download,
   TrendingUp,
   TrendingDown,
   PiggyBank,
   Percent,
   ShieldCheck,
-  AlertTriangle,
-  Clock,
+  FileText,
+  Sliders,
+  Plus,
+  Minus,
 } from 'lucide-react-native';
 import { fetchWithAuth } from '@/constants/Api';
-import { FamilyMint } from '@/constants/Colors';
+import { useTheme, AppTheme } from '@/contexts/ThemeContext';
 
 export default function MobileReportsScreen() {
+  const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [summary, setSummary] = useState<any>(null);
   const [distribution, setDistribution] = useState<any>({ totalExpense: 0, categoriesDistribution: [] });
   const [cashflow, setCashflow] = useState<any>(null);
+  const [projectionDays, setProjectionDays] = useState<30 | 60>(30);
   const [exporting, setExporting] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
 
-  const loadData = async () => {
+  // Simulador What-If
+  const [extraMonthlyIncome, setExtraMonthlyIncome] = useState(0);
+  const [expenseCutPct, setExpenseCutPct] = useState(0);
+
+  const loadData = async (days: 30 | 60 = projectionDays) => {
     try {
       const [resSum, resDist, resFlow] = await Promise.all([
         fetchWithAuth('/api/transactions/summary'),
         fetchWithAuth('/api/reports/expense-distribution'),
-        fetchWithAuth('/api/reports/cashflow-projection?days=30'),
+        fetchWithAuth(`/api/reports/cashflow-projection?days=${days}`),
       ]);
 
-      if (resSum.ok) {
-        setSummary(await resSum.json());
-      }
-      if (resDist.ok) {
-        setDistribution(await resDist.json());
-      }
-      if (resFlow.ok) {
-        setCashflow(await resFlow.json());
-      }
+      if (resSum.ok) setSummary(await resSum.json());
+      if (resDist.ok) setDistribution(await resDist.json());
+      if (resFlow.ok) setCashflow(await resFlow.json());
     } catch (e) {
       console.log('Error cargando reportes:', e);
     } finally {
@@ -58,26 +63,62 @@ export default function MobileReportsScreen() {
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadData(projectionDays);
+  }, [projectionDays]);
 
   const handleExportCsv = async () => {
     setExporting(true);
     try {
       const res = await fetchWithAuth('/api/reports/export');
-      if (res.ok) {
-        const csvData = await res.text();
+      if (!res.ok) throw new Error('No se pudo generar la exportación CSV.');
+      const csvData = await res.text();
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        const blob = new Blob([csvData], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hogariq-reporte-${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } else {
         await Share.share({
-          title: 'Exportación Financiera HogarIQ',
+          title: 'Exportación Financiera HogarIQ (CSV)',
           message: csvData,
         });
-      } else {
-        Alert.alert('Error', 'No se pudo generar la exportación en este momento.');
       }
     } catch (e: any) {
       Alert.alert('Error', e.message || 'Error al exportar datos.');
     } finally {
       setExporting(false);
+    }
+  };
+
+  const handleExportPdf = async () => {
+    setExportingPdf(true);
+    try {
+      const res = await fetchWithAuth('/api/reports/pdf');
+      if (!res.ok) throw new Error('No se pudo generar el reporte PDF/HTML.');
+      const htmlText = await res.text();
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        const win = window.open('', '_blank');
+        if (win) {
+          win.document.write(htmlText);
+          win.document.close();
+          win.focus();
+          win.print();
+        }
+      } else {
+        await Share.share({
+          title: 'Reporte Ejecutivo HogarIQ (HTML)',
+          message: htmlText,
+        });
+      }
+    } catch (e: any) {
+      Alert.alert('Error', e.message || 'Error al generar el reporte.');
+    } finally {
+      setExportingPdf(false);
     }
   };
 
@@ -94,6 +135,38 @@ export default function MobileReportsScreen() {
   const savingsRate =
     totalIncome > 0 ? Math.max(0, Math.round((netSavings / totalIncome) * 100)) : 0;
 
+  // Score de Salud Financiera (0-100)
+  const healthScore = useMemo(() => {
+    let score = 50;
+    if (savingsRate >= 20) score += 25;
+    else if (savingsRate > 0) score += Math.round((savingsRate / 20) * 20);
+    else if (netSavings < 0) score -= 20;
+
+    if (cashflow) {
+      if (cashflow.alert === 'HEALTHY') score += 20;
+      else if (cashflow.alert === 'DEFICIT_RISK') score -= 10;
+      else score -= 25;
+
+      if ((cashflow.runwayDays || 0) >= 90) score += 5;
+    }
+    return Math.max(0, Math.min(100, score));
+  }, [savingsRate, netSavings, cashflow]);
+
+  const healthColor =
+    healthScore >= 75 ? theme.income : healthScore >= 45 ? theme.warning : theme.expense;
+
+  // Cálculo Simulador What-If
+  const baseBurn = Number(cashflow?.dailyBurnRate || 0);
+  const simDailyBurn = Math.max(0, baseBurn * (1 - expenseCutPct / 100) - extraMonthlyIncome / 30);
+  const baseMinBalance = Number(cashflow?.projectedMinBalance || 0);
+  const simDeltaPeriod =
+    (baseBurn * (expenseCutPct / 100) + extraMonthlyIncome / 30) * projectionDays;
+  const simProjectedMin = baseMinBalance + simDeltaPeriod;
+  const simRunway =
+    simDailyBurn > 0 && cashflow?.runwayDays
+      ? Math.min(365, Math.round((Number(cashflow.runwayDays) * baseBurn) / simDailyBurn))
+      : cashflow?.runwayDays || 0;
+
   return (
     <ScrollView
       style={styles.container}
@@ -103,9 +176,9 @@ export default function MobileReportsScreen() {
           refreshing={refreshing}
           onRefresh={() => {
             setRefreshing(true);
-            loadData();
+            loadData(projectionDays);
           }}
-          tintColor={FamilyMint.primary}
+          tintColor={theme.primary}
         />
       }
     >
@@ -113,37 +186,84 @@ export default function MobileReportsScreen() {
       <View style={styles.headerRow}>
         <View style={{ flex: 1 }}>
           <Text style={styles.screenTitle}>Reportes Financieros</Text>
-          <Text style={styles.screenSub}>Análisis de ingresos, gastos y ahorro</Text>
+          <Text style={styles.screenSub}>Salud financiera, simulador y exportación</Text>
         </View>
 
-        <TouchableOpacity
-          style={styles.exportBtn}
-          disabled={exporting}
-          onPress={handleExportCsv}
-        >
-          {exporting ? (
-            <ActivityIndicator size="small" color="#0A1128" />
-          ) : (
-            <>
-              <Download size={15} color="#0A1128" />
-              <Text style={styles.exportBtnText}>CSV</Text>
-            </>
-          )}
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <TouchableOpacity
+            style={[styles.exportBtn, { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border }]}
+            disabled={exportingPdf}
+            onPress={handleExportPdf}
+          >
+            {exportingPdf ? (
+              <ActivityIndicator size="small" color={theme.primary} />
+            ) : (
+              <>
+                <FileText size={14} color={theme.primary} />
+                <Text style={[styles.exportBtnText, { color: theme.foreground }]}>PDF</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.exportBtn}
+            disabled={exporting}
+            onPress={handleExportCsv}
+          >
+            {exporting ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <Download size={14} color="#FFFFFF" />
+                <Text style={styles.exportBtnText}>CSV</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={FamilyMint.primary} style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 40 }} />
       ) : (
         <>
+          {/* Score de Salud Financiera (0-100) */}
+          <View style={styles.sectionCard}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <ShieldCheck size={18} color={healthColor} />
+                <Text style={styles.sectionTitle}>Salud Financiera del Hogar</Text>
+              </View>
+              <View style={{ backgroundColor: `${healthColor}22`, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: healthColor }}>
+                  {healthScore} / 100
+                </Text>
+              </View>
+            </View>
+            <View style={[styles.progressBg, { marginTop: 10 }]}>
+              <View
+                style={[
+                  styles.progressFill,
+                  { width: `${healthScore}%`, backgroundColor: healthColor },
+                ]}
+              />
+            </View>
+            <Text style={[styles.sectionSubText, { marginBottom: 0 }]}>
+              {healthScore >= 75
+                ? 'Nivel óptimo: flujo positivo y reserva saludable frente a compromisos.'
+                : healthScore >= 45
+                ? 'Nivel moderado: optimiza gastos variables para ampliar tu colchón.'
+                : 'Alerta de liquidez: prioriza reducir egresos o cubrir compromisos próximos.'}
+            </Text>
+          </View>
+
           {/* Tarjetas Resumen */}
           <View style={styles.statsGrid}>
             <View style={styles.statCard}>
               <View style={styles.statIconRow}>
                 <Text style={styles.statLabel}>Ingresos del Mes</Text>
-                <TrendingUp size={14} color={FamilyMint.income} />
+                <TrendingUp size={14} color={theme.income} />
               </View>
-              <Text style={[styles.statValue, { color: FamilyMint.income }]}>
+              <Text style={[styles.statValue, { color: theme.income }]}>
                 +${fmt(totalIncome)}
               </Text>
             </View>
@@ -151,9 +271,9 @@ export default function MobileReportsScreen() {
             <View style={styles.statCard}>
               <View style={styles.statIconRow}>
                 <Text style={styles.statLabel}>Gastos del Mes</Text>
-                <TrendingDown size={14} color={FamilyMint.expense} />
+                <TrendingDown size={14} color={theme.expense} />
               </View>
-              <Text style={[styles.statValue, { color: FamilyMint.expense }]}>
+              <Text style={[styles.statValue, { color: theme.expense }]}>
                 -${fmt(totalExpense)}
               </Text>
             </View>
@@ -161,12 +281,12 @@ export default function MobileReportsScreen() {
             <View style={styles.statCard}>
               <View style={styles.statIconRow}>
                 <Text style={styles.statLabel}>Superávit Neto</Text>
-                <PiggyBank size={14} color={netSavings >= 0 ? FamilyMint.primary : FamilyMint.expense} />
+                <PiggyBank size={14} color={netSavings >= 0 ? theme.primary : theme.expense} />
               </View>
               <Text
                 style={[
                   styles.statValue,
-                  { color: netSavings >= 0 ? FamilyMint.primary : FamilyMint.expense },
+                  { color: netSavings >= 0 ? theme.primary : theme.expense },
                 ]}
               >
                 {netSavings >= 0 ? '+' : ''}${fmt(netSavings)}
@@ -176,130 +296,135 @@ export default function MobileReportsScreen() {
             <View style={styles.statCard}>
               <View style={styles.statIconRow}>
                 <Text style={styles.statLabel}>Tasa de Ahorro</Text>
-                <Percent size={14} color={FamilyMint.accentSaving} />
+                <Percent size={14} color={theme.accentSaving} />
               </View>
-              <Text style={[styles.statValue, { color: FamilyMint.accentSaving }]}>
+              <Text style={[styles.statValue, { color: theme.accentSaving }]}>
                 {savingsRate}%
               </Text>
             </View>
           </View>
 
-          {/* Eficiencia Presupuestaria */}
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>Eficiencia Presupuestaria</Text>
-            <Text style={styles.sectionSubText}>
-              {netSavings >= 0
-                ? 'Excelente balance: Los ingresos familiares cubren holgadamente los gastos.'
-                : 'Atención: Los gastos familiares del mes han superado los ingresos registrados.'}
-            </Text>
-            <View style={styles.progressBg}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${Math.min(
-                      100,
-                      totalIncome > 0 ? Math.round((totalExpense / totalIncome) * 100) : 100
-                    )}%`,
-                    backgroundColor:
-                      totalExpense > totalIncome ? FamilyMint.expense : FamilyMint.primary,
-                  },
-                ]}
-              />
-            </View>
-          </View>
-
-          {/* Proyección de Flujo de Caja a 30 Días (Runway) */}
+          {/* Proyección de Flujo 30 / 60 Días + Simulador What-If */}
           {cashflow && (
             <View style={styles.sectionCard}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <TrendingUp size={16} color={FamilyMint.primary} />
-                  <Text style={styles.sectionTitle}>Pista de Flujo (Runway a 30 Días)</Text>
+                  <TrendingUp size={16} color={theme.primary} />
+                  <Text style={styles.sectionTitle}>Pista de Flujo ({projectionDays}d)</Text>
                 </View>
-                <View
-                  style={{
-                    backgroundColor:
-                      cashflow.alert === 'HEALTHY'
-                        ? FamilyMint.incomeBg
-                        : cashflow.alert === 'DEFICIT_RISK'
-                        ? 'rgba(245, 158, 11, 0.15)'
-                        : FamilyMint.expenseBg,
-                    paddingHorizontal: 8,
-                    paddingVertical: 3,
-                    borderRadius: 6,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      fontWeight: '700',
-                      color:
-                        cashflow.alert === 'HEALTHY'
-                          ? FamilyMint.income
-                          : cashflow.alert === 'DEFICIT_RISK'
-                          ? FamilyMint.warning
-                          : FamilyMint.expense,
-                    }}
-                  >
-                    {cashflow.alert === 'HEALTHY' ? 'SALUDABLE' : cashflow.alert === 'DEFICIT_RISK' ? 'ATENCIÓN' : 'DÉFICIT'}
-                  </Text>
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {([30, 60] as const).map((d) => {
+                    const active = projectionDays === d;
+                    return (
+                      <TouchableOpacity
+                        key={d}
+                        onPress={() => setProjectionDays(d)}
+                        style={{
+                          paddingHorizontal: 10,
+                          paddingVertical: 4,
+                          borderRadius: 8,
+                          backgroundColor: active ? theme.primary : theme.surfaceElevated,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 11,
+                            fontWeight: '700',
+                            color: active ? '#FFFFFF' : theme.foregroundMuted,
+                          }}
+                        >
+                          {d}d
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               </View>
 
               <Text style={styles.sectionSubText}>
                 {cashflow.alert === 'HEALTHY'
-                  ? `Tu liquidez cubre cómodamente los compromisos del próximo mes. Runway estimado de ${cashflow.runwayDays > 180 ? '>6 meses' : `${cashflow.runwayDays} días`}.`
-                  : `Punto mínimo proyectado de $${Number(cashflow.projectedMinBalance).toFixed(2)} el ${new Date(cashflow.projectedMinDate).toLocaleDateString()}.`}
+                  ? `Tu liquidez cubre cómodamente los compromisos de los próximos ${projectionDays} días.`
+                  : `Punto mínimo proyectado de $${fmt(cashflow.projectedMinBalance)} el ${new Date(cashflow.projectedMinDate).toLocaleDateString()}.`}
               </Text>
 
-              {/* 3 Métricas clave */}
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 8, paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1, borderColor: FamilyMint.border }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 8, paddingVertical: 10, borderTopWidth: 1, borderBottomWidth: 1, borderColor: theme.border }}>
                 <View>
                   <Text style={styles.statLabel}>Burn Diario</Text>
-                  <Text style={[styles.statValue, { fontSize: 14, color: FamilyMint.expense }]}>
-                    -${fmt(cashflow.dailyBurnRate)}
+                  <Text style={[styles.statValue, { fontSize: 14, color: theme.expense }]}>
+                    -${fmt(simDailyBurn)}
                   </Text>
                 </View>
                 <View>
-                  <Text style={styles.statLabel}>Mínimo Proyectado</Text>
+                  <Text style={styles.statLabel}>Mínimo Simulado</Text>
                   <Text
                     style={[
                       styles.statValue,
                       {
                         fontSize: 14,
-                        color: cashflow.projectedMinBalance >= 0 ? FamilyMint.primary : FamilyMint.expense,
+                        color: simProjectedMin >= 0 ? theme.primary : theme.expense,
                       },
                     ]}
                   >
-                    ${fmt(cashflow.projectedMinBalance)}
+                    ${fmt(simProjectedMin)}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={styles.statLabel}>Runway Estimado</Text>
-                  <Text style={[styles.statValue, { fontSize: 14, color: FamilyMint.income }]}>
-                    {cashflow.runwayDays > 180 ? '> 180d' : `${cashflow.runwayDays}d`}
+                  <Text style={styles.statLabel}>Runway</Text>
+                  <Text style={[styles.statValue, { fontSize: 14, color: theme.income }]}>
+                    {simRunway > 180 ? '> 180d' : `${simRunway}d`}
                   </Text>
                 </View>
               </View>
 
-              {/* Compromisos que impactan */}
-              {cashflow.upcomingCommitments && cashflow.upcomingCommitments.length > 0 && (
-                <View style={{ marginTop: 6 }}>
-                  <Text style={[styles.statLabel, { marginBottom: 6 }]}>Próximos Pagos Fijos Detectados ({cashflow.upcomingCommitments.length})</Text>
-                  {cashflow.upcomingCommitments.slice(0, 3).map((c: any, idx: number) => (
-                    <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 }}>
-                      <Text style={{ fontSize: 12, color: FamilyMint.foreground, flex: 1 }}>{c.name}</Text>
-                      <Text style={{ fontSize: 11, color: FamilyMint.foregroundSubtle, marginRight: 8 }}>{new Date(c.date).toLocaleDateString([], { month: 'numeric', day: 'numeric' })}</Text>
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: FamilyMint.warning }}>-${Number(c.amount).toFixed(2)}</Text>
-                    </View>
-                  ))}
+              {/* Controles Simulador What-If */}
+              <View style={{ marginTop: 8, gap: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Sliders size={14} color={theme.primary} />
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: theme.foreground }}>
+                    Simulador What-If
+                  </Text>
                 </View>
-              )}
+
+                <View style={styles.simRow}>
+                  <Text style={styles.simLabel}>Recorte de gastos: {expenseCutPct}%</Text>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <TouchableOpacity
+                      onPress={() => setExpenseCutPct((v) => Math.max(0, v - 5))}
+                      style={styles.simBtn}
+                    >
+                      <Minus size={14} color={theme.foreground} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => setExpenseCutPct((v) => Math.min(50, v + 5))}
+                      style={styles.simBtn}
+                    >
+                      <Plus size={14} color={theme.foreground} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                <View style={styles.simRow}>
+                  <Text style={styles.simLabel}>Ingreso extra/mes: +${extraMonthlyIncome}</Text>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <TouchableOpacity
+                      onPress={() => setExtraMonthlyIncome((v) => Math.max(0, v - 100))}
+                      style={styles.simBtn}
+                    >
+                      <Minus size={14} color={theme.foreground} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => setExtraMonthlyIncome((v) => v + 100)}
+                      style={styles.simBtn}
+                    >
+                      <Plus size={14} color={theme.foreground} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
             </View>
           )}
 
-          {/* Distribución Real por Categorías (/api/reports/expense-distribution) */}
+          {/* Distribución Real por Categorías */}
           <View style={styles.distributionHeaderRow}>
             <Text style={styles.sectionHeader}>Distribución de Gastos</Text>
             <Text style={styles.totalDistributionText}>
@@ -333,10 +458,10 @@ export default function MobileReportsScreen() {
                           width: `${Math.min(100, Math.max(2, pct))}%`,
                           backgroundColor:
                             pct > 35
-                              ? FamilyMint.expense
+                              ? theme.expense
                               : pct > 15
-                              ? FamilyMint.accentSaving
-                              : FamilyMint.primary,
+                              ? theme.accentSaving
+                              : theme.primary,
                         },
                       ]}
                     />
@@ -351,72 +476,95 @@ export default function MobileReportsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: FamilyMint.background },
-  contentContainer: { padding: 16, paddingTop: 48, paddingBottom: 40 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  screenTitle: { fontSize: 20, fontWeight: '800', color: FamilyMint.foreground },
-  screenSub: { fontSize: 12, color: FamilyMint.foregroundSubtle, marginTop: 2 },
-  exportBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: FamilyMint.primary,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-  },
-  exportBtnText: { color: '#0A1128', fontWeight: '700', fontSize: 13 },
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
-  statCard: {
-    width: '48%',
-    backgroundColor: FamilyMint.surface,
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: FamilyMint.border,
-  },
-  statIconRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  statLabel: { fontSize: 10, color: FamilyMint.foregroundSubtle, fontWeight: '700', textTransform: 'uppercase' },
-  statValue: { fontSize: 16, fontWeight: '800', marginTop: 6 },
-  sectionCard: {
-    backgroundColor: FamilyMint.surface,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: FamilyMint.border,
-  },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: FamilyMint.foreground },
-  sectionSubText: { fontSize: 12, color: FamilyMint.foregroundMuted, marginVertical: 8 },
-  progressBg: { height: 8, backgroundColor: FamilyMint.surfaceElevated, borderRadius: 4, overflow: 'hidden' },
-  progressFill: { height: '100%', borderRadius: 4 },
-  distributionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  sectionHeader: { fontSize: 15, fontWeight: '700', color: FamilyMint.foreground },
-  totalDistributionText: { fontSize: 12, color: FamilyMint.foregroundSubtle },
-  catCard: {
-    backgroundColor: FamilyMint.surface,
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: FamilyMint.border,
-  },
-  catTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  catName: { color: FamilyMint.foreground, fontSize: 13, fontWeight: '600' },
-  catPct: { color: FamilyMint.foregroundSubtle, fontSize: 12, fontWeight: '700' },
-  catAmount: { color: FamilyMint.foreground, fontSize: 13, fontWeight: '700' },
-  catProgressBg: { height: 6, backgroundColor: FamilyMint.surfaceElevated, borderRadius: 3, overflow: 'hidden' },
-  catProgressFill: { height: '100%', borderRadius: 3 },
-  emptyText: {
-    color: FamilyMint.foregroundSubtle,
-    fontSize: 13,
-    textAlign: 'center',
-    marginVertical: 24,
-  },
-});
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: theme.background },
+    contentContainer: { padding: 16, paddingTop: 48, paddingBottom: 40 },
+    headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+    screenTitle: { fontSize: 20, fontWeight: '800', color: theme.foreground },
+    screenSub: { fontSize: 12, color: theme.foregroundSubtle, marginTop: 2 },
+    exportBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: theme.primary,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      borderRadius: 10,
+    },
+    exportBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
+    statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
+    statCard: {
+      width: '48%',
+      backgroundColor: theme.surface,
+      borderRadius: 14,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    statIconRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    statLabel: { fontSize: 10, color: theme.foregroundSubtle, fontWeight: '700', textTransform: 'uppercase' },
+    statValue: { fontSize: 16, fontWeight: '800', marginTop: 6 },
+    sectionCard: {
+      backgroundColor: theme.surface,
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    sectionTitle: { fontSize: 15, fontWeight: '700', color: theme.foreground },
+    sectionSubText: { fontSize: 12, color: theme.foregroundMuted, marginVertical: 8 },
+    progressBg: { height: 8, backgroundColor: theme.surfaceElevated, borderRadius: 4, overflow: 'hidden' },
+    progressFill: { height: '100%', borderRadius: 4 },
+    simRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: theme.background,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    simLabel: { fontSize: 12, fontWeight: '600', color: theme.foreground },
+    simBtn: {
+      width: 28,
+      height: 28,
+      borderRadius: 8,
+      backgroundColor: theme.surfaceElevated,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    distributionHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    sectionHeader: { fontSize: 15, fontWeight: '700', color: theme.foreground },
+    totalDistributionText: { fontSize: 12, color: theme.foregroundSubtle },
+    catCard: {
+      backgroundColor: theme.surface,
+      borderRadius: 12,
+      padding: 14,
+      marginBottom: 8,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    catTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+    catName: { color: theme.foreground, fontSize: 13, fontWeight: '600' },
+    catPct: { color: theme.foregroundSubtle, fontSize: 12, fontWeight: '700' },
+    catAmount: { color: theme.foreground, fontSize: 13, fontWeight: '700' },
+    catProgressBg: { height: 6, backgroundColor: theme.surfaceElevated, borderRadius: 3, overflow: 'hidden' },
+    catProgressFill: { height: '100%', borderRadius: 3 },
+    emptyText: {
+      color: theme.foregroundSubtle,
+      fontSize: 13,
+      textAlign: 'center',
+      marginVertical: 24,
+    },
+  });

@@ -223,7 +223,7 @@ export default function MobileBudgetsScreen() {
   // Crear Presupuesto
   const handleCreateBudget = async () => {
     if (!selectedCatId || !limitInput || parseFloat(limitInput) <= 0) {
-      Alert.alert('Datos requeridos', 'Selecciona una categoría y define un límite mayor a {sym}0.');
+      Alert.alert('Datos requeridos', `Selecciona una categoría y define un límite mayor a ${sym}0.`);
       return;
     }
 
