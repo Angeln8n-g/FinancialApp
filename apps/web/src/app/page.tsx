@@ -1,34 +1,23 @@
-'use client';
+import type { Metadata } from 'next';
+import PublicHeader from '@/components/curso/PublicHeader';
+import LandingContent from '@/components/landing/LandingContent';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Logo from '@/components/Logo';
+export const dynamic = 'force-static';
 
-export default function Home() {
-  const router = useRouter();
+export const metadata: Metadata = {
+  title: 'HogarIQ — Finanzas Personales y del Hogar con Claridad y Privacidad',
+  description:
+    'Domina las finanzas de tu hogar con claridad, método y privacidad. Explora el curso gratuito de 8 módulos y gestiona cuentas, Disponible Hoy, metas, deudas y patrimonio en HogarIQ.',
+};
 
-  useEffect(() => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('hogariq_token') : null;
-    if (token) {
-      router.push('/dashboard');
-    } else {
-      router.push('/login');
-    }
-  }, [router]);
-
+export default function HomePage() {
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center gap-4 px-4"
+      className="min-h-screen flex flex-col"
       style={{ backgroundColor: 'var(--background)', color: 'var(--foreground)' }}
     >
-      <div className="animate-pulse">
-        <Logo size="lg" showText={true} showTagline={true} />
-      </div>
-      <div
-        className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
-        style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
-        aria-label="Cargando HogarIQ"
-      />
+      <PublicHeader activeRoute="landing" />
+      <LandingContent />
     </div>
   );
 }

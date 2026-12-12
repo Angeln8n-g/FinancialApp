@@ -16,6 +16,8 @@ import {
   TrendingUp,
   Palette,
   ArrowRight,
+  Home,
+  BookOpen,
 } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
@@ -457,11 +459,25 @@ function LoginForm() {
             </div>
           </div>
 
-          {/* Footer link to Privacy Policy */}
-          <div data-login-reveal className="mt-5 text-center">
+          {/* Footer links: Inicio, Curso y Políticas de Privacidad */}
+          <div data-login-reveal className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[var(--primary-text)] transition-colors py-1.5 px-2.5 rounded-lg hover:bg-[var(--surface)]/60"
+            >
+              <Home className="w-3.5 h-3.5 text-[var(--primary)]" />
+              <span>Inicio</span>
+            </Link>
+            <Link
+              href="/curso"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[var(--primary-text)] transition-colors py-1.5 px-2.5 rounded-lg hover:bg-[var(--surface)]/60"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" />
+              <span>Curso de Finanzas</span>
+            </Link>
             <Link
               href="/privacy"
-              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[var(--primary-text)] transition-colors py-1.5 px-3 rounded-lg hover:bg-[var(--surface)]/60"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[var(--primary-text)] transition-colors py-1.5 px-2.5 rounded-lg hover:bg-[var(--surface)]/60"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
               <span>Políticas de Privacidad & Soberanía de Datos</span>

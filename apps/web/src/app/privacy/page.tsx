@@ -18,6 +18,8 @@ import {
   AlertTriangle,
   Mail,
   Sparkles,
+  Home,
+  BookOpen,
 } from 'lucide-react';
 
 export default function PrivacyPolicyPage() {
@@ -33,7 +35,22 @@ export default function PrivacyPolicyPage() {
             <Logo size="md" showText={true} />
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/"
+              className="px-2.5 py-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#162347] text-xs font-medium transition-colors flex items-center gap-1.5"
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>Inicio</span>
+            </Link>
+            <Link
+              href="/curso"
+              className="px-2.5 py-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-[#162347] text-xs font-medium transition-colors flex items-center gap-1.5"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Curso de Finanzas</span>
+              <span className="sm:hidden">Curso</span>
+            </Link>
             <Link
               href={token ? '/dashboard' : '/login'}
               className="px-3.5 py-1.5 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 hover:text-white border border-[#1E2B4D] text-xs font-medium transition-colors flex items-center gap-1.5"
@@ -225,7 +242,15 @@ export default function PrivacyPolicyPage() {
         {/* Footer */}
         <div className="text-center pt-6 pb-12 border-t border-[#1E2B4D] text-xs text-slate-500 space-y-2">
           <p>© {new Date().getFullYear()} HogarIQ. Todos los derechos reservados.</p>
-          <div className="flex justify-center items-center gap-4 text-emerald-400">
+          <div className="flex flex-wrap justify-center items-center gap-4 text-emerald-400">
+            <Link href="/" className="hover:underline">
+              Inicio
+            </Link>
+            <span>•</span>
+            <Link href="/curso" className="hover:underline">
+              Curso de Finanzas
+            </Link>
+            <span>•</span>
             <Link href={token ? '/dashboard' : '/login'} className="hover:underline">
               {token ? 'Ir al Dashboard' : 'Iniciar Sesión'}
             </Link>
