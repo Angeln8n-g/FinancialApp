@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -10,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import { X, Gem } from 'lucide-react-native';
 import { FamilyMint } from '@/constants/Colors';
 import { fetchWithAuth } from '@/constants/Api';
@@ -107,9 +107,8 @@ export default function EditAssetModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.sheet}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+      <View style={styles.sheet}>
           <View style={styles.header}>
             <Text style={styles.title}>Editar Activo Patrimonial</Text>
             <TouchableOpacity onPress={onClose}>
@@ -117,7 +116,7 @@ export default function EditAssetModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: 20 }}>
             <Text style={styles.label}>Nombre del Activo</Text>
             <TextInput
               style={styles.input}
@@ -175,9 +174,8 @@ export default function EditAssetModal({
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 

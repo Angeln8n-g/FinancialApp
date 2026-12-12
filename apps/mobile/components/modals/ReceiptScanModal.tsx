@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -10,20 +9,25 @@ import {
   ActivityIndicator,
   Alert,
   Switch,
+  Image,
+  Linking,
+  Platform,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import {
   X,
   Camera,
+  Upload,
   Receipt,
   Sparkles,
   Check,
-  Building2,
-  Calendar,
   CreditCard,
-  FileText,
   RotateCcw,
   Tag,
+  AlertCircle,
 } from 'lucide-react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import { FamilyMint } from '@/constants/Colors';
 import { fetchWithAuth } from '@/constants/Api';
 
@@ -44,6 +48,9 @@ export default function ReceiptScanModal({
 }: ReceiptScanModalProps) {
   const [samples, setSamples] = useState<any[]>([]);
   const [rawText, setRawText] = useState('');
+  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
+  const [analyzingImage, setAnalyzingImage] = useState(false);
+  const [ocrWarning, setOcrWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [candidate, setCandidate] = useState<any>(null);
@@ -74,12 +81,176 @@ export default function ReceiptScanModal({
     }
   }, [visible]);
 
+  const applyParsedCandidate = (c: any, defaultNote?: string) => {
+    setCandidate(c);
+    setMerchantName(c.merchantName || '');
+    setAmount(c.totalAmount && Number(c.totalAmount) > 0 ? String(c.totalAmount) : '');
+    setTaxAmount(c.taxAmount ? String(c.taxAmount) : '0.00');
+    setDate(c.date || new Date().toISOString().split('T')[0]);
+    if (c.accountId) setAccountId(c.accountId);
+    else if (!accountId && accounts.length > 0) setAccountId(accounts[0].id);
+    if (c.categoryId) setCategoryId(c.categoryId);
+    else if (!categoryId && categories.length > 0) setCategoryId(categories[0].id);
+    setIsShared(c.isSharedSuggestion || false);
+    setLineItems(c.lineItems || []);
+    setNotes(defaultNote ?? (c.merchantName ? `Recibo analizado de ${c.merchantName}` : ''));
+  };
+
+  const applyManualPhotoFallback = (warningMsg: string) => {
+    setCandidate({ manualPhotoFallback: true });
+    setDate((prev) => prev || new Date().toISOString().split('T')[0]);
+    setAccountId((prev) => prev || accounts[0]?.id || '');
+    setCategoryId((prev) => prev || categories[0]?.id || '');
+    setOcrWarning(warningMsg);
+  };
+
+  const processReceiptImage = async (uri: string, base64?: string | null, mimeType?: string | null) => {
+    setSelectedImageUri(uri);
+    setOcrWarning(null);
+    setAnalyzingImage(true);
+    setLoading(true);
+
+    try {
+      let finalBase64 = base64 || '';
+      let finalMime = mimeType || 'image/jpeg';
+
+      try {
+        const context = ImageManipulator.manipulate(uri);
+        context.resize({ width: 1400 });
+        const rendered = await context.renderAsync();
+        const manipulated = await rendered.saveAsync({
+          compress: 0.75,
+          format: SaveFormat.JPEG,
+          base64: true,
+        });
+        if (manipulated.base64) {
+          finalBase64 = manipulated.base64;
+          finalMime = 'image/jpeg';
+        }
+      } catch {
+        // Fallback to original base64 if image manipulation is unavailable
+      }
+
+      if (!finalBase64 && uri.startsWith('data:') && uri.includes(',')) {
+        finalBase64 = uri.split(',')[1] || '';
+      }
+
+      if (!finalBase64) {
+        applyManualPhotoFallback(
+          'Foto adjuntada. No se pudo preparar la imagen para lectura automática; completa los datos mirando la foto.'
+        );
+        return;
+      }
+
+      const res = await fetchWithAuth('/api/ocr/parse-image', {
+        method: 'POST',
+        body: JSON.stringify({
+          imageBase64: finalBase64,
+          mimeType: finalMime,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const c = data.candidate || {};
+        if (c.rawText) setRawText(c.rawText);
+        applyParsedCandidate(c);
+        if (data.ocrExtracted === false || data.warning) {
+          setOcrWarning(
+            data.warning ||
+              'No se pudo extraer texto claro de la imagen. Completa o verifica los datos mirando la foto.'
+          );
+        }
+      } else if (res.status === 404) {
+        applyManualPhotoFallback(
+          'Foto adjuntada. El servidor aún no tiene activo el lector automático de imágenes; completa los campos mirando la foto.'
+        );
+      } else {
+        applyManualPhotoFallback(
+          'Foto adjuntada. No se pudo analizar automáticamente; completa o verifica los datos mirando la foto.'
+        );
+      }
+    } catch {
+      applyManualPhotoFallback(
+        'Foto adjuntada. No se pudo analizar automáticamente; completa o verifica los datos mirando la foto.'
+      );
+    } finally {
+      setAnalyzingImage(false);
+      setLoading(false);
+    }
+  };
+
+  const handleTakePhoto = async () => {
+    try {
+      if (Platform.OS !== 'web') {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        if (!perm.granted) {
+          Alert.alert(
+            'Permiso de Cámara',
+            'Necesitamos acceso a la cámara para fotografiar tus recibos.',
+            [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Abrir Ajustes', onPress: () => Linking.openSettings() },
+            ]
+          );
+          return;
+        }
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+        base64: true,
+      });
+
+      if (!result.canceled && result.assets?.[0]) {
+        const asset = result.assets[0];
+        await processReceiptImage(asset.uri, asset.base64, asset.mimeType);
+      }
+    } catch (e: any) {
+      Alert.alert('Cámara', e?.message || 'No se pudo abrir la cámara en este dispositivo.');
+    }
+  };
+
+  const handlePickImage = async () => {
+    try {
+      if (Platform.OS !== 'web') {
+        const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!perm.granted) {
+          Alert.alert(
+            'Permiso de Galería',
+            'Necesitamos acceso a tu galería para seleccionar fotos de recibos.',
+            [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Abrir Ajustes', onPress: () => Linking.openSettings() },
+            ]
+          );
+          return;
+        }
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+        base64: true,
+      });
+
+      if (!result.canceled && result.assets?.[0]) {
+        const asset = result.assets[0];
+        await processReceiptImage(asset.uri, asset.base64, asset.mimeType);
+      }
+    } catch (e: any) {
+      Alert.alert('Galería', e?.message || 'No se pudo abrir la galería de fotos.');
+    }
+  };
+
   const handleAnalyzeText = async (textToParse: string) => {
     if (!textToParse.trim()) {
       Alert.alert('Texto Vacío', 'Por favor ingresa o selecciona el texto de un comprobante.');
       return;
     }
 
+    setOcrWarning(null);
     setLoading(true);
     try {
       const res = await fetchWithAuth('/api/ocr/parse', {
@@ -90,16 +261,7 @@ export default function ReceiptScanModal({
       if (res.ok) {
         const data = await res.json();
         const c = data.candidate || {};
-        setCandidate(c);
-        setMerchantName(c.merchantName || '');
-        setAmount(c.totalAmount ? String(c.totalAmount) : '');
-        setTaxAmount(c.taxAmount ? String(c.taxAmount) : '0.00');
-        setDate(c.date || new Date().toISOString().split('T')[0]);
-        if (c.accountId) setAccountId(c.accountId);
-        if (c.categoryId) setCategoryId(c.categoryId);
-        setIsShared(c.isSharedSuggestion || false);
-        setLineItems(c.lineItems || []);
-        setNotes(`Recibo analizado de ${c.merchantName || 'Comercio'}`);
+        applyParsedCandidate(c, `Recibo analizado de ${c.merchantName || 'Comercio'}`);
       } else {
         const err = await res.json().catch(() => ({}));
         Alert.alert('Error', err.message || 'No se pudo analizar el comprobante.');
@@ -112,6 +274,8 @@ export default function ReceiptScanModal({
   };
 
   const handleSelectSample = (s: any) => {
+    setSelectedImageUri(null);
+    setOcrWarning(null);
     setRawText(s.rawText || '');
     handleAnalyzeText(s.rawText);
   };
@@ -162,6 +326,9 @@ export default function ReceiptScanModal({
   const handleReset = () => {
     setCandidate(null);
     setRawText('');
+    setSelectedImageUri(null);
+    setAnalyzingImage(false);
+    setOcrWarning(null);
     setMerchantName('');
     setAmount('');
     setTaxAmount('');
@@ -171,9 +338,8 @@ export default function ReceiptScanModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <View style={styles.modalBg}>
-        <View style={styles.modalContainer}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.modalBg}>
+      <View style={styles.modalContainer}>
           {/* Header */}
           <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -190,11 +356,59 @@ export default function ReceiptScanModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={styles.scrollArea}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+            contentContainerStyle={{ paddingBottom: 16 }}
+          >
             {!candidate ? (
               <>
+                {/* Captura con Cámara o Subida desde Galería */}
+                <Text style={styles.sectionHeading}>Capturar o Subir Foto del Recibo</Text>
+                <Text style={styles.sectionSub}>
+                  Toma una foto con tu cámara o elige una imagen de tu galería:
+                </Text>
+
+                <View style={styles.captureRow}>
+                  <TouchableOpacity
+                    style={[styles.captureBtn, loading && { opacity: 0.6 }]}
+                    onPress={handleTakePhoto}
+                    disabled={loading}
+                  >
+                    <View style={styles.captureIconWrap}>
+                      <Camera size={20} color={FamilyMint.primary} />
+                    </View>
+                    <Text style={styles.captureBtnTitle}>Tomar Foto</Text>
+                    <Text style={styles.captureBtnSub}>Usar cámara</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.captureBtn, loading && { opacity: 0.6 }]}
+                    onPress={handlePickImage}
+                    disabled={loading}
+                  >
+                    <View style={styles.captureIconWrap}>
+                      <Upload size={20} color={FamilyMint.primary} />
+                    </View>
+                    <Text style={styles.captureBtnTitle}>Subir Foto</Text>
+                    <Text style={styles.captureBtnSub}>Desde galería</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {selectedImageUri && analyzingImage && (
+                  <View style={styles.previewCard}>
+                    <Image source={{ uri: selectedImageUri }} style={styles.previewImage} resizeMode="contain" />
+                    <View style={styles.previewOverlay}>
+                      <ActivityIndicator size="small" color={FamilyMint.primary} />
+                      <Text style={styles.previewOverlayText}>Analizando recibo con OCR...</Text>
+                    </View>
+                  </View>
+                )}
+
                 {/* Selector de Comprobantes de Muestra */}
-                <Text style={styles.sectionHeading}>Muestras Rápidas de Facturas</Text>
+                <Text style={[styles.sectionHeading, { marginTop: 14 }]}>Muestras Rápidas de Facturas</Text>
                 <Text style={styles.sectionSub}>Selecciona un comprobante real para probar el extractor:</Text>
 
                 <View style={styles.samplesGrid}>
@@ -234,22 +448,31 @@ export default function ReceiptScanModal({
                             'RISTORANTE BELLA ITALIA\nPIZZA MARGHERITA $16.00\nPASTA BOLOGNESE $18.50\nBEBIDAS $8.00\nPROPINA LEGAL 10%: $4.25\nTOTAL A PAGAR: $56.40',
                         },
                       ]
-                  ).map((s: any) => (
-                    <TouchableOpacity
-                      key={s.id || s.merchant}
-                      style={styles.sampleCard}
-                      onPress={() => handleSelectSample(s)}
-                    >
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Text style={styles.sampleMerchant}>{s.merchant}</Text>
-                        <Text style={styles.sampleAmount}>${Number(s.amount).toFixed(2)}</Text>
-                      </View>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-                        <Sparkles size={11} color={FamilyMint.primary} />
-                        <Text style={styles.sampleCategory}>{s.category || 'Gasto'}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  ))}
+                  ).map((s: any) => {
+                    const sampleName = s.merchant || s.title || 'Comprobante de muestra';
+                    const parsedAmount = Number(s.amount);
+                    const hasValidAmount = s.amount != null && Number.isFinite(parsedAmount);
+                    return (
+                      <TouchableOpacity
+                        key={s.id || sampleName}
+                        style={styles.sampleCard}
+                        onPress={() => handleSelectSample(s)}
+                      >
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                          <Text style={[styles.sampleMerchant, { flex: 1 }]} numberOfLines={1}>
+                            {sampleName}
+                          </Text>
+                          <Text style={styles.sampleAmount}>
+                            {hasValidAmount ? `$${parsedAmount.toFixed(2)}` : 'Probar'}
+                          </Text>
+                        </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+                          <Sparkles size={11} color={FamilyMint.primary} />
+                          <Text style={styles.sampleCategory}>{s.category || 'Gasto'}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
 
                 {/* Entrada de Texto Libre */}
@@ -284,12 +507,35 @@ export default function ReceiptScanModal({
             ) : (
               /* Vista de Confirmación del Comprobante */
               <View>
-                <View style={styles.detectedBanner}>
-                  <Sparkles size={16} color={FamilyMint.primary} />
-                  <Text style={styles.detectedBannerText}>
-                    ¡Comprobante extraído con éxito! Revisa y confirma los datos:
-                  </Text>
-                </View>
+                {selectedImageUri && (
+                  <View style={styles.previewCard}>
+                    <Image source={{ uri: selectedImageUri }} style={styles.previewImage} resizeMode="contain" />
+                    <View style={styles.previewActionsRow}>
+                      <TouchableOpacity onPress={handleTakePhoto} style={styles.previewActionBtn} disabled={loading}>
+                        <Camera size={13} color={FamilyMint.primary} />
+                        <Text style={styles.previewActionText}>Tomar otra</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={handlePickImage} style={styles.previewActionBtn} disabled={loading}>
+                        <Upload size={13} color={FamilyMint.primary} />
+                        <Text style={styles.previewActionText}>Cambiar foto</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+
+                {ocrWarning ? (
+                  <View style={styles.warningBanner}>
+                    <AlertCircle size={16} color={FamilyMint.warning} />
+                    <Text style={styles.warningBannerText}>{ocrWarning}</Text>
+                  </View>
+                ) : (
+                  <View style={styles.detectedBanner}>
+                    <Sparkles size={16} color={FamilyMint.primary} />
+                    <Text style={styles.detectedBannerText}>
+                      ¡Comprobante extraído con éxito! Revisa y confirma los datos:
+                    </Text>
+                  </View>
+                )}
 
                 {/* Comercio y Monto */}
                 <Text style={styles.label}>Establecimiento Comercial</Text>
@@ -442,9 +688,8 @@ export default function ReceiptScanModal({
               </TouchableOpacity>
             )}
           </View>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 
@@ -509,6 +754,111 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: FamilyMint.foregroundSubtle,
     marginBottom: 10,
+  },
+  captureRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  captureBtn: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: FamilyMint.surfaceElevated,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  captureIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: FamilyMint.primaryMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  captureBtnTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: FamilyMint.foreground,
+  },
+  captureBtnSub: {
+    fontSize: 10,
+    color: FamilyMint.foregroundMuted,
+    marginTop: 2,
+  },
+  previewCard: {
+    marginTop: 12,
+    marginBottom: 12,
+    borderRadius: 14,
+    backgroundColor: '#0A1128',
+    borderWidth: 1,
+    borderColor: FamilyMint.border,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  previewImage: {
+    width: '100%',
+    height: 180,
+  },
+  previewOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(10, 17, 40, 0.72)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  previewOverlayText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: FamilyMint.foreground,
+  },
+  previewActionsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    padding: 8,
+    borderTopWidth: 1,
+    borderTopColor: FamilyMint.border,
+    backgroundColor: FamilyMint.surfaceElevated,
+  },
+  previewActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: FamilyMint.surface,
+    borderWidth: 1,
+    borderColor: FamilyMint.border,
+  },
+  previewActionText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: FamilyMint.primary,
+  },
+  warningBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.35)',
+    marginBottom: 12,
+  },
+  warningBannerText: {
+    flex: 1,
+    fontSize: 11,
+    fontWeight: '600',
+    color: FamilyMint.warning,
   },
   samplesGrid: {
     gap: 8,

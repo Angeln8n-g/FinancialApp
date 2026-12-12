@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -10,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import { X, Building2 } from 'lucide-react-native';
 import { FamilyMint } from '@/constants/Colors';
 import { fetchWithAuth } from '@/constants/Api';
@@ -118,9 +118,8 @@ export default function AccountModal({ visible, onClose, onSuccess }: AccountMod
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.sheet}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+      <View style={styles.sheet}>
           <View style={styles.header}>
             <Text style={styles.title}>Nueva Cuenta</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
@@ -128,7 +127,7 @@ export default function AccountModal({ visible, onClose, onSuccess }: AccountMod
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: 24 }}>
             <Text style={styles.label}>Nombre de la Cuenta</Text>
             <TextInput
               style={styles.input}
@@ -282,9 +281,8 @@ export default function AccountModal({ visible, onClose, onSuccess }: AccountMod
               )}
             </TouchableOpacity>
           </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 

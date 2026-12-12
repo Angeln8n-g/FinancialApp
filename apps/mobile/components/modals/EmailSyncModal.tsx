@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -12,6 +11,7 @@ import {
   Linking,
   Switch,
 } from 'react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import {
   Mail,
   X,
@@ -413,9 +413,8 @@ export default function EmailSyncModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.sheet}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+      <View style={styles.sheet}>
           {/* Header */}
           <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -462,7 +461,7 @@ export default function EmailSyncModal({
             })}
           </View>
 
-          <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             {feedback && (
               <View
                 style={[
@@ -890,9 +889,8 @@ export default function EmailSyncModal({
               </View>
             )}
           </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 

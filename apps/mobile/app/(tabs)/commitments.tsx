@@ -28,6 +28,7 @@ import {
   Tv,
 } from 'lucide-react-native';
 import EditDebtModal from '@/components/modals/EditDebtModal';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 
 interface DebtItem {
   id: string;
@@ -1052,9 +1053,12 @@ export default function MobileCommitmentsScreen() {
       {/* ================= MODALES ================= */}
 
       {/* 1. MODAL NUEVA DEUDA */}
-      <Modal visible={showDebtModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <ScrollView contentContainerStyle={styles.modalScroll}>
+      <KeyboardAwareModal
+        visible={showDebtModal}
+        onRequestClose={() => setShowDebtModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>Nueva Deuda / Mitigación</Text>
               <Text style={styles.modalSub}>Diseña un plan para extinguir este compromiso</Text>
@@ -1233,13 +1237,16 @@ export default function MobileCommitmentsScreen() {
               </View>
             </View>
           </ScrollView>
-        </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* 2. MODAL ABONAR A DEUDA */}
-      <Modal visible={showPayDebtModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showPayDebtModal}
+        onRequestClose={() => setShowPayDebtModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>Abonar a Deuda</Text>
             {selectedDebtForPay && (
               <View style={styles.debtSummaryBox}>
@@ -1328,14 +1335,17 @@ export default function MobileCommitmentsScreen() {
                 )}
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* 3. MODAL NUEVA SUSCRIPCIÓN */}
-      <Modal visible={showSubModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <ScrollView contentContainerStyle={styles.modalScroll}>
+      <KeyboardAwareModal
+        visible={showSubModal}
+        onRequestClose={() => setShowSubModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>Nueva Suscripción / Servicio</Text>
               <Text style={styles.modalSub}>Configura cobros periódicos y débito automático</Text>
@@ -1474,13 +1484,15 @@ export default function MobileCommitmentsScreen() {
               </View>
             </View>
           </ScrollView>
-        </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* 4. MODAL EDITAR SUSCRIPCIÓN */}
-      <Modal visible={showEditSubModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <ScrollView contentContainerStyle={styles.modalScroll}>
+      <KeyboardAwareModal
+        visible={showEditSubModal}
+        onRequestClose={() => setShowEditSubModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>Editar Suscripción</Text>
 
@@ -1593,13 +1605,16 @@ export default function MobileCommitmentsScreen() {
               </View>
             </View>
           </ScrollView>
-        </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* 5. MODAL RECORDATORIO */}
-      <Modal visible={showReminderModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showReminderModal}
+        onRequestClose={() => setShowReminderModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>Programar Recordatorio</Text>
             <Text style={styles.inputLabel}>Título del Recordatorio</Text>
             <TextInput
@@ -1649,9 +1664,9 @@ export default function MobileCommitmentsScreen() {
                 )}
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* 6. MODAL EDITAR DEUDA */}
       <EditDebtModal
@@ -1899,6 +1914,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderWidth: 1,
     borderColor: '#a855f7',
+    maxHeight: '90%',
   },
   modalTitle: { fontSize: 18, fontWeight: 'bold', color: '#ffffff' },
   modalSub: { fontSize: 11, color: '#94a3b8', marginBottom: 14, marginTop: 2 },

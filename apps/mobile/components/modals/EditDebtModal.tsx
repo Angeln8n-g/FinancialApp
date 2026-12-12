@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -11,6 +10,7 @@ import {
   Alert,
   Switch,
 } from 'react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import {
   X,
   Sparkles,
@@ -192,9 +192,8 @@ export default function EditDebtModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.sheet}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+      <View style={styles.sheet}>
           <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <CreditCard size={18} color={FamilyMint.primary} />
@@ -205,7 +204,7 @@ export default function EditDebtModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: 30 }}>
             {/* Acreedor */}
             <Text style={styles.label}>Acreedor o Institución</Text>
             <TextInput
@@ -450,9 +449,8 @@ export default function EditDebtModal({
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 

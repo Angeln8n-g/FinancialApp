@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -11,6 +10,7 @@ import {
   Alert,
   Switch,
 } from 'react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import { X, Building2, Briefcase, Trash2, Check, CreditCard, Wallet, Landmark } from 'lucide-react-native';
 import { FamilyMint } from '@/constants/Colors';
 import { fetchWithAuth } from '@/constants/Api';
@@ -154,9 +154,8 @@ export default function EditAccountModal({
   const isPayroll = type === 'PAYROLL';
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <View style={styles.modalBg}>
-        <View style={styles.modalContainer}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.modalBg}>
+      <View style={styles.modalContainer}>
           {/* Header */}
           <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -177,7 +176,7 @@ export default function EditAccountModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false}>
+          <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             {/* Nombre */}
             <Text style={styles.label}>Nombre de la Cuenta</Text>
             <TextInput
@@ -373,9 +372,8 @@ export default function EditAccountModal({
               )}
             </TouchableOpacity>
           </View>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 

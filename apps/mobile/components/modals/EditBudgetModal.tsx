@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  ScrollView,
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import { X, Target } from 'lucide-react-native';
 import { FamilyMint } from '@/constants/Colors';
 import { fetchWithAuth } from '@/constants/Api';
@@ -86,9 +87,9 @@ export default function EditBudgetModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.card}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+      <View style={styles.card}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Editar Presupuesto</Text>
@@ -122,9 +123,9 @@ export default function EditBudgetModal({
               )}
             </TouchableOpacity>
           </View>
-        </View>
+        </ScrollView>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 
@@ -139,6 +140,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 400,
+    maxHeight: '90%',
     backgroundColor: FamilyMint.surface,
     borderRadius: 20,
     borderWidth: 1,

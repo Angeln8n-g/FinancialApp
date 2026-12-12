@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   Text,
   TouchableOpacity,
@@ -11,6 +10,7 @@ import {
   Linking,
   StyleSheet,
 } from 'react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import * as Clipboard from 'expo-clipboard';
 import {
   Bot,
@@ -121,9 +121,8 @@ export default function TelegramBotModal({ visible, onClose }: TelegramBotModalP
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.modalContent}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+      <View style={styles.modalContent}>
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerLeft}>
@@ -168,7 +167,7 @@ export default function TelegramBotModal({ visible, onClose }: TelegramBotModalP
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView style={styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             {loading ? (
               <View style={{ paddingVertical: 40, alignItems: 'center' }}>
                 <ActivityIndicator size="large" color={FamilyMint.primary} />
@@ -354,9 +353,8 @@ export default function TelegramBotModal({ visible, onClose }: TelegramBotModalP
               <Text style={styles.doneBtnText}>Entendido / Cerrar</Text>
             </TouchableOpacity>
           </View>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 

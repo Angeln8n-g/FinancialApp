@@ -34,6 +34,7 @@ import {
 } from 'lucide-react-native';
 import { fetchWithAuth, getUser, getHousehold } from '@/constants/Api';
 import { FamilyMint } from '@/constants/Colors';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 
 type ActiveSection = 'parental' | 'members' | 'split' | 'missions' | 'allowances' | 'requests' | 'invitations' | 'activity';
 
@@ -919,9 +920,13 @@ export default function MobileFamilyScreen() {
         )}
 
         {/* Modal Solicitar Dinero Extra */}
-        <Modal visible={showChildRequestModal} transparent animationType="slide">
-          <View style={styles.modalBg}>
-            <View style={[styles.modalContent, { backgroundColor: '#FFFFFF', borderTopColor: '#FCD34D', borderTopWidth: 3 }]}>
+        <KeyboardAwareModal
+          visible={showChildRequestModal}
+          onRequestClose={() => setShowChildRequestModal(false)}
+          overlayStyle={styles.modalBg}
+        >
+          <View style={[styles.modalContent, { backgroundColor: '#FFFFFF', borderTopColor: '#FCD34D', borderTopWidth: 3 }]}>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
               <View style={styles.modalHeader}>
                 <Text style={[styles.modalTitle, { color: '#1E1B4B' }]}>Pedir dinero extra</Text>
                 <TouchableOpacity onPress={() => setShowChildRequestModal(false)}>
@@ -961,9 +966,9 @@ export default function MobileFamilyScreen() {
                   {sendingRequest ? 'Enviando...' : 'Enviar solicitud'}
                 </Text>
               </TouchableOpacity>
-            </View>
+            </ScrollView>
           </View>
-        </Modal>
+        </KeyboardAwareModal>
       </ScrollView>
     );
   }
@@ -1810,9 +1815,13 @@ export default function MobileFamilyScreen() {
           )}
         </View>
       )}
-      <Modal visible={showInviteModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showInviteModal}
+        onRequestClose={() => setShowInviteModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Invitar Familiar</Text>
               <TouchableOpacity onPress={() => setShowInviteModal(false)}>
@@ -1876,14 +1885,18 @@ export default function MobileFamilyScreen() {
                 </Text>
               )}
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL CREAR CUENTA DE NIÑO CON CONTROL PARENTAL */}
-      <Modal visible={showCreateChildModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showCreateChildModal}
+        onRequestClose={() => setShowCreateChildModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Nueva Cuenta para Niño</Text>
               <TouchableOpacity onPress={() => setShowCreateChildModal(false)}>
@@ -1956,14 +1969,18 @@ export default function MobileFamilyScreen() {
                 <Text style={styles.modalSubmitText}>Crear y Enlazar con Control Parental</Text>
               )}
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL CREAR MESADA */}
-      <Modal visible={showAllowModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showAllowModal}
+        onRequestClose={() => setShowAllowModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Asignar Mesada</Text>
               <TouchableOpacity onPress={() => setShowAllowModal(false)}>
@@ -2023,14 +2040,18 @@ export default function MobileFamilyScreen() {
             <TouchableOpacity style={styles.modalSubmitBtn} onPress={handleCreateAllowance}>
               <Text style={styles.modalSubmitText}>Guardar Asignación</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL REGISTRAR GASTO MESADA */}
-      <Modal visible={showExpenseModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showExpenseModal}
+        onRequestClose={() => setShowExpenseModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Registrar Gasto en Mesada</Text>
               <TouchableOpacity onPress={() => setShowExpenseModal(false)}>
@@ -2054,14 +2075,18 @@ export default function MobileFamilyScreen() {
             >
               <Text style={[styles.modalSubmitText, { color: '#FFFFFF' }]}>Descontar de Mesada</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL DESEMBOLSAR MESADA */}
-      <Modal visible={showDisburseModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showDisburseModal}
+        onRequestClose={() => setShowDisburseModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Desembolsar Mesada</Text>
               <TouchableOpacity onPress={() => setShowDisburseModal(false)}>
@@ -2097,14 +2122,18 @@ export default function MobileFamilyScreen() {
             <TouchableOpacity style={styles.modalSubmitBtn} onPress={handleDisburse}>
               <Text style={styles.modalSubmitText}>Confirmar Desembolso</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL EDITAR MIEMBRO */}
-      <Modal visible={showEditMemberModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showEditMemberModal}
+        onRequestClose={() => setShowEditMemberModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Editar Miembro</Text>
               <TouchableOpacity onPress={() => setShowEditMemberModal(false)}>
@@ -2139,14 +2168,18 @@ export default function MobileFamilyScreen() {
             <TouchableOpacity style={styles.modalSubmitBtn} onPress={handleSaveMemberChanges}>
               <Text style={styles.modalSubmitText}>Guardar Cambios</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL CREAR MISIÓN */}
-      <Modal visible={showNewMissionModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showNewMissionModal}
+        onRequestClose={() => setShowNewMissionModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Nueva Misión Familiar</Text>
               <TouchableOpacity onPress={() => setShowNewMissionModal(false)}>
@@ -2191,14 +2224,18 @@ export default function MobileFamilyScreen() {
             <TouchableOpacity style={styles.modalSubmitBtn} onPress={handleCreateMission}>
               <Text style={styles.modalSubmitText}>Publicar Misión</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL PAGAR RECOMPENSA DE MISIÓN */}
-      <Modal visible={showPayMissionModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showPayMissionModal}
+        onRequestClose={() => setShowPayMissionModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Aprobar & Pagar Misión</Text>
               <TouchableOpacity onPress={() => setShowPayMissionModal(false)}>
@@ -2234,14 +2271,18 @@ export default function MobileFamilyScreen() {
             <TouchableOpacity style={styles.modalSubmitBtn} onPress={handlePayMission}>
               <Text style={styles.modalSubmitText}>Confirmar Pago y Débito</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL ABONAR DIRECTO AL AHORRO DEL NIÑO */}
-      <Modal visible={showChildSavingsModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showChildSavingsModal}
+        onRequestClose={() => setShowChildSavingsModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
                 🐷 Abonar a Alcancía de {selectedChildForSavings?.childName}
@@ -2330,9 +2371,9 @@ export default function MobileFamilyScreen() {
                 {depositingSavings ? 'Abonando...' : `Abonar $${Number(savingsDepositAmount || 0).toFixed(2)}`}
               </Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
     </ScrollView>
   );
 }

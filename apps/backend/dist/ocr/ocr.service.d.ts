@@ -26,9 +26,17 @@ export declare class OcrService {
     private readonly logger;
     constructor(prisma: PrismaService);
     parseReceiptText(rawText: string, householdId: string): Promise<ScannedReceiptResult>;
+    parseReceiptImage(imageBase64: string, mimeType: string | undefined, householdId: string): Promise<{
+        candidate: ScannedReceiptResult;
+        ocrExtracted: boolean;
+        warning?: string;
+    }>;
     getSampleReceipts(): {
         id: string;
         title: string;
+        merchant: string;
+        amount: number;
+        category: string;
         sampleImage: string;
         rawText: string;
     }[];

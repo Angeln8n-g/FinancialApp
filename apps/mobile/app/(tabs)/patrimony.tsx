@@ -15,6 +15,7 @@ import { fetchWithAuth, getHousehold } from '@/constants/Api';
 import { FamilyMint } from '@/constants/Colors';
 import { Edit3, Trash2 } from 'lucide-react-native';
 import EditAssetModal from '@/components/modals/EditAssetModal';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 
 export default function MobilePatrimonyScreen() {
   const household = getHousehold();
@@ -554,9 +555,13 @@ export default function MobilePatrimonyScreen() {
       )}
 
       {/* MODAL REGISTRAR ACTIVO */}
-      <Modal visible={showAssetModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showAssetModal}
+        onRequestClose={() => setShowAssetModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>Registrar Nuevo Activo</Text>
 
             <TextInput
@@ -671,14 +676,18 @@ export default function MobilePatrimonyScreen() {
                 <Text style={styles.saveBtnText}>Guardar</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* MODAL REVALORIZAR ACTIVO */}
-      <Modal visible={showValuationModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showValuationModal}
+        onRequestClose={() => setShowValuationModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>Actualizar Tasación</Text>
             {selectedAssetForValuation && (
               <Text style={styles.modalSub}>
@@ -711,9 +720,9 @@ export default function MobilePatrimonyScreen() {
                 <Text style={styles.saveBtnText}>Guardar Tasación</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
     </ScrollView>
   );
 }
@@ -788,7 +797,7 @@ const styles = StyleSheet.create({
   liabCard: { backgroundColor: '#101a36', borderRadius: 10, padding: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, borderWidth: 1, borderColor: 'rgba(244, 63, 94, 0.2)' },
   liabAmount: { fontSize: 13, fontWeight: 'bold', color: '#fb7185' },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', padding: 20 },
-  modalContent: { backgroundColor: '#101a36', borderRadius: 20, padding: 20, borderWidth: 1, borderColor: '#1e2b4d' },
+  modalContent: { backgroundColor: '#101a36', borderRadius: 20, padding: 20, borderWidth: 1, borderColor: '#1e2b4d', maxHeight: '90%' },
   modalTitle: { fontSize: 17, fontWeight: 'bold', color: '#ffffff', marginBottom: 14 },
   modalSub: { fontSize: 11, color: '#94a3b8', marginBottom: 12 },
   modalInput: { backgroundColor: '#090d16', borderRadius: 10, padding: 12, color: '#ffffff', marginBottom: 10, borderWidth: 1, borderColor: '#1e2b4d', fontSize: 13 },

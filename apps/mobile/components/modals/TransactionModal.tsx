@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal,
   View,
   Text,
   TextInput,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { ArrowDownRight, ArrowUpRight, ArrowRightLeft, X, Camera } from 'lucide-react-native';
 import { FamilyMint } from '@/constants/Colors';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 
 interface TransactionModalProps {
   visible: boolean;
@@ -22,6 +22,7 @@ interface TransactionModalProps {
   initialDate?: string;
   isChildMode?: boolean;
   onSuccess: () => void;
+  onOpenReceiptScanner?: () => void;
 }
 
 export default function TransactionModal({
@@ -33,6 +34,7 @@ export default function TransactionModal({
   initialDate,
   isChildMode = false,
   onSuccess,
+  onOpenReceiptScanner,
 }: TransactionModalProps) {
   const [type, setType] = useState<'EXPENSE' | 'INCOME' | 'TRANSFER'>(isChildMode ? 'EXPENSE' : initialType);
   const [amount, setAmount] = useState('');
@@ -140,34 +142,42 @@ export default function TransactionModal({
         'Selecciona un comprobante para analizar y autocompletar:',
         [
           { text: 'Cancelar', style: 'cancel' },
-          ...sampleList.slice(0, 3).map((s: any) => ({
-            text: `${s.merchant} ($${Number(s.amount).toFixed(2)})`,
-            onPress: async () => {
-              try {
-                const parseRes = await fetchWithAuth('/api/ocr/parse', {
-                  method: 'POST',
-                  body: JSON.stringify({ rawText: s.rawText }),
-                });
-                if (parseRes.ok) {
-                  const pData = await parseRes.json();
-                  const c = pData.candidate || {};
+          ...sampleList.slice(0, 3).map((s: any) => {
+            const sampleName = s.merchant || s.title || 'Comprobante';
+            const parsedAmount = Number(s.amount);
+            const label =
+              s.amount != null && Number.isFinite(parsedAmount)
+                ? `${sampleName} ($${parsedAmount.toFixed(2)})`
+                : sampleName;
+            return {
+              text: label,
+              onPress: async () => {
+                try {
+                  const parseRes = await fetchWithAuth('/api/ocr/parse', {
+                    method: 'POST',
+                    body: JSON.stringify({ rawText: s.rawText }),
+                  });
+                  if (parseRes.ok) {
+                    const pData = await parseRes.json();
+                    const c = pData.candidate || {};
+                    setType('EXPENSE');
+                    if (c.totalAmount) setAmount(String(c.totalAmount));
+                    setDescription(c.merchantName ? `${c.merchantName} [🧾 OCR]` : `${sampleName} [🧾 OCR]`);
+                    if (c.categoryId) setCategoryId(c.categoryId);
+                    if (c.date) setDate(c.date);
+                  } else {
+                    setType('EXPENSE');
+                    if (Number.isFinite(parsedAmount)) setAmount(String(parsedAmount));
+                    setDescription(`${sampleName} [🧾 OCR]`);
+                  }
+                } catch (e) {
                   setType('EXPENSE');
-                  if (c.totalAmount) setAmount(String(c.totalAmount));
-                  setDescription(c.merchantName ? `${c.merchantName} [🧾 OCR]` : `${s.merchant} [🧾 OCR]`);
-                  if (c.categoryId) setCategoryId(c.categoryId);
-                  if (c.date) setDate(c.date);
-                } else {
-                  setType('EXPENSE');
-                  setAmount(String(s.amount));
-                  setDescription(`${s.merchant} [🧾 OCR]`);
+                  if (Number.isFinite(parsedAmount)) setAmount(String(parsedAmount));
+                  setDescription(`${sampleName} [🧾 OCR]`);
                 }
-              } catch (e) {
-                setType('EXPENSE');
-                setAmount(String(s.amount));
-                setDescription(`${s.merchant} [🧾 OCR]`);
-              }
-            },
-          })),
+              },
+            };
+          }),
         ]
       );
     } catch (e) {
@@ -177,9 +187,8 @@ export default function TransactionModal({
 
   if (isChildMode) {
     return (
-      <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-        <View style={styles.overlay}>
-          <View style={styles.kidsSheet}>
+      <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+        <View style={styles.kidsSheet}>
             <View style={styles.kidsHeader}>
               <Text style={styles.kidsTitle}>Anotar una compra</Text>
               <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
@@ -187,7 +196,12 @@ export default function TransactionModal({
               </TouchableOpacity>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets
+              contentContainerStyle={{ paddingBottom: 32 }}
+            >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
                 <Text style={styles.kidsLabel}>¿Cuánto costó? ($)</Text>
                 <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -258,22 +272,20 @@ export default function TransactionModal({
                 )}
               </TouchableOpacity>
             </ScrollView>
-          </View>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
     );
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.sheet}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+      <View style={styles.sheet}>
           {/* Header */}
           <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={styles.title}>Nuevo Movimiento</Text>
               <TouchableOpacity
-                onPress={handleAutofillReceipt}
+                onPress={onOpenReceiptScanner || handleAutofillReceipt}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(168, 85, 247, 0.15)', borderWidth: 1, borderColor: 'rgba(168, 85, 247, 0.3)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}
               >
                 <Camera size={13} color="#C084FC" />
@@ -285,7 +297,12 @@ export default function TransactionModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+            contentContainerStyle={{ paddingBottom: 32 }}
+          >
             {/* Segmented Type Control */}
             <View style={styles.typeSelector}>
               <TouchableOpacity
@@ -454,9 +471,8 @@ export default function TransactionModal({
               )}
             </TouchableOpacity>
           </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 

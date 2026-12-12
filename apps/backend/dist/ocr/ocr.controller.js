@@ -39,6 +39,14 @@ let OcrController = class OcrController {
             candidate,
         };
     }
+    async parseReceiptImage(req, body) {
+        const householdId = req.user.householdId;
+        const result = await this.ocrService.parseReceiptImage(body?.imageBase64, body?.mimeType, householdId);
+        return {
+            success: true,
+            ...result,
+        };
+    }
     async confirmReceipt(req, dto) {
         const userId = req.user.userId || req.user.id;
         const householdId = req.user.householdId;
@@ -84,6 +92,15 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", Promise)
 ], OcrController.prototype, "parseReceipt", null);
+__decorate([
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, common_1.Post)('parse-image'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], OcrController.prototype, "parseReceiptImage", null);
 __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Post)('confirm'),

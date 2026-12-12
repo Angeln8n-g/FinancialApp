@@ -9,6 +9,9 @@ export declare class OcrController {
         samples: {
             id: string;
             title: string;
+            merchant: string;
+            amount: number;
+            category: string;
             sampleImage: string;
             rawText: string;
         }[];
@@ -16,6 +19,15 @@ export declare class OcrController {
     parseReceipt(req: any, rawText: string): Promise<{
         success: boolean;
         candidate: import("./ocr.service").ScannedReceiptResult;
+    }>;
+    parseReceiptImage(req: any, body: {
+        imageBase64: string;
+        mimeType?: string;
+    }): Promise<{
+        candidate: import("./ocr.service").ScannedReceiptResult;
+        ocrExtracted: boolean;
+        warning?: string;
+        success: boolean;
     }>;
     confirmReceipt(req: any, dto: {
         accountId: string;

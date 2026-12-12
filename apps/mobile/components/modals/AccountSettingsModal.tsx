@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Modal,
   View,
   Text,
   TouchableOpacity,
@@ -12,6 +11,7 @@ import {
   Share,
   Platform,
 } from 'react-native';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import { useRouter } from 'expo-router';
 import {
   X,
@@ -142,9 +142,8 @@ export default function AccountSettingsModal({ visible, onClose }: AccountSettin
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.sheet}>
+    <KeyboardAwareModal visible={visible} onRequestClose={onClose} overlayStyle={styles.overlay}>
+      <View style={styles.sheet}>
           <View style={styles.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <View style={[styles.avatar, { backgroundColor: theme.primaryMuted }]}>
@@ -162,7 +161,7 @@ export default function AccountSettingsModal({ visible, onClose }: AccountSettin
             </TouchableOpacity>
           </View>
 
-          <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             {/* Selector de Temas */}
             <View style={styles.section}>
               <View style={styles.sectionTitleRow}>
@@ -330,9 +329,8 @@ export default function AccountSettingsModal({ visible, onClose }: AccountSettin
               <Text style={styles.logoutBtnText}>Cerrar Sesión</Text>
             </TouchableOpacity>
           </ScrollView>
-        </View>
       </View>
-    </Modal>
+    </KeyboardAwareModal>
   );
 }
 

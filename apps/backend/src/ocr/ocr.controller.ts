@@ -38,6 +38,27 @@ export class OcrController {
   }
 
   /**
+   * Extraer texto mediante OCR desde una imagen base64 y parsear el comprobante
+   */
+  @UseGuards(JwtAuthGuard)
+  @Post('parse-image')
+  async parseReceiptImage(
+    @Request() req: any,
+    @Body() body: { imageBase64: string; mimeType?: string },
+  ) {
+    const householdId = req.user.householdId;
+    const result = await this.ocrService.parseReceiptImage(
+      body?.imageBase64,
+      body?.mimeType,
+      householdId,
+    );
+    return {
+      success: true,
+      ...result,
+    };
+  }
+
+  /**
    * Confirmar y guardar la transacción originada del comprobante escaneado
    */
   @UseGuards(JwtAuthGuard)

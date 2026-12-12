@@ -16,6 +16,7 @@ import { FamilyMint } from '@/constants/Colors';
 import { Edit3, Trash2 } from 'lucide-react-native';
 import EditBudgetModal from '@/components/modals/EditBudgetModal';
 import EditGoalModal from '@/components/modals/EditGoalModal';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 
 interface BudgetItem {
   id: string;
@@ -589,9 +590,13 @@ export default function MobileBudgetsScreen() {
       {/* ================= MODALES ================= */}
 
       {/* 1. MODAL CREAR PRESUPUESTO */}
-      <Modal visible={showBudgetModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showBudgetModal}
+        onRequestClose={() => setShowBudgetModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>Crear Presupuesto</Text>
             <Text style={styles.modalSub}>Asigna un límite mensual a una categoría</Text>
 
@@ -660,14 +665,17 @@ export default function MobileBudgetsScreen() {
                 )}
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* 2. MODAL CREAR META */}
-      <Modal visible={showGoalModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <ScrollView contentContainerStyle={styles.modalScroll}>
+      <KeyboardAwareModal
+        visible={showGoalModal}
+        onRequestClose={() => setShowGoalModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>Nueva Meta de Ahorro</Text>
               <Text style={styles.modalSub}>Planifica un objetivo para tu familia</Text>
@@ -732,13 +740,16 @@ export default function MobileBudgetsScreen() {
               </View>
             </View>
           </ScrollView>
-        </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* 3. MODAL APORTAR A META */}
-      <Modal visible={showContributeModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showContributeModal}
+        onRequestClose={() => setShowContributeModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>Aportar a Meta</Text>
             {selectedGoal && (
               <View style={styles.goalSummaryBox}>
@@ -820,9 +831,9 @@ export default function MobileBudgetsScreen() {
                 )}
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
     </ScrollView>
   );
 }
@@ -950,6 +961,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderWidth: 1,
     borderColor: '#a855f7',
+    maxHeight: '90%',
   },
   modalTitle: { fontSize: 18, fontWeight: 'bold', color: '#ffffff' },
   modalSub: { fontSize: 11, color: '#94a3b8', marginBottom: 14, marginTop: 2 },

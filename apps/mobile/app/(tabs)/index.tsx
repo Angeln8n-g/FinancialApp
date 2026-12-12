@@ -68,6 +68,7 @@ import TelegramBotModal from '@/components/modals/TelegramBotModal';
 import EmailSyncModal from '@/components/modals/EmailSyncModal';
 import ImportModal from '@/components/modals/ImportModal';
 import AccountSettingsModal from '@/components/modals/AccountSettingsModal';
+import { KeyboardAwareModal } from '@/components/KeyboardAwareModal';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useHouseholdSocket } from '@/hooks/useHouseholdSocket';
 
@@ -888,6 +889,8 @@ export default function MobileDashboardScreen() {
       <ScrollView
         style={styles.kidsContainer}
         contentContainerStyle={styles.kidsContentContainer}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -1229,9 +1232,13 @@ export default function MobileDashboardScreen() {
         )}
 
         {/* Modal Crear Nuevo Objetivo de Alcancía */}
-        <Modal visible={showNewGoalModal} transparent animationType="slide">
-          <View style={styles.modalBg}>
-            <View style={[styles.modalContent, { backgroundColor: '#FFFDF7', borderColor: '#FDE68A' }]}>
+        <KeyboardAwareModal
+          visible={showNewGoalModal}
+          onRequestClose={() => setShowNewGoalModal(false)}
+          overlayStyle={styles.modalBg}
+        >
+          <View style={[styles.modalContent, { backgroundColor: '#FFFDF7', borderColor: '#FDE68A' }]}>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
               <View style={styles.modalHeaderRow}>
                 <Text style={[styles.modalTitle, { color: '#1E1B4B' }]}>🐷 Nuevo objetivo de ahorro</Text>
                 <TouchableOpacity onPress={() => setShowNewGoalModal(false)}>
@@ -1292,14 +1299,18 @@ export default function MobileDashboardScreen() {
                   {creatingGoal ? 'Creando...' : 'Crear objetivo'}
                 </Text>
               </TouchableOpacity>
-            </View>
+            </ScrollView>
           </View>
-        </Modal>
+        </KeyboardAwareModal>
 
         {/* Modal Guardar Dinero en Alcancía */}
-        <Modal visible={showSaveGoalModal} transparent animationType="slide">
-          <View style={styles.modalBg}>
-            <View style={[styles.modalContent, { backgroundColor: '#FFFDF7', borderColor: '#DDD6FE' }]}>
+        <KeyboardAwareModal
+          visible={showSaveGoalModal}
+          onRequestClose={() => setShowSaveGoalModal(false)}
+          overlayStyle={styles.modalBg}
+        >
+          <View style={[styles.modalContent, { backgroundColor: '#FFFDF7', borderColor: '#DDD6FE' }]}>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
               <View style={styles.modalHeaderRow}>
                 <Text style={[styles.modalTitle, { color: '#1E1B4B' }]}>
                   {selectedGoalForSave?.emoji || '🐷'} Guardar en {selectedGoalForSave?.name}
@@ -1361,9 +1372,9 @@ export default function MobileDashboardScreen() {
                   {savingToGoal ? 'Guardando...' : 'Confirmar ahorro'}
                 </Text>
               </TouchableOpacity>
-            </View>
+            </ScrollView>
           </View>
-        </Modal>
+        </KeyboardAwareModal>
 
         <TransactionModal
           visible={showTxModal}
@@ -1384,6 +1395,8 @@ export default function MobileDashboardScreen() {
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -2002,6 +2015,10 @@ export default function MobileDashboardScreen() {
         categories={categories}
         initialType={txInitialType}
         onSuccess={() => loadData()}
+        onOpenReceiptScanner={() => {
+          setShowTxModal(false);
+          setTimeout(() => setShowReceiptModal(true), 250);
+        }}
       />
 
       <AccountModal
@@ -2057,9 +2074,13 @@ export default function MobileDashboardScreen() {
       {renderNotificationModal(false)}
 
       {/* Modal Editar Recordatorio */}
-      <Modal visible={showEditReminderModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showEditReminderModal}
+        onRequestClose={() => setShowEditReminderModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>Editar Recordatorio</Text>
             <TextInput
               style={styles.modalInput}
@@ -2084,9 +2105,9 @@ export default function MobileDashboardScreen() {
                 <Text style={styles.saveBtnText}>Guardar</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* Modal Pagar Recordatorio */}
       <Modal visible={showPayModal} transparent animationType="slide">
@@ -2122,9 +2143,13 @@ export default function MobileDashboardScreen() {
       </Modal>
 
       {/* Modal Anular Transacción */}
-      <Modal visible={showVoidTxModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showVoidTxModal}
+        onRequestClose={() => setShowVoidTxModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={[styles.modalTitle, { color: FamilyMint.expense }]}>Anular Transacción</Text>
             <Text style={{ color: FamilyMint.foregroundMuted, fontSize: 12, marginBottom: 10 }}>
               Ingresa el motivo obligatorio para la auditoría contable:
@@ -2147,14 +2172,18 @@ export default function MobileDashboardScreen() {
                 <Text style={[styles.saveBtnText, { color: '#FFFFFF' }]}>Anular Movimiento</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
 
       {/* Modal Editar Transacción */}
-      <Modal visible={showEditTxModal} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalContent}>
+      <KeyboardAwareModal
+        visible={showEditTxModal}
+        onRequestClose={() => setShowEditTxModal(false)}
+        overlayStyle={styles.modalBg}
+      >
+        <View style={styles.modalContent}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets>
             <Text style={styles.modalTitle}>Editar Movimiento</Text>
             <TextInput
               style={styles.modalInput}
@@ -2189,9 +2218,9 @@ export default function MobileDashboardScreen() {
                 <Text style={[styles.saveBtnText, { color: '#0A1128' }]}>Guardar Edición</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </ScrollView>
         </View>
-      </Modal>
+      </KeyboardAwareModal>
     </ScrollView>
   );
 }
@@ -2370,7 +2399,7 @@ const styles = StyleSheet.create({
   txAmount: { fontSize: 14, fontWeight: '700', color: FamilyMint.expense },
   actionBtnSmall: { padding: 6, borderRadius: 6, backgroundColor: FamilyMint.surfaceElevated, borderWidth: 1, borderColor: FamilyMint.border },
   modalBg: { flex: 1, backgroundColor: 'rgba(5, 10, 24, 0.85)', justifyContent: 'center', padding: 20 },
-  modalContent: { backgroundColor: FamilyMint.surface, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: FamilyMint.border },
+  modalContent: { backgroundColor: FamilyMint.surface, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: FamilyMint.border, maxHeight: '90%' },
   modalHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   modalTitle: { fontSize: 18, fontWeight: '700', color: FamilyMint.foreground },
   modalInput: { backgroundColor: FamilyMint.surfaceElevated, borderRadius: 10, padding: 12, color: FamilyMint.foreground, marginBottom: 12, borderWidth: 1, borderColor: FamilyMint.border },

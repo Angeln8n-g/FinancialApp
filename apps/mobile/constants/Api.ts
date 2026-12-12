@@ -304,13 +304,14 @@ export async function fetchWithAuth(endpoint: string, options: RequestInit = {})
     return res;
   } catch (err: any) {
     const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+    const isQueueableMutation = isMutation && !endpoint.includes('/ocr/parse');
     const isNetworkError =
       err?.message?.includes('Network request failed') ||
       err?.name === 'TypeError' ||
       err?.message?.includes('fetch failed') ||
       err?.message?.includes('Failed to fetch');
 
-    if (isMutation && isNetworkError) {
+    if (isQueueableMutation && isNetworkError) {
       console.warn(`[OfflineQueue] Encolando mutación offline ${method} ${endpoint}`);
       await enqueueOfflineMutation(endpoint, method, options);
 

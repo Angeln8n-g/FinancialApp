@@ -12,6 +12,7 @@ var OcrService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OcrService = void 0;
 const common_1 = require("@nestjs/common");
+const tesseract_js_1 = require("tesseract.js");
 const prisma_service_1 = require("../prisma/prisma.service");
 const client_1 = require("@prisma/client");
 let OcrService = OcrService_1 = class OcrService {
@@ -222,11 +223,71 @@ let OcrService = OcrService_1 = class OcrService {
             confidence: Math.min(0.98, Number(confidence.toFixed(2))),
         };
     }
+    async parseReceiptImage(imageBase64, mimeType, householdId) {
+        const rawInput = (imageBase64 || '').trim();
+        if (!rawInput) {
+            throw new common_1.BadRequestException('La imagen del comprobante está vacía');
+        }
+        const cleanedBase64 = rawInput.replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+        const imageBuffer = Buffer.from(cleanedBase64, 'base64');
+        if (!imageBuffer.length) {
+            throw new common_1.BadRequestException('La imagen base64 proporcionada no es válida');
+        }
+        let extractedText = '';
+        try {
+            const worker = await (0, tesseract_js_1.createWorker)(['spa', 'eng']);
+            try {
+                const { data } = await worker.recognize(imageBuffer);
+                extractedText = (data?.text || '').trim();
+            }
+            finally {
+                await worker.terminate();
+            }
+        }
+        catch (err) {
+            this.logger.warn(`Tesseract OCR failed for household ${householdId}: ${err?.message || err}`);
+        }
+        if (extractedText.length >= 3) {
+            const candidate = await this.parseReceiptText(extractedText, householdId);
+            return {
+                candidate,
+                ocrExtracted: true,
+            };
+        }
+        const [defaultAccount, defaultCategory] = await Promise.all([
+            this.prisma.account.findFirst({ where: { householdId } }),
+            this.prisma.category.findFirst({ where: { householdId } }),
+        ]);
+        return {
+            candidate: {
+                merchantName: '',
+                date: new Date().toISOString().split('T')[0],
+                totalAmount: 0,
+                subtotal: 0,
+                taxAmount: 0,
+                currency: 'USD',
+                categorySuggestion: defaultCategory ? defaultCategory.name : null,
+                categoryId: defaultCategory ? defaultCategory.id : null,
+                accountSuggestion: defaultAccount ? defaultAccount.name : null,
+                accountId: defaultAccount ? defaultAccount.id : null,
+                lineItems: [],
+                paymentMethod: null,
+                isSharedSuggestion: false,
+                rawText: extractedText,
+                confidence: 0,
+            },
+            ocrExtracted: false,
+            warning: 'No se pudo extraer texto claro de la imagen. Completa o verifica los datos mirando la foto.',
+        };
+    }
     getSampleReceipts() {
         return [
             {
                 id: 'sample-supermarket',
                 title: 'Supermercado Nacional (Alimentos & Despensa)',
+                merchant: 'Supermercado Nacional',
+                amount: 47.32,
+                category: 'Supermercado',
                 sampleImage: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=600&q=80',
                 rawText: `SUPERMERCADO NACIONAL S.A.
 Av. 27 de Febrero, Santo Domingo
@@ -253,6 +314,9 @@ AUT: 084920
             {
                 id: 'sample-restaurant',
                 title: 'Restaurante & Bistro Italiano (Cena)',
+                merchant: 'Ristorante Trattoria Bella',
+                amount: 56.40,
+                category: 'Restaurante',
                 sampleImage: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80',
                 rawText: `RISTORANTE TRATTORIA BELLA
 Calle del Sol #12, Centro Historico
@@ -276,6 +340,9 @@ MUCHAS GRACIAS POR SU VISITA`,
             {
                 id: 'sample-pharmacy',
                 title: 'Farmacia & Salud Familiar (Medicinas)',
+                merchant: 'Farmacia Central Salud',
+                amount: 22.40,
+                category: 'Salud',
                 sampleImage: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80',
                 rawText: `FARMACIA CENTRAL SALUD SRL
 Av. Winston Churchill #45

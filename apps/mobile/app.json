@@ -18,7 +18,8 @@
         "backgroundColor": "#0F172A",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "bundler": "metro",
@@ -33,6 +34,13 @@
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
           "backgroundColor": "#0F172A"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "HogarIQ necesita acceso a tu galería para subir fotos de recibos y facturas.",
+          "cameraPermission": "HogarIQ necesita acceso a tu cámara para capturar fotos de recibos y facturas."
         }
       ]
     ],
