@@ -598,6 +598,22 @@ function runCheck1Structure() {
     }
   }
 
+  // 1b-images. Visual guide editorial images in apps/web/public/images/curso/guias/
+  const visualImagesDir = path.join(WEB_DIR, 'public', 'images', 'curso', 'guias');
+  if (!fs.existsSync(visualImagesDir)) {
+    errors.push(`Missing visual guide images directory: ${relPath(visualImagesDir)}`);
+  } else {
+    for (const expected of CANONICAL_MODULES) {
+      const imgFile = `${expected.id}-${expected.slug}.jpg`;
+      const imgPath = path.join(visualImagesDir, imgFile);
+      if (!fs.existsSync(imgPath)) {
+        errors.push(`Missing visual guide illustration: ${relPath(imgPath)}`);
+      } else if (fs.statSync(imgPath).size < 10000) {
+        errors.push(`Visual guide illustration is unexpectedly small: ${relPath(imgPath)}`);
+      }
+    }
+  }
+
   // 1b-bis. Verify LandingContent.tsx COURSE_MODULES metadata matches module frontmatter
   const landingContentPath = path.join(WEB_DIR, 'src', 'components', 'landing', 'LandingContent.tsx');
   if (fs.existsSync(landingContentPath) && parsedModules.length > 0) {
@@ -1384,6 +1400,28 @@ async function runBrowserChecks(baseUrl, errors) {
         const visualGuide = page.locator('#guia-visual svg[role="img"]');
         if ((await visualGuide.count()) === 0) {
           errors.push('Browser (/curso/diagnostico-y-cuentas): missing #guia-visual SVG infographic');
+        }
+        const visualImgOk = await page.evaluate(() => {
+          const img = document.querySelector('#guia-visual img');
+          return Boolean(img && img.complete && img.naturalWidth > 0);
+        });
+        if (!visualImgOk) {
+          errors.push('Browser (/curso/diagnostico-y-cuentas): #guia-visual editorial illustration image failed to load');
+        }
+      }
+      if (route === '/curso') {
+        const galleryCheck = await page.evaluate(() => {
+          const imgs = Array.from(document.querySelectorAll('#guias-visuales img'));
+          return {
+            count: imgs.length,
+            broken: imgs.filter((i) => !i.complete || i.naturalWidth === 0).length,
+          };
+        });
+        if (galleryCheck.count < 8) {
+          errors.push(`Browser (/curso): expected 8 visual guide images in #guias-visuales, found ${galleryCheck.count}`);
+        }
+        if (galleryCheck.broken > 0) {
+          errors.push(`Browser (/curso): ${galleryCheck.broken} visual guide image(s) failed to load in #guias-visuales`);
         }
       }
       const mdCheck = await page.evaluate(() => {

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { CheckCircle2, Download, Maximize2, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, Download, Image as ImageIcon, Layers, Maximize2, Sparkles, X } from 'lucide-react';
 import ModuleVisualDiagram, { getVisualGuideMeta } from './ModuleVisualDiagrams';
 
 export interface ModuleVisualGuideSectionProps {
@@ -59,12 +59,23 @@ export default function ModuleVisualGuideSection({
 }: ModuleVisualGuideSectionProps) {
   const meta = getVisualGuideMeta(moduleSlug);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const [viewMode, setViewMode] = useState<'both' | 'diagram' | 'illustration'>('both');
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (!meta) return null;
 
-  const handleDownload = () => {
+  const handleDownloadSvg = () => {
     exportThemedSvg(svgRef.current, `guia-visual-modulo-${moduleId}-${moduleSlug}.svg`);
+  };
+
+  const handleDownloadImage = () => {
+    if (typeof window === 'undefined') return;
+    const link = document.createElement('a');
+    link.href = meta.imageSrc;
+    link.download = `ilustracion-modulo-${moduleId}-${moduleSlug}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   return (
@@ -121,6 +132,52 @@ export default function ModuleVisualGuideSection({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="inline-flex rounded-xl border p-0.5"
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: 'var(--border)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('both')}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
+              style={{
+                backgroundColor: viewMode === 'both' ? 'var(--primary-muted)' : 'transparent',
+                color: viewMode === 'both' ? 'var(--primary-text)' : 'var(--foreground-muted)',
+              }}
+            >
+              Vista completa
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('illustration')}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
+              style={{
+                backgroundColor:
+                  viewMode === 'illustration' ? 'var(--primary-muted)' : 'transparent',
+                color:
+                  viewMode === 'illustration' ? 'var(--primary-text)' : 'var(--foreground-muted)',
+              }}
+            >
+              <ImageIcon className="w-3 h-3" />
+              <span>Ilustración</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('diagram')}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
+              style={{
+                backgroundColor: viewMode === 'diagram' ? 'var(--primary-muted)' : 'transparent',
+                color: viewMode === 'diagram' ? 'var(--primary-text)' : 'var(--foreground-muted)',
+              }}
+            >
+              <Layers className="w-3 h-3" />
+              <span>Infografía</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
@@ -132,12 +189,12 @@ export default function ModuleVisualGuideSection({
             }}
           >
             <Maximize2 className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-            <span>Ampliar lámina</span>
+            <span>Ampliar</span>
           </button>
 
           <button
             type="button"
-            onClick={handleDownload}
+            onClick={handleDownloadImage}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
             style={{
               backgroundColor: 'var(--surface-elevated)',
@@ -146,20 +203,75 @@ export default function ModuleVisualGuideSection({
             }}
           >
             <Download className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-            <span>Descargar diagrama (.svg)</span>
+            <span>Imagen (.jpg)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadSvg}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: 'var(--border)',
+              color: 'var(--foreground)',
+            }}
+          >
+            <Download className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+            <span>Diagrama (.svg)</span>
           </button>
         </div>
       </div>
 
-      {/* Infografía vectorial adaptable al tema */}
+      {/* Ilustración editorial + Infografía vectorial adaptable al tema */}
       <div
-        className="rounded-xl border overflow-hidden p-2 sm:p-3"
-        style={{
-          backgroundColor: 'var(--surface-elevated)',
-          borderColor: 'var(--border)',
-        }}
+        className={`grid grid-cols-1 ${
+          viewMode === 'both' ? 'lg:grid-cols-12' : ''
+        } gap-4 items-stretch`}
       >
-        <ModuleVisualDiagram slug={moduleSlug} svgRef={svgRef} />
+        {(viewMode === 'both' || viewMode === 'illustration') && (
+          <figure
+            className={`${
+              viewMode === 'both' ? 'lg:col-span-5' : ''
+            } rounded-xl border overflow-hidden flex flex-col justify-between`}
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: 'var(--border)',
+            }}
+          >
+            <div className="w-full overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={meta.imageSrc}
+                alt={`${meta.badge}: ${meta.title}`}
+                className="w-full h-auto object-cover block"
+              />
+            </div>
+            <figcaption
+              className="px-3.5 py-2.5 text-[11.5px] leading-relaxed border-t"
+              style={{
+                borderColor: 'var(--border)',
+                color: 'var(--foreground-muted)',
+              }}
+            >
+              <strong style={{ color: 'var(--foreground)' }}>Ilustración conceptual:</strong>{' '}
+              {meta.subtitle}
+            </figcaption>
+          </figure>
+        )}
+
+        {(viewMode === 'both' || viewMode === 'diagram') && (
+          <div
+            className={`${
+              viewMode === 'both' ? 'lg:col-span-7' : ''
+            } rounded-xl border overflow-hidden p-2 sm:p-3 flex items-center`}
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: 'var(--border)',
+            }}
+          >
+            <ModuleVisualDiagram slug={moduleSlug} svgRef={svgRef} />
+          </div>
+        )}
       </div>
 
       {/* Puntos clave */}
@@ -222,7 +334,20 @@ export default function ModuleVisualGuideSection({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleDownload}
+                  onClick={handleDownloadImage}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--surface-elevated)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--foreground)',
+                  }}
+                >
+                  <Download className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                  <span>Descargar .jpg</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadSvg}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border cursor-pointer"
                   style={{
                     backgroundColor: 'var(--surface-elevated)',
@@ -249,14 +374,30 @@ export default function ModuleVisualGuideSection({
               </div>
             </div>
 
-            <div
-              className="rounded-xl border p-2 sm:p-4"
-              style={{
-                backgroundColor: 'var(--surface-elevated)',
-                borderColor: 'var(--border)',
-              }}
-            >
-              <ModuleVisualDiagram slug={moduleSlug} />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div
+                className="lg:col-span-5 rounded-xl border overflow-hidden"
+                style={{
+                  backgroundColor: 'var(--surface-elevated)',
+                  borderColor: 'var(--border)',
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={meta.imageSrc}
+                  alt={`${meta.badge}: ${meta.title}`}
+                  className="w-full h-auto block"
+                />
+              </div>
+              <div
+                className="lg:col-span-7 rounded-xl border p-2 sm:p-4"
+                style={{
+                  backgroundColor: 'var(--surface-elevated)',
+                  borderColor: 'var(--border)',
+                }}
+              >
+                <ModuleVisualDiagram slug={moduleSlug} />
+              </div>
             </div>
           </div>
         </div>

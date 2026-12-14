@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   Headphones,
+  Image as ImageIcon,
   Layers,
   Maximize2,
   Mic,
@@ -64,7 +65,9 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
   const [selectedVoiceUri, setSelectedVoiceUri] = useState<string>('');
   const [isScriptOpen, setIsScriptOpen] = useState<boolean>(false);
   const [isPresentationOpen, setIsPresentationOpen] = useState<boolean>(false);
-  const [presentationTab, setPresentationTab] = useState<'diagram' | 'keypoints'>('diagram');
+  const [presentationTab, setPresentationTab] = useState<'illustration' | 'diagram' | 'keypoints'>(
+    'diagram'
+  );
   const [showTeleprompter, setShowTeleprompter] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showProductionCues, setShowProductionCues] = useState<boolean>(true);
@@ -723,6 +726,24 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
                 >
                   <button
                     type="button"
+                    onClick={() => setPresentationTab('illustration')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor:
+                        presentationTab === 'illustration'
+                          ? 'var(--primary-muted)'
+                          : 'transparent',
+                      color:
+                        presentationTab === 'illustration'
+                          ? 'var(--primary-text)'
+                          : 'var(--foreground-muted)',
+                    }}
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    <span>Ilustración</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setPresentationTab('diagram')}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
                     style={{
@@ -735,7 +756,7 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
                     }}
                   >
                     <Layers className="w-3.5 h-3.5" />
-                    <span>Infografía visual</span>
+                    <span>Infografía SVG</span>
                   </button>
                   <button
                     type="button"
@@ -853,7 +874,22 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
                     </div>
                   )}
 
-                  {presentationTab === 'diagram' ? (
+                  {presentationTab === 'illustration' && visualMeta ? (
+                    <div
+                      className="rounded-xl border overflow-hidden"
+                      style={{
+                        backgroundColor: 'var(--surface-elevated)',
+                        borderColor: 'var(--border)',
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={visualMeta.imageSrc}
+                        alt={`${visualMeta.badge}: ${visualMeta.title}`}
+                        className="w-full h-auto block"
+                      />
+                    </div>
+                  ) : presentationTab === 'diagram' ? (
                     <div
                       className="rounded-xl border overflow-hidden p-1.5 sm:p-2"
                       style={{

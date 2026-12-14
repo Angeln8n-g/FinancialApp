@@ -3,21 +3,25 @@
 import React from 'react';
 
 export interface VisualGuideMetadata {
+  moduleId: string;
   slug: string;
   badge: string;
   title: string;
   subtitle: string;
+  imageSrc: string;
   svgAriaLabel: string;
   takeaways: string[];
 }
 
 export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
   'diagnostico-y-cuentas': {
+    moduleId: '01',
     slug: 'diagnostico-y-cuentas',
     badge: 'Guía visual 01',
     title: 'Mapa de los 3 bolsillos y consolidación multimoneda',
     subtitle:
       'Separa con claridad tu liquidez operativa, tus reservas de ahorro y tus líneas de crédito antes de planificar.',
+    imageSrc: '/images/curso/guias/01-diagnostico-y-cuentas.jpg',
     svgAriaLabel:
       'Diagrama de los tres bolsillos financieros del hogar: liquidez operativa, ahorro o reserva, y línea de crédito vinculados en la Moneda Base de HogarIQ.',
     takeaways: [
@@ -27,11 +31,13 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     ],
   },
   'registro-de-movimientos': {
+    moduleId: '02',
     slug: 'registro-de-movimientos',
     badge: 'Guía visual 02',
     title: 'Árbol de decisión anti-doble conteo y 5 canales de captura',
     subtitle:
       'Clasifica cada movimiento en segundos según si entra, sale o solo cambia de cuenta dentro de tu hogar.',
+    imageSrc: '/images/curso/guias/02-registro-de-movimientos.jpg',
     svgAriaLabel:
       'Árbol de decisión para diferenciar Ingreso, Gasto y Transferencia entre cuentas propias, junto con los cinco métodos de registro de HogarIQ.',
     takeaways: [
@@ -41,11 +47,13 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     ],
   },
   'presupuestos-y-disponible-hoy': {
+    moduleId: '03',
     slug: 'presupuestos-y-disponible-hoy',
     badge: 'Guía visual 03',
     title: 'Anatomía de "Disponible Hoy" y referencia 50 / 30 / 20',
     subtitle:
       'Entiende por qué el saldo del banco engaña y cómo HogarIQ protege tus compromisos antes de calcular tu margen diario.',
+    imageSrc: '/images/curso/guias/03-presupuestos-y-disponible-hoy.jpg',
     svgAriaLabel:
       'Fórmula visual de Disponible Libre de Culpa y Disponible Hoy en HogarIQ con estados Saludable, Ajustado y Atención, más barra orientativa 50 30 20.',
     takeaways: [
@@ -55,11 +63,13 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     ],
   },
   'fondo-de-emergencia-y-metas': {
+    moduleId: '04',
     slug: 'fondo-de-emergencia-y-metas',
     badge: 'Guía visual 04',
     title: 'Escalera de resiliencia: Fondo de Emergencia vs. Metas con fecha',
     subtitle:
       'Aplica "págate a ti primero", avanza por escalones alcanzables y evita mezclar tu colchón de seguridad con proyectos.',
+    imageSrc: '/images/curso/guias/04-fondo-de-emergencia-y-metas.jpg',
     svgAriaLabel:
       'Escalera de construcción del fondo de emergencia de uno a seis meses de gastos esenciales, separada de las metas de ahorro con fecha objetivo.',
     takeaways: [
@@ -69,11 +79,13 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     ],
   },
   'suscripciones-y-calendario': {
+    moduleId: '05',
     slug: 'suscripciones-y-calendario',
     badge: 'Guía visual 05',
     title: 'Calendario de flujo mensual y multiplicador anualizado',
     subtitle:
       'Visualiza cómo pequeños cobros acumulados drenan el año y por qué importa alinear vencimientos con tus días de nómina.',
+    imageSrc: '/images/curso/guias/05-suscripciones-y-calendario.jpg',
     svgAriaLabel:
       'Línea de tiempo mensual comparando días de nómina frente a cobros concentrados y gráfico de impacto anualizado de suscripciones y gastos hormiga.',
     takeaways: [
@@ -83,11 +95,13 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     ],
   },
   'gestion-de-deudas': {
+    moduleId: '06',
     slug: 'gestion-de-deudas',
     badge: 'Guía visual 06',
     title: 'Ciclo de tarjeta de crédito y Avalancha vs. Bola de Nieve',
     subtitle:
       'Domina las fechas sin intereses, elige tu método de amortización y aplica la regla correcta al abonar en PayDebtModal.',
+    imageSrc: '/images/curso/guias/06-gestion-de-deudas.jpg',
     svgAriaLabel:
       'Línea del ciclo de tarjeta con Día de Corte y Día Límite de Pago, comparativa entre Método Avalancha y Método Bola de Nieve, y advertencia de PayDebtModal.',
     takeaways: [
@@ -97,11 +111,13 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     ],
   },
   'finanzas-familiares-y-educacion-infantil': {
+    moduleId: '07',
     slug: 'finanzas-familiares-y-educacion-infantil',
     badge: 'Guía visual 07',
     title: 'Ecosistema familiar: Split 50/50 y circuito Mi Alcancía',
     subtitle:
       'Coordina acuerdos transparentes entre adultos por roles y acompaña la educación financiera infantil con límites seguros.',
+    imageSrc: '/images/curso/guias/07-finanzas-familiares-y-educacion-infantil.jpg',
     svgAriaLabel:
       'Diagrama del hogar colaborativo en HogarIQ mostrando roles adultos con división cincuenta cincuenta y el circuito parental hacia Mi Alcancía infantil.',
     takeaways: [
@@ -111,11 +127,13 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     ],
   },
   'patrimonio-proyeccion-y-privacidad': {
+    moduleId: '08',
     slug: 'patrimonio-proyeccion-y-privacidad',
     badge: 'Guía visual 08',
     title: 'Balanza patrimonial, Simulador What-If y soberanía de datos',
     subtitle:
       'Integra patrimonio neto, proyección de liquidez a 30–60 días y protección de credenciales en el mapa completo de HogarIQ.',
+    imageSrc: '/images/curso/guias/08-patrimonio-proyeccion-y-privacidad.jpg',
     svgAriaLabel:
       'Balanza de Activos menos Pasivos igual a Patrimonio Neto y mapa de rutas entre /dashboard/patrimony, Simulador What-If en /dashboard, /dashboard/reports y /privacy.',
     takeaways: [
@@ -125,6 +143,8 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     ],
   },
 };
+
+export const VISUAL_GUIDE_LIST: VisualGuideMetadata[] = Object.values(VISUAL_GUIDE_CATALOG);
 
 export function getVisualGuideMeta(slug: string): VisualGuideMetadata | null {
   return VISUAL_GUIDE_CATALOG[slug] ?? null;
