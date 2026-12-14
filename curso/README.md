@@ -10,8 +10,8 @@ Bienvenido al **Curso de Finanzas Personales y del Hogar HogarIQ**, un programa 
 
 Este curso se entrega bajo una **arquitectura de doble capa con fuente única de verdad**:
 
-1. **Currículo canónico en Markdown (`curso/`)**: Contiene la guía general, la bibliografía verificada, el glosario práctico, los 8 módulos completos (lecciones, práctica guiada, listas de verificación y autoevaluaciones) y los **8 guiones de exposición en audio (`curso/guiones/`)** con marcas de tiempo, dirección vocal y apoyos visuales.
-2. **Portal web interactivo (`/curso` y `/curso/[slug]`) y portada pública (`/`)**: La aplicación web de HogarIQ renderiza de forma estática estos módulos con reproductor de narración en audio por capítulos (más guion descargable y texto limpio de locución), seguimiento de progreso local, listas interactivas y cuestionarios con retroalimentación inmediata, conectados con una página de inicio pública que explica cómo funciona HogarIQ antes de iniciar sesión.
+1. **Currículo canónico en Markdown (`curso/`)**: Contiene la guía general, la bibliografía verificada, el glosario práctico, los 8 módulos completos (lecciones, práctica guiada, listas de verificación y autoevaluaciones), los **8 guiones de exposición en audio (`curso/guiones/`)** y el catálogo de **guías visuales (`curso/guias-visuales/`)**.
+2. **Portal web interactivo (`/curso` y `/curso/[slug]`) y portada pública (`/`)**: La aplicación web de HogarIQ renderiza de forma estática estos módulos con reproductor de narración en audio por capítulos, **Modo Presentación sincronizado** con láminas y teleprompter, **8 guías visuales SVG** descargables y adaptables a los 5 temas, seguimiento de progreso local, listas interactivas y cuestionarios con retroalimentación inmediata.
 
 ---
 
@@ -58,6 +58,7 @@ Para que tu aprendizaje corresponda exactamente con la aplicación que utilizas 
 
 ## Recursos complementarios
 
+- [Guías visuales y Modo Presentación (8 infografías)](./guias-visuales/README.md)
 - [Guía de locución y guiones de audio (8 episodios)](./guiones/README.md)
 - [Fuentes verificadas del curso](./fuentes.md)
 - [Glosario financiero y de HogarIQ](./glosario.md)

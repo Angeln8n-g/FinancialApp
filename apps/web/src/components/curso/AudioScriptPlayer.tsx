@@ -4,23 +4,31 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Copy,
   Download,
   Eye,
   EyeOff,
   Headphones,
+  Layers,
+  Maximize2,
   Mic,
+  Minimize2,
   MonitorPlay,
   Pause,
   Play,
+  Presentation,
   SkipBack,
   SkipForward,
   Square,
   Volume2,
+  X,
 } from 'lucide-react';
 import type { CourseAudioScript } from '@/lib/curso';
 import { InlineMarkdown } from './MarkdownRenderer';
+import ModuleVisualDiagram, { getVisualGuideMeta } from './visual-guides/ModuleVisualDiagrams';
 
 export interface AudioScriptPlayerProps {
   script: CourseAudioScript;
@@ -55,10 +63,15 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceUri, setSelectedVoiceUri] = useState<string>('');
   const [isScriptOpen, setIsScriptOpen] = useState<boolean>(false);
+  const [isPresentationOpen, setIsPresentationOpen] = useState<boolean>(false);
+  const [presentationTab, setPresentationTab] = useState<'diagram' | 'keypoints'>('diagram');
+  const [showTeleprompter, setShowTeleprompter] = useState<boolean>(true);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showProductionCues, setShowProductionCues] = useState<boolean>(true);
   const [copiedMode, setCopiedMode] = useState<'none' | 'clean'>('none');
   const [speechUnavailable, setSpeechUnavailable] = useState<boolean>(false);
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const sessionTokenRef = useRef<number>(0);
   const rateRef = useRef<number>(rate);
   const voiceUriRef = useRef<string>(selectedVoiceUri);
@@ -204,14 +217,65 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
     }
   };
 
-  const handlePrevSegment = () => {
+  const handlePrevSegment = useCallback(() => {
     const target = Math.max(0, activeIndex - 1);
-    handleSelectSegment(target, status === 'playing');
-  };
+    setActiveIndex(target);
+    if (status === 'playing') {
+      speakFromIndex(target);
+    } else if (status === 'paused') {
+      stopPlayback();
+    }
+  }, [activeIndex, status, speakFromIndex, stopPlayback]);
 
-  const handleNextSegment = () => {
+  const handleNextSegment = useCallback(() => {
     const target = Math.min(script.segments.length - 1, activeIndex + 1);
-    handleSelectSegment(target, status === 'playing');
+    setActiveIndex(target);
+    if (status === 'playing') {
+      speakFromIndex(target);
+    } else if (status === 'paused') {
+      stopPlayback();
+    }
+  }, [activeIndex, script.segments.length, status, speakFromIndex, stopPlayback]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isPresentationOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const targetTag = (event.target as HTMLElement | null)?.tagName?.toLowerCase();
+      if (targetTag === 'input' || targetTag === 'textarea' || targetTag === 'select') return;
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleNextSegment();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handlePrevSegment();
+      } else if (event.key === 'Escape' && !document.fullscreenElement) {
+        setIsPresentationOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isPresentationOpen, handleNextSegment, handlePrevSegment]);
+
+  const handleToggleFullscreen = async () => {
+    const el = stageRef.current;
+    if (!el) return;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+    } catch {
+      // Fallback silently if fullscreen is restricted
+    }
   };
 
   const handleRateChange = (nextRate: number) => {
@@ -259,6 +323,8 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
   };
 
   const activeSegment = script.segments[activeIndex] ?? script.segments[0];
+  const visualMeta = getVisualGuideMeta(script.slug);
+  const progressPct = Math.round(((activeIndex + 1) / script.segments.length) * 100);
   const spanishVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
   const voiceSelectList = spanishVoices.length > 0 ? spanishVoices : voices.slice(0, 8);
 
@@ -320,6 +386,21 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPresentationOpen((prev) => !prev)}
+            aria-expanded={isPresentationOpen}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
+            style={{
+              backgroundColor: isPresentationOpen ? 'var(--primary)' : 'var(--primary-muted)',
+              borderColor: 'var(--primary-border)',
+              color: isPresentationOpen ? 'var(--primary-foreground)' : 'var(--primary-text)',
+            }}
+          >
+            <Presentation className="w-3.5 h-3.5 shrink-0" />
+            <span>{isPresentationOpen ? 'Cerrar presentación' : 'Modo Presentación'}</span>
+          </button>
+
           <button
             type="button"
             onClick={handleCopyCleanScript}
@@ -576,6 +657,377 @@ export default function AudioScriptPlayer({ script }: AudioScriptPlayerProps) {
           </p>
         )}
       </div>
+
+      {/* Modo Presentación sincronizado con audio y guía visual */}
+      {isPresentationOpen && (
+        <div
+          ref={stageRef}
+          id="modo-presentacion"
+          aria-label="Escenario de Modo Presentación sincronizado con audio"
+          className={`rounded-2xl border overflow-hidden space-y-0 ${
+            isFullscreen ? 'p-4 sm:p-6 flex flex-col justify-between overflow-y-auto' : ''
+          }`}
+          style={{
+            backgroundColor: 'var(--background)',
+            borderColor: 'var(--primary-border)',
+            boxShadow: 'var(--card-shadow)',
+          }}
+        >
+          {/* Barra superior de progreso */}
+          <div className="w-full h-1.5" style={{ backgroundColor: 'var(--surface-elevated)' }}>
+            <div
+              className="h-full transition-all duration-300"
+              style={{
+                width: `${progressPct}%`,
+                backgroundColor: 'var(--primary)',
+              }}
+            />
+          </div>
+
+          <div className="p-4 sm:p-6 space-y-5">
+            {/* Cabecera de lámina */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider border tabular-nums"
+                  style={{
+                    backgroundColor: 'var(--primary-muted)',
+                    borderColor: 'var(--primary-border)',
+                    color: 'var(--primary-text)',
+                  }}
+                >
+                  Lámina {activeIndex + 1} de {script.segments.length}
+                </span>
+                <span
+                  className="px-2 py-0.5 rounded-lg font-mono text-xs font-bold tabular-nums border"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--foreground)',
+                  }}
+                >
+                  {activeSegment.timecode}
+                </span>
+                <span className="text-xs font-medium" style={{ color: 'var(--foreground-muted)' }}>
+                  Usa ← / → para cambiar de lámina
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  className="inline-flex rounded-xl border p-0.5"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setPresentationTab('diagram')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor:
+                        presentationTab === 'diagram' ? 'var(--primary-muted)' : 'transparent',
+                      color:
+                        presentationTab === 'diagram'
+                          ? 'var(--primary-text)'
+                          : 'var(--foreground-muted)',
+                    }}
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Infografía visual</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPresentationTab('keypoints')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor:
+                        presentationTab === 'keypoints' ? 'var(--primary-muted)' : 'transparent',
+                      color:
+                        presentationTab === 'keypoints'
+                          ? 'var(--primary-text)'
+                          : 'var(--foreground-muted)',
+                    }}
+                  >
+                    <MonitorPlay className="w-3.5 h-3.5" />
+                    <span>Lámina del capítulo</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowTeleprompter((prev) => !prev)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-medium border cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--foreground-muted)',
+                  }}
+                >
+                  <Mic className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                  <span>{showTeleprompter ? 'Ocultar teleprompter' : 'Ver teleprompter'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleFullscreen}
+                  aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                  className="w-8 h-8 rounded-xl border flex items-center justify-center cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--foreground)',
+                  }}
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="w-3.5 h-3.5" />
+                  ) : (
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsPresentationOpen(false)}
+                  aria-label="Cerrar modo presentación"
+                  className="w-8 h-8 rounded-xl border flex items-center justify-center cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--foreground-muted)',
+                  }}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Escenario principal (Lámina + Teleprompter opcional) */}
+            <div
+              className={`grid grid-cols-1 ${
+                showTeleprompter ? 'lg:grid-cols-12' : ''
+              } gap-5 items-start`}
+            >
+              {/* Columna visual */}
+              <div className={`${showTeleprompter ? 'lg:col-span-7' : ''} space-y-3`}>
+                <div
+                  className="rounded-2xl border p-4 sm:p-5 space-y-3.5"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                  }}
+                >
+                  <div className="space-y-1">
+                    <p
+                      className="text-[11px] font-bold uppercase tracking-wider"
+                      style={{ color: 'var(--primary-text)' }}
+                    >
+                      Módulo {script.id} • {script.title}
+                    </p>
+                    <h3
+                      className="font-display text-lg sm:text-2xl font-extrabold leading-snug"
+                      style={{ color: 'var(--foreground)' }}
+                    >
+                      {activeSegment.title}
+                    </h3>
+                  </div>
+
+                  {activeSegment.visualCue && (
+                    <div
+                      className="rounded-xl border px-3.5 py-2.5 flex items-start gap-2 text-xs"
+                      style={{
+                        backgroundColor: 'var(--primary-muted)',
+                        borderColor: 'var(--primary-border)',
+                        color: 'var(--foreground)',
+                      }}
+                    >
+                      <MonitorPlay
+                        className="w-4 h-4 mt-0.5 shrink-0"
+                        style={{ color: 'var(--primary)' }}
+                      />
+                      <span>
+                        <strong style={{ color: 'var(--primary-text)' }}>En pantalla:</strong>{' '}
+                        <InlineMarkdown text={activeSegment.visualCue} disableLinks={true} />
+                      </span>
+                    </div>
+                  )}
+
+                  {presentationTab === 'diagram' ? (
+                    <div
+                      className="rounded-xl border overflow-hidden p-1.5 sm:p-2"
+                      style={{
+                        backgroundColor: 'var(--surface-elevated)',
+                        borderColor: 'var(--border)',
+                      }}
+                    >
+                      <ModuleVisualDiagram slug={script.slug} />
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5 pt-1">
+                      {activeSegment.paragraphs.slice(0, 4).map((para, idx) => {
+                        const cleanPara = para.replace(/^[-*]\s+/, '');
+                        return (
+                          <div
+                            key={idx}
+                            className="rounded-xl border p-3.5 flex items-start gap-2.5"
+                            style={{
+                              backgroundColor: 'var(--surface-elevated)',
+                              borderColor: 'var(--border)',
+                            }}
+                          >
+                            <span
+                              className="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums"
+                              style={{
+                                backgroundColor: 'var(--primary-muted)',
+                                color: 'var(--primary-text)',
+                              }}
+                            >
+                              {idx + 1}
+                            </span>
+                            <p
+                              className="text-xs sm:text-sm leading-relaxed"
+                              style={{ color: 'var(--foreground)' }}
+                            >
+                              <InlineMarkdown
+                                text={cleanPara}
+                                citationHrefBase="#fuentes-consultadas"
+                              />
+                            </p>
+                          </div>
+                        );
+                      })}
+                      {visualMeta && (
+                        <p className="text-[11px] pt-1" style={{ color: 'var(--foreground-muted)' }}>
+                          Infografía asociada: <strong style={{ color: 'var(--foreground)' }}>{visualMeta.title}</strong>
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Teleprompter sincronizado */}
+              {showTeleprompter && (
+                <div
+                  className="lg:col-span-5 rounded-2xl border p-4 sm:p-5 space-y-3"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: 'var(--border)' }}>
+                    <span
+                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
+                      style={{ color: 'var(--primary-text)' }}
+                    >
+                      <Mic className="w-3.5 h-3.5" />
+                      <span>Teleprompter del capítulo</span>
+                    </span>
+                    <span className="text-[11px] tabular-nums" style={{ color: 'var(--foreground-muted)' }}>
+                      ~{script.targetPaceWpm} pal/min
+                    </span>
+                  </div>
+
+                  {activeSegment.voiceDirection && (
+                    <p
+                      className="text-xs rounded-lg border px-3 py-2 leading-relaxed"
+                      style={{
+                        backgroundColor: 'var(--surface-elevated)',
+                        borderColor: 'var(--border)',
+                        color: 'var(--foreground-muted)',
+                      }}
+                    >
+                      <strong style={{ color: 'var(--foreground)' }}>Dirección vocal:</strong>{' '}
+                      <InlineMarkdown text={activeSegment.voiceDirection} disableLinks={true} />
+                    </p>
+                  )}
+
+                  <div
+                    className="space-y-2.5 text-sm leading-7 max-h-[340px] overflow-y-auto pr-1"
+                    style={{ color: 'var(--foreground)' }}
+                  >
+                    {activeSegment.paragraphs.map((para, pIdx) => {
+                      const clean = para.replace(/^[-*]\s+/, '');
+                      return (
+                        <p key={pIdx}>
+                          <InlineMarkdown text={clean} citationHrefBase="#fuentes-consultadas" />
+                        </p>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Navegación inferior de láminas */}
+            <div
+              className="pt-3 border-t flex flex-wrap items-center justify-between gap-3"
+              style={{ borderColor: 'var(--border)' }}
+            >
+              <button
+                type="button"
+                onClick={handlePrevSegment}
+                disabled={activeIndex === 0}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-opacity hover:opacity-85 disabled:opacity-40 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--foreground)',
+                }}
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Lámina anterior</span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePlayPause}
+                  disabled={speechUnavailable}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--primary)',
+                    color: 'var(--primary-foreground)',
+                  }}
+                >
+                  {status === 'playing' ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5" />
+                      <span>Pausar narración</span>
+                    </>
+                  ) : status === 'paused' ? (
+                    <>
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Continuar narración</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Narrar desde esta lámina</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleNextSegment}
+                disabled={activeIndex >= script.segments.length - 1}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-opacity hover:opacity-85 disabled:opacity-40 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--primary-border)',
+                  color: 'var(--primary-text)',
+                }}
+              >
+                <span>Siguiente lámina</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Vista desplegable del guion completo */}
       {isScriptOpen && (

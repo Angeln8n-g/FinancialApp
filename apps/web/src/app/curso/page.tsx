@@ -15,6 +15,7 @@ import {
   Library,
   Compass,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import PublicHeader from '@/components/curso/PublicHeader';
 import CourseProgressBar, {
@@ -157,6 +158,21 @@ export default function CursoIndexPage() {
                     <span>Guiones de Audio ({totalAudioMinutes} min)</span>
                   </a>
                 )}
+
+                {references.guiasVisuales && (
+                  <a
+                    href="#guias-visuales"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition-colors"
+                    style={{
+                      backgroundColor: 'var(--surface)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--foreground)',
+                    }}
+                  >
+                    <Sparkles className="w-4 h-4 shrink-0" style={{ color: 'var(--primary)' }} />
+                    <span>Guías Visuales y Presentación</span>
+                  </a>
+                )}
               </div>
             </div>
 
@@ -247,8 +263,9 @@ export default function CursoIndexPage() {
                 Ruta de aprendizaje paso a paso
               </h2>
               <p className="text-sm mt-1" style={{ color: 'var(--foreground-muted)' }}>
-                Cada módulo incluye teoría financiera respaldada, guion de exposición en audio,
-                práctica real en HogarIQ, checklist interactivo y autoevaluación con explicaciones.
+                Cada módulo incluye teoría financiera respaldada, guion de audio con Modo
+                Presentación, guía visual SVG, práctica real en HogarIQ, checklist interactivo y
+                autoevaluación con explicaciones.
               </p>
             </div>
             <span
@@ -400,6 +417,10 @@ export default function CursoIndexPage() {
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1">
+                        <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                        Guía visual
+                      </span>
+                      <span className="inline-flex items-center gap-1">
                         <ListChecks className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
                         {mod.checklist.length} pasos
                       </span>
@@ -427,8 +448,12 @@ export default function CursoIndexPage() {
           </div>
         </section>
 
-        {/* Material de Referencia del Curso (Guiones, Glosario, Fuentes y Guía) */}
-        {(references.guionesGuia || references.glosario || references.fuentes || references.readme) && (
+        {/* Material de Referencia del Curso (Guías Visuales, Guiones, Glosario, Fuentes y Guía) */}
+        {(references.guiasVisuales ||
+          references.guionesGuia ||
+          references.glosario ||
+          references.fuentes ||
+          references.readme) && (
           <section
             className="border-t py-10 sm:py-12"
             style={{ borderColor: 'var(--border)' }}
@@ -448,6 +473,65 @@ export default function CursoIndexPage() {
               </div>
 
               <div className="space-y-4">
+                {references.guiasVisuales && (
+                  <details
+                    id="guias-visuales"
+                    className="rounded-2xl border p-5 sm:p-6 scroll-mt-24 group"
+                    style={{
+                      backgroundColor: 'var(--surface)',
+                      borderColor: 'var(--border)',
+                      boxShadow: 'var(--card-shadow)',
+                    }}
+                  >
+                    <summary className="flex items-center justify-between gap-3 cursor-pointer list-none">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+                          style={{
+                            backgroundColor: 'var(--primary-muted)',
+                            borderColor: 'var(--primary-border)',
+                            color: 'var(--primary)',
+                          }}
+                        >
+                          <Sparkles className="w-4 h-4" strokeWidth={1.9} />
+                        </div>
+                        <div>
+                          <h3
+                            className="font-display text-base sm:text-lg font-bold"
+                            style={{ color: 'var(--foreground)' }}
+                          >
+                            {references.guiasVisuales.title}
+                          </h3>
+                          <p className="text-xs" style={{ color: 'var(--foreground-muted)' }}>
+                            8 infografías SVG adaptables a los 5 temas y visor sincronizado con el audio
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className="text-xs font-semibold px-3 py-1 rounded-full border"
+                        style={{
+                          backgroundColor: 'var(--surface-elevated)',
+                          borderColor: 'var(--border)',
+                          color: 'var(--primary-text)',
+                        }}
+                      >
+                        Desplegar guías visuales
+                      </span>
+                    </summary>
+
+                    <div
+                      className="mt-5 pt-5 border-t"
+                      style={{ borderColor: 'var(--border)' }}
+                    >
+                      <MarkdownRenderer
+                        markdown={references.guiasVisuales.contentMarkdown}
+                        skipFirstH1={true}
+                        citationHrefBase="#fuentes"
+                      />
+                    </div>
+                  </details>
+                )}
+
                 {references.guionesGuia && (
                   <details
                     id="guiones"

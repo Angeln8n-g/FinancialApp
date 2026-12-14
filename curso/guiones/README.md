@@ -53,6 +53,6 @@ Cada archivo en `curso/guiones/` corresponde uno a uno con su módulo canónico 
 
 ## Uso en el portal web y en producción externa
 
-- **Reproducción inmediata en navegador**: cada página `/curso/[slug]` incluye el panel interactivo **Guion y narración en audio**, que permite escuchar el episodio capítulo por capítulo con síntesis de voz del navegador, ajustar la velocidad, seguir el texto en pantalla y alternar las indicaciones de locución.
+- **Reproducción inmediata y Modo Presentación en navegador**: cada página `/curso/[slug]` incluye el panel interactivo **Guion y narración en audio**, con síntesis de voz por capítulos, ajuste de velocidad y un **Modo Presentación** sincronizado con las [guías visuales SVG](../guias-visuales/README.md) y teleprompter en vivo.
 - **Grabación profesional o síntesis externa**: desde cada módulo web puedes copiar el texto limpio de locución (sin etiquetas ni indicaciones) o descargar el archivo Markdown completo para leerlo en teleprompter o procesarlo en tu estudio de audio.
 - **Respaldo documental**: todas las afirmaciones financieras de los guiones respetan las fuentes verificadas en [fuentes.md](../fuentes.md) y el vocabulario definido en [glosario.md](../glosario.md).

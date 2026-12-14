@@ -14,10 +14,12 @@ import {
   LayoutGrid,
   ListChecks,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import PublicHeader from '@/components/curso/PublicHeader';
 import MarkdownRenderer, { InlineMarkdown } from '@/components/curso/MarkdownRenderer';
 import AudioScriptPlayer from '@/components/curso/AudioScriptPlayer';
+import ModuleVisualGuideSection from '@/components/curso/visual-guides/ModuleVisualGuideSection';
 import ChecklistWidget from '@/components/curso/ChecklistWidget';
 import QuizWidget from '@/components/curso/QuizWidget';
 import CourseProgressBar, {
@@ -237,9 +239,22 @@ export default async function CursoModulePage({
                   }}
                 >
                   <Headphones className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                  <span>Guion de audio</span>
+                  <span>Guion y Presentación</span>
                 </a>
               )}
+
+              <a
+                href="#guia-visual"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors"
+                style={{
+                  backgroundColor: 'var(--surface-elevated)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--foreground-muted)',
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                <span>Guía visual</span>
+              </a>
 
               <a
                 href="#checklist-de-accion"
@@ -275,8 +290,11 @@ export default async function CursoModulePage({
 
         {/* Cuerpo del Módulo */}
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-          {/* Guion y reproductor de narración en audio */}
+          {/* Guion, audio y Modo Presentación sincronizado */}
           {mod.audioScript && <AudioScriptPlayer script={mod.audioScript} />}
+
+          {/* Guía visual vectorial del módulo */}
+          <ModuleVisualGuideSection moduleSlug={mod.slug} moduleId={mod.id} />
 
           {/* Contenido teórico y práctica guiada */}
           <article

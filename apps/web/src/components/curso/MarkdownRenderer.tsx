@@ -48,6 +48,15 @@ function resolveInternalOrExternalHref(rawHref: string): {
   if (cleanName === 'glosario.md' || cleanName === 'curso/glosario.md') {
     return { kind: 'internal', href: '/curso#glosario' };
   }
+  if (cleanName === 'guiones/README.md' || cleanName === 'curso/guiones/README.md') {
+    return { kind: 'internal', href: '/curso#guiones' };
+  }
+  if (
+    cleanName === 'guias-visuales/README.md' ||
+    cleanName === 'curso/guias-visuales/README.md'
+  ) {
+    return { kind: 'internal', href: '/curso#guias-visuales' };
+  }
   if (cleanName === 'README.md' || cleanName === 'curso/README.md') {
     return { kind: 'internal', href: '/curso' };
   }

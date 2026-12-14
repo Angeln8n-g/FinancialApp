@@ -369,6 +369,7 @@ function runCheck1Structure() {
     path.join(CURSO_DIR, 'fuentes.md'),
     path.join(CURSO_DIR, 'glosario.md'),
     path.join(CURSO_DIR, 'guiones', 'README.md'),
+    path.join(CURSO_DIR, 'guias-visuales', 'README.md'),
   ]) {
     if (!fs.existsSync(requiredFile)) {
       errors.push(`Missing required file: ${relPath(requiredFile)}`);
@@ -1365,10 +1366,24 @@ async function runBrowserChecks(baseUrl, errors) {
         if ((await audioSection.count()) === 0) {
           errors.push('Browser (/curso/diagnostico-y-cuentas): missing #guion-de-audio audio script player section');
         } else {
+          const presentationBtn = audioSection.getByRole('button', { name: /Modo Presentaci[oó]n/i });
+          if ((await presentationBtn.count()) === 0) {
+            errors.push('Browser (/curso/diagnostico-y-cuentas): missing Modo Presentación toggle button');
+          } else {
+            await presentationBtn.click();
+            const stage = page.locator('#modo-presentacion');
+            if ((await stage.count()) === 0) {
+              errors.push('Browser (/curso/diagnostico-y-cuentas): #modo-presentacion did not open after clicking toggle');
+            }
+          }
           const toggleBtn = audioSection.getByRole('button', { name: /Ver guion completo/i });
           if ((await toggleBtn.count()) > 0) {
             await toggleBtn.click();
           }
+        }
+        const visualGuide = page.locator('#guia-visual svg[role="img"]');
+        if ((await visualGuide.count()) === 0) {
+          errors.push('Browser (/curso/diagnostico-y-cuentas): missing #guia-visual SVG infographic');
         }
       }
       const mdCheck = await page.evaluate(() => {

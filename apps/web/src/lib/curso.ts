@@ -67,7 +67,7 @@ export type CourseModuleSummary = Omit<CourseModule, 'contentMarkdown' | 'audioS
 };
 
 export interface CourseReferenceDoc {
-  slug: 'readme' | 'fuentes' | 'glosario' | 'guiones';
+  slug: 'readme' | 'fuentes' | 'glosario' | 'guiones' | 'guias-visuales';
   title: string;
   contentMarkdown: string;
 }
@@ -77,6 +77,7 @@ export interface CourseReferences {
   fuentes: CourseReferenceDoc | null;
   glosario: CourseReferenceDoc | null;
   guionesGuia: CourseReferenceDoc | null;
+  guiasVisuales: CourseReferenceDoc | null;
 }
 
 export function resolveCursoDir(): string {
@@ -581,6 +582,11 @@ export function getCourseReferences(): CourseReferences {
       path.join(cursoDir, 'guiones', 'README.md'),
       'guiones',
       'Guía de Locución y Guiones de Audio'
+    ),
+    guiasVisuales: readReferenceDoc(
+      path.join(cursoDir, 'guias-visuales', 'README.md'),
+      'guias-visuales',
+      'Guías Visuales y Modo Presentación'
     ),
   };
 }
