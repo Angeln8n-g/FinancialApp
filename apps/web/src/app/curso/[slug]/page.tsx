@@ -10,22 +10,19 @@ import {
   Clock,
   ExternalLink,
   Headphones,
-  HelpCircle,
   LayoutGrid,
-  ListChecks,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import PublicHeader from '@/components/curso/PublicHeader';
 import MarkdownRenderer, { InlineMarkdown } from '@/components/curso/MarkdownRenderer';
-import AudioScriptPlayer from '@/components/curso/AudioScriptPlayer';
-import ModuleVisualGuideSection from '@/components/curso/visual-guides/ModuleVisualGuideSection';
-import ChecklistWidget from '@/components/curso/ChecklistWidget';
-import QuizWidget from '@/components/curso/QuizWidget';
 import CourseProgressBar, {
   CourseProgressModuleMeta,
 } from '@/components/curso/CourseProgressBar';
+import ModuleWorkspaceClient, {
+  SidebarModuleItem,
+} from '@/components/curso/ModuleWorkspaceClient';
 import { getAllModules, getModuleBySlug } from '@/lib/curso';
+import { getStageForOrder } from '@/lib/curso-stages';
 
 export const dynamic = 'force-static';
 export const dynamicParams = false;
@@ -82,6 +79,7 @@ export default async function CursoModulePage({
   }
 
   const mod = allModules[currentIndex];
+  const stage = getStageForOrder(mod.order);
   const prevMod = currentIndex > 0 ? allModules[currentIndex - 1] : null;
   const nextMod =
     currentIndex < allModules.length - 1 ? allModules[currentIndex + 1] : null;
@@ -89,6 +87,16 @@ export default async function CursoModulePage({
   const progressMeta: CourseProgressModuleMeta[] = allModules.map((m) => ({
     slug: m.slug,
     title: m.title,
+    checklistCount: m.checklist.length,
+    quizCount: m.quiz.length,
+  }));
+
+  const sidebarItems: SidebarModuleItem[] = allModules.map((m) => ({
+    id: m.id,
+    order: m.order,
+    slug: m.slug,
+    title: m.title,
+    durationMinutes: m.durationMinutes,
     checklistCount: m.checklist.length,
     quizCount: m.quiz.length,
   }));
@@ -104,15 +112,15 @@ export default async function CursoModulePage({
       <PublicHeader activeRoute="modulo" />
 
       <main className="flex-1">
-        {/* Cabecera del Módulo */}
+        {/* Cabecera compacta del Módulo */}
         <section
-          className="border-b py-8 sm:py-10"
+          className="border-b py-7 sm:py-9"
           style={{
             backgroundImage: 'var(--ambient-top)',
             borderColor: 'var(--border)',
           }}
         >
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
             {/* Breadcrumb */}
             <nav
               aria-label="Ruta de navegación"
@@ -126,6 +134,8 @@ export default async function CursoModulePage({
               <Link href="/curso" className="hover:underline">
                 Curso
               </Link>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+              <span>{stage.number}</span>
               <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               <span className="font-semibold tabular-nums" style={{ color: 'var(--primary-text)' }}>
                 Módulo {mod.id}
@@ -153,6 +163,16 @@ export default async function CursoModulePage({
                     color: 'var(--foreground-muted)',
                   }}
                 >
+                  {stage.number}: {stage.title}
+                </span>
+                <span
+                  className="px-2.5 py-0.5 rounded-lg text-xs font-medium border"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--foreground-muted)',
+                  }}
+                >
                   Nivel: {mod.level}
                 </span>
                 <span
@@ -167,9 +187,8 @@ export default async function CursoModulePage({
                   <span>{mod.durationMinutes} min</span>
                 </span>
                 {mod.audioScript && (
-                  <a
-                    href="#guion-de-audio"
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-medium border tabular-nums transition-opacity hover:opacity-85"
+                  <span
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-medium border tabular-nums"
                     style={{
                       backgroundColor: 'var(--primary-muted)',
                       borderColor: 'var(--primary-border)',
@@ -177,8 +196,8 @@ export default async function CursoModulePage({
                     }}
                   >
                     <Headphones className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                    <span>Audio: ~{mod.audioScript.estimatedAudioMinutes} min</span>
-                  </a>
+                    <span>Audio ~{mod.audioScript.estimatedAudioMinutes} min</span>
+                  </span>
                 )}
               </div>
 
@@ -202,8 +221,8 @@ export default async function CursoModulePage({
               )}
             </div>
 
-            {/* Accesos directos a HogarIQ App y secciones */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            {/* Accesos directos a HogarIQ App */}
+            <div className="flex flex-wrap items-center gap-2">
               {mod.hogariqRoutes.map((route) => {
                 const isDashboard = route.startsWith('/dashboard');
                 return (
@@ -227,60 +246,6 @@ export default async function CursoModulePage({
                   </Link>
                 );
               })}
-
-              {mod.audioScript && (
-                <a
-                  href="#guion-de-audio"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors"
-                  style={{
-                    backgroundColor: 'var(--primary-muted)',
-                    borderColor: 'var(--primary-border)',
-                    color: 'var(--primary-text)',
-                  }}
-                >
-                  <Headphones className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                  <span>Guion y Presentación</span>
-                </a>
-              )}
-
-              <a
-                href="#guia-visual"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors"
-                style={{
-                  backgroundColor: 'var(--surface-elevated)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--foreground-muted)',
-                }}
-              >
-                <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                <span>Guía visual</span>
-              </a>
-
-              <a
-                href="#checklist-de-accion"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors"
-                style={{
-                  backgroundColor: 'var(--surface-elevated)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--foreground-muted)',
-                }}
-              >
-                <ListChecks className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                <span>Ir al Checklist</span>
-              </a>
-
-              <a
-                href="#autoevaluacion"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors"
-                style={{
-                  backgroundColor: 'var(--surface-elevated)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--foreground-muted)',
-                }}
-              >
-                <HelpCircle className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
-                <span>Ir a Autoevaluación</span>
-              </a>
             </div>
 
             {/* Barra de progreso */}
@@ -288,40 +253,34 @@ export default async function CursoModulePage({
           </div>
         </section>
 
-        {/* Cuerpo del Módulo */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-          {/* Guion, audio y Modo Presentación sincronizado */}
-          {mod.audioScript && <AudioScriptPlayer script={mod.audioScript} />}
-
-          {/* Guía visual vectorial del módulo */}
-          <ModuleVisualGuideSection moduleSlug={mod.slug} moduleId={mod.id} />
-
-          {/* Contenido teórico y práctica guiada */}
-          <article
-            className="rounded-2xl border p-5 sm:p-8"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border)',
-              boxShadow: 'var(--card-shadow)',
-            }}
-          >
+        {/* Espacio de trabajo por pestañas + sidebar de 8 módulos */}
+        <ModuleWorkspaceClient
+          currentModule={{
+            id: mod.id,
+            order: mod.order,
+            slug: mod.slug,
+            title: mod.title,
+            subtitle: mod.subtitle,
+            durationMinutes: mod.durationMinutes,
+            checklist: mod.checklist,
+            quiz: mod.quiz,
+            audioScript: mod.audioScript,
+          }}
+          allModules={sidebarItems}
+          articleNode={
             <MarkdownRenderer
               markdown={mod.contentMarkdown}
               skipFirstH1={true}
               citationHrefBase="#fuentes-consultadas"
             />
-          </article>
+          }
+        />
 
-          {/* Checklist interactivo */}
-          <ChecklistWidget moduleSlug={mod.slug} items={mod.checklist} />
-
-          {/* Autoevaluación interactiva */}
-          <QuizWidget moduleSlug={mod.slug} questions={mod.quiz} />
-
-          {/* Navegación Anterior / Siguiente */}
+        {/* Navegación Anterior / Siguiente */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
           <nav
             aria-label="Navegación entre módulos"
-            className="pt-4 border-t grid grid-cols-1 sm:grid-cols-2 gap-4"
+            className="pt-6 border-t grid grid-cols-1 sm:grid-cols-2 gap-4"
             style={{ borderColor: 'var(--border)' }}
           >
             {prevMod ? (
@@ -384,7 +343,7 @@ export default async function CursoModulePage({
                     className="text-[11px] font-semibold uppercase tracking-wide block"
                     style={{ color: 'var(--foreground-subtle)' }}
                   >
-                    Índice general
+                    Campus del curso
                   </span>
                   <span
                     className="text-sm font-bold truncate block group-hover:underline"
@@ -477,7 +436,7 @@ export default async function CursoModulePage({
         }}
       >
         <div
-          className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
+          className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
           style={{ color: 'var(--foreground-muted)' }}
         >
           <p>
@@ -485,7 +444,7 @@ export default async function CursoModulePage({
           </p>
           <div className="flex items-center gap-4">
             <Link href="/curso" className="hover:underline">
-              Índice del Curso
+              Campus del Curso
             </Link>
             <Link href="/privacy" className="inline-flex items-center gap-1 hover:underline">
               <ShieldCheck className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />

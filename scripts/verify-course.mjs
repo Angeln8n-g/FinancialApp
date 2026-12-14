@@ -1374,10 +1374,14 @@ async function runBrowserChecks(baseUrl, errors) {
       }
     }
 
-    // 1b. Verify /curso (#glosario + #guiones + prose) and /curso/diagnostico-y-cuentas (including expanded audio script) have zero unrendered Markdown tokens
+    // 1b. Verify unified /curso campus tabs (#ruta, #guias-visuales, #glosario) and /curso/diagnostico-y-cuentas workspace tabs
     for (const route of ['/curso', '/curso/diagnostico-y-cuentas']) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
       if (route === '/curso/diagnostico-y-cuentas') {
+        const audioTab = page.getByRole('tab', { name: /Audio y Presentaci[oó]n/i });
+        if ((await audioTab.count()) > 0) {
+          await audioTab.click();
+        }
         const audioSection = page.locator('#guion-de-audio');
         if ((await audioSection.count()) === 0) {
           errors.push('Browser (/curso/diagnostico-y-cuentas): missing #guion-de-audio audio script player section');
@@ -1397,6 +1401,11 @@ async function runBrowserChecks(baseUrl, errors) {
             await toggleBtn.click();
           }
         }
+
+        const visualTab = page.getByRole('tab', { name: /Gu[ií]a Visual/i });
+        if ((await visualTab.count()) > 0) {
+          await visualTab.click();
+        }
         const visualGuide = page.locator('#guia-visual svg[role="img"]');
         if ((await visualGuide.count()) === 0) {
           errors.push('Browser (/curso/diagnostico-y-cuentas): missing #guia-visual SVG infographic');
@@ -1408,8 +1417,17 @@ async function runBrowserChecks(baseUrl, errors) {
         if (!visualImgOk) {
           errors.push('Browser (/curso/diagnostico-y-cuentas): #guia-visual editorial illustration image failed to load');
         }
+
+        const allTab = page.getByRole('tab', { name: /Ver todo/i });
+        if ((await allTab.count()) > 0) {
+          await allTab.click();
+        }
       }
       if (route === '/curso') {
+        const visualsTab = page.getByRole('tab', { name: /Galer[ií]a Visual/i });
+        if ((await visualsTab.count()) > 0) {
+          await visualsTab.click();
+        }
         const galleryCheck = await page.evaluate(() => {
           const imgs = Array.from(document.querySelectorAll('#guias-visuales img'));
           return {
@@ -1422,6 +1440,11 @@ async function runBrowserChecks(baseUrl, errors) {
         }
         if (galleryCheck.broken > 0) {
           errors.push(`Browser (/curso): ${galleryCheck.broken} visual guide image(s) failed to load in #guias-visuales`);
+        }
+
+        const libraryTab = page.getByRole('tab', { name: /Biblioteca de Referencia/i });
+        if ((await libraryTab.count()) > 0) {
+          await libraryTab.click();
         }
       }
       const mdCheck = await page.evaluate(() => {
@@ -1447,6 +1470,10 @@ async function runBrowserChecks(baseUrl, errors) {
 
     // 2. Verify interactive checklist + quiz state persistence in localStorage
     await page.goto(`${baseUrl}/curso/diagnostico-y-cuentas`, { waitUntil: 'networkidle' });
+    const practiceTab = page.getByRole('tab', { name: /Pr[aá]ctica y Quiz/i });
+    if ((await practiceTab.count()) > 0) {
+      await practiceTab.click();
+    }
     const firstCheckbox = page.locator('[role="checkbox"], input[type="checkbox"]').first();
     if ((await firstCheckbox.count()) === 0) {
       errors.push('Browser (/curso/diagnostico-y-cuentas): no interactive checklist checkbox found');

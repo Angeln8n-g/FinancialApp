@@ -12,6 +12,7 @@ import {
   EyeOff,
   Gauge,
   GraduationCap,
+  Headphones,
   Landmark,
   LayoutDashboard,
   Lock,
@@ -20,6 +21,7 @@ import {
   RefreshCw,
   ScanLine,
   ShieldCheck,
+  Sparkles,
   Trash2,
   TrendingUp,
   Users,
@@ -42,7 +44,9 @@ interface CourseModulePreview {
   title: string;
   focus: string;
   durationMinutes: number;
+  audioMinutes: number;
   level: string;
+  imageSrc: string;
 }
 
 const CAPABILITIES: CapabilityCard[] = [
@@ -127,7 +131,9 @@ const COURSE_MODULES: CourseModulePreview[] = [
     title: 'Diagnóstico financiero y estructura de cuentas del hogar',
     focus: 'Liquidez vs. crédito, cuentas reales y moneda base',
     durationMinutes: 25,
+    audioMinutes: 7,
     level: 'Inicial',
+    imageSrc: '/images/curso/guias/01-diagnostico-y-cuentas.jpg',
   },
   {
     order: '02',
@@ -135,7 +141,9 @@ const COURSE_MODULES: CourseModulePreview[] = [
     title: 'Registro inteligente de movimientos y control del flujo diario',
     focus: 'Entrada rápida, OCR de recibos, CSV y conciliación',
     durationMinutes: 25,
+    audioMinutes: 7,
     level: 'Inicial',
+    imageSrc: '/images/curso/guias/02-registro-de-movimientos.jpg',
   },
   {
     order: '03',
@@ -143,7 +151,9 @@ const COURSE_MODULES: CourseModulePreview[] = [
     title: 'Presupuestos realistas y "Disponible Hoy"',
     focus: 'Gastos fijos, variables, margen diario y alertas',
     durationMinutes: 30,
+    audioMinutes: 7,
     level: 'Intermedio',
+    imageSrc: '/images/curso/guias/03-presupuestos-y-disponible-hoy.jpg',
   },
   {
     order: '04',
@@ -151,7 +161,9 @@ const COURSE_MODULES: CourseModulePreview[] = [
     title: 'Fondo de emergencia y metas de ahorro compartidas',
     focus: 'Reserva de liquidez y aportes con fecha objetivo',
     durationMinutes: 25,
+    audioMinutes: 7,
     level: 'Intermedio',
+    imageSrc: '/images/curso/guias/04-fondo-de-emergencia-y-metas.jpg',
   },
   {
     order: '05',
@@ -159,7 +171,9 @@ const COURSE_MODULES: CourseModulePreview[] = [
     title: 'Suscripciones, gastos hormiga y calendario financiero',
     focus: 'Pagos recurrentes, cobro automático y calendario mensual',
     durationMinutes: 25,
+    audioMinutes: 7,
     level: 'Intermedio',
+    imageSrc: '/images/curso/guias/05-suscripciones-y-calendario.jpg',
   },
   {
     order: '06',
@@ -167,7 +181,9 @@ const COURSE_MODULES: CourseModulePreview[] = [
     title: 'Gestión de deudas y estrategias de salida (Avalancha y Bola de Nieve)',
     focus: 'Métodos Avalancha y Bola de Nieve, corte y pago',
     durationMinutes: 30,
+    audioMinutes: 7,
     level: 'Intermedio',
+    imageSrc: '/images/curso/guias/06-gestion-de-deudas.jpg',
   },
   {
     order: '07',
@@ -175,7 +191,9 @@ const COURSE_MODULES: CourseModulePreview[] = [
     title: 'Finanzas en pareja, familia y educación financiera infantil',
     focus: 'Roles del hogar, Split 50/50 y control parental',
     durationMinutes: 30,
+    audioMinutes: 7,
     level: 'Avanzado',
+    imageSrc: '/images/curso/guias/07-finanzas-familiares-y-educacion-infantil.jpg',
   },
   {
     order: '08',
@@ -183,7 +201,9 @@ const COURSE_MODULES: CourseModulePreview[] = [
     title: 'Patrimonio neto, proyección de liquidez y soberanía de datos',
     focus: 'Balance neto, Simulador What-If, reportes y privacidad',
     durationMinutes: 30,
+    audioMinutes: 8,
     level: 'Avanzado',
+    imageSrc: '/images/curso/guias/08-patrimonio-proyeccion-y-privacidad.jpg',
   },
 ];
 
@@ -212,6 +232,7 @@ export default function LandingContent() {
   );
 
   const totalCourseMinutes = COURSE_MODULES.reduce((acc, mod) => acc + mod.durationMinutes, 0);
+  const totalAudioMinutes = COURSE_MODULES.reduce((acc, mod) => acc + mod.audioMinutes, 0);
 
   return (
     <main className="flex-1 flex flex-col">
@@ -295,15 +316,15 @@ export default function LandingContent() {
               >
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <CheckCircle2 className="w-4 h-4 text-[var(--success)]" strokeWidth={1.9} />
-                  8 módulos gratuitos ({totalCourseMinutes} min)
+                  8 módulos ({totalCourseMinutes} min + {totalAudioMinutes} min audio)
                 </span>
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
                   <CheckCircle2 className="w-4 h-4 text-[var(--success)]" strokeWidth={1.9} />
-                  11 divisas en interfaz web
+                  Guías visuales + Modo Presentación
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[var(--success)]" strokeWidth={1.9} />
-                  Sin venta ni comercialización de datos
+                  11 divisas y privacidad garantizada
                 </span>
               </div>
             </div>
@@ -382,7 +403,7 @@ export default function LandingContent() {
                         8 Módulos
                       </p>
                       <p className="text-[11px]" style={{ color: 'var(--foreground-muted)' }}>
-                        Checklists y autoevaluación
+                        Audio, guías visuales y quiz
                       </p>
                     </div>
 
@@ -518,7 +539,7 @@ export default function LandingContent() {
                 }}
               >
                 <GraduationCap className="w-3.5 h-3.5" strokeWidth={2} />
-                <span>Currículo Completo • 8 Módulos Interactivos</span>
+                <span>Currículo Completo • 3 Etapas • Lectura, Audio y Guías Visuales</span>
               </div>
               <h2
                 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight"
@@ -527,18 +548,33 @@ export default function LandingContent() {
                 De los conceptos esenciales al dominio patrimonial
               </h2>
               <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--foreground-muted)' }}>
-                Avanza a tu ritmo con lecciones en español neutro, fuentes financieras verificadas,
-                checklists de acción y autoevaluación con seguimiento de progreso en tu navegador.
+                Avanza por 3 etapas progresivas con lecciones en español neutro, 16 fuentes
+                verificadas, narración en audio con Modo Presentación, ilustraciones e infografías
+                SVG descargables, checklists y autoevaluaciones.
               </p>
             </div>
 
-            <Link
-              href="/curso"
-              className="glow-button inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold shrink-0"
-            >
-              <span>Abrir Portal del Curso</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={2} />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link
+                href="/curso#guias-visuales"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border transition-colors"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--foreground)',
+                }}
+              >
+                <Sparkles className="w-4 h-4 text-[var(--primary)]" strokeWidth={1.9} />
+                <span>Ver Guías Visuales</span>
+              </Link>
+              <Link
+                href="/curso"
+                className="glow-button inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold"
+              >
+                <span>Abrir Portal del Curso</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} />
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -546,43 +582,64 @@ export default function LandingContent() {
               <Link
                 key={mod.slug}
                 href={`/curso/${mod.slug}`}
-                className="mint-card mint-card-hover p-5 flex flex-col justify-between gap-4 group"
+                className="mint-card mint-card-hover overflow-hidden flex flex-col justify-between group"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                <div>
+                  <div
+                    className="relative aspect-[16/9] w-full overflow-hidden border-b"
+                    style={{
+                      backgroundColor: 'var(--surface-elevated)',
+                      borderColor: 'var(--border)',
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={mod.imageSrc}
+                      alt={`Módulo ${mod.order}: ${mod.title}`}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
                     <span
-                      className="text-xs font-extrabold px-2.5 py-1 rounded-lg border tabular-nums"
+                      className="absolute top-2.5 left-2.5 text-[11px] font-extrabold px-2 py-0.5 rounded-lg border tabular-nums shadow-sm"
                       style={{
-                        backgroundColor: 'var(--primary-muted)',
+                        backgroundColor: 'var(--surface)',
                         borderColor: 'var(--primary-border)',
                         color: 'var(--primary-text)',
                       }}
                     >
                       Módulo {mod.order}
                     </span>
-                    <span
-                      className="inline-flex items-center gap-1 text-xs font-medium tabular-nums"
-                      style={{ color: 'var(--foreground-subtle)' }}
-                    >
-                      <CalendarClock className="w-3.5 h-3.5" strokeWidth={1.8} />
-                      {mod.durationMinutes} min
-                    </span>
                   </div>
 
-                  <h3
-                    className="text-sm sm:text-base font-bold leading-snug group-hover:underline"
-                    style={{ color: 'var(--foreground)' }}
-                  >
-                    {mod.title}
-                  </h3>
+                  <div className="p-4 space-y-2">
+                    <div
+                      className="flex items-center justify-between gap-2 text-[11px] font-medium tabular-nums"
+                      style={{ color: 'var(--foreground-subtle)' }}
+                    >
+                      <span className="inline-flex items-center gap-1">
+                        <CalendarClock className="w-3 h-3" strokeWidth={1.8} />
+                        {mod.durationMinutes} min
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Headphones className="w-3 h-3 text-[var(--primary)]" strokeWidth={1.9} />
+                        Audio ~{mod.audioMinutes} min
+                      </span>
+                    </div>
 
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--foreground-muted)' }}>
-                    {mod.focus}
-                  </p>
+                    <h3
+                      className="text-sm font-bold leading-snug group-hover:underline"
+                      style={{ color: 'var(--foreground)' }}
+                    >
+                      {mod.title}
+                    </h3>
+
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--foreground-muted)' }}>
+                      {mod.focus}
+                    </p>
+                  </div>
                 </div>
 
                 <div
-                  className="pt-3 border-t flex items-center justify-between text-xs font-semibold"
+                  className="px-4 py-3 border-t flex items-center justify-between text-xs font-semibold"
                   style={{ borderColor: 'var(--border)' }}
                 >
                   <span style={{ color: 'var(--foreground-subtle)' }}>Nivel: {mod.level}</span>

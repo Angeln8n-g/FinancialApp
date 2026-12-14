@@ -24,20 +24,32 @@ Este curso se entrega bajo una **arquitectura de doble capa con fuente única de
 
 ---
 
-## Ruta de aprendizaje (8 módulos)
+## Ruta de aprendizaje en 3 etapas (8 módulos)
 
-| Orden | Módulo | Nivel | Duración | Rutas de HogarIQ |
-| :---: | :--- | :---: | :---: | :--- |
-| 01 | [Diagnóstico financiero y estructura de cuentas del hogar](./modulos/01-diagnostico-y-cuentas.md) | Inicial | 25 min | `/login`, `/dashboard` |
-| 02 | [Registro inteligente de movimientos y control del flujo diario](./modulos/02-registro-de-movimientos.md) | Inicial | 25 min | `/dashboard`, `/dashboard/calendar` |
-| 03 | [Presupuestos realistas y "Disponible Hoy"](./modulos/03-presupuestos-y-disponible-hoy.md) | Intermedio | 30 min | `/dashboard`, `/dashboard/budgets` |
-| 04 | [Fondo de emergencia y metas de ahorro compartidas](./modulos/04-fondo-de-emergencia-y-metas.md) | Intermedio | 25 min | `/dashboard/budgets`, `/dashboard` |
-| 05 | [Suscripciones, gastos hormiga y calendario financiero](./modulos/05-suscripciones-y-calendario.md) | Intermedio | 25 min | `/dashboard/commitments`, `/dashboard/calendar` |
-| 06 | [Gestión de deudas y estrategias de salida (Avalancha y Bola de Nieve)](./modulos/06-gestion-de-deudas.md) | Intermedio | 30 min | `/dashboard/commitments`, `/dashboard` |
-| 07 | [Finanzas en pareja, familia y educación financiera infantil](./modulos/07-finanzas-familiares-y-educacion-infantil.md) | Avanzado | 30 min | `/dashboard/family`, `/dashboard`, `/login` |
-| 08 | [Patrimonio neto, proyección de liquidez y soberanía de datos](./modulos/08-patrimonio-proyeccion-y-privacidad.md) | Avanzado | 30 min | `/dashboard/patrimony`, `/dashboard`, `/dashboard/reports`, `/privacy` |
+### Etapa 01 — Fundamentos del Hogar Financiero
 
-**Duración total estimada:** 220 minutos (3 horas y 40 minutos de estudio y práctica guiada), complementados con **~57 minutos de exposición narrada en audio** (8 episodios en [`curso/guiones/`](./guiones/README.md)).
+| Orden | Módulo | Nivel | Lectura | Audio | Guía visual | Rutas de HogarIQ |
+| :---: | :--- | :---: | :---: | :---: | :--- | :--- |
+| 01 | [Diagnóstico financiero y estructura de cuentas del hogar](./modulos/01-diagnostico-y-cuentas.md) | Inicial | 25 min | [~7 min](./guiones/01-diagnostico-y-cuentas.md) | Los 3 bolsillos + Moneda Base | `/login`, `/dashboard` |
+| 02 | [Registro inteligente de movimientos y control del flujo diario](./modulos/02-registro-de-movimientos.md) | Inicial | 25 min | [~7 min](./guiones/02-registro-de-movimientos.md) | Árbol anti-doble conteo | `/dashboard`, `/dashboard/calendar` |
+
+### Etapa 02 — Control Mensual, Resiliencia y Liquidez
+
+| Orden | Módulo | Nivel | Lectura | Audio | Guía visual | Rutas de HogarIQ |
+| :---: | :--- | :---: | :---: | :---: | :--- | :--- |
+| 03 | [Presupuestos realistas y "Disponible Hoy"](./modulos/03-presupuestos-y-disponible-hoy.md) | Intermedio | 30 min | [~7 min](./guiones/03-presupuestos-y-disponible-hoy.md) | Anatomía de *Disponible Hoy* | `/dashboard`, `/dashboard/budgets` |
+| 04 | [Fondo de emergencia y metas de ahorro compartidas](./modulos/04-fondo-de-emergencia-y-metas.md) | Intermedio | 25 min | [~7 min](./guiones/04-fondo-de-emergencia-y-metas.md) | Escalera de resiliencia | `/dashboard/budgets`, `/dashboard` |
+| 05 | [Suscripciones, gastos hormiga y calendario financiero](./modulos/05-suscripciones-y-calendario.md) | Intermedio | 25 min | [~7 min](./guiones/05-suscripciones-y-calendario.md) | Calendario y efecto anualizado | `/dashboard/commitments`, `/dashboard/calendar` |
+
+### Etapa 03 — Deudas, Familia y Patrimonio Sostenible
+
+| Orden | Módulo | Nivel | Lectura | Audio | Guía visual | Rutas de HogarIQ |
+| :---: | :--- | :---: | :---: | :---: | :--- | :--- |
+| 06 | [Gestión de deudas y estrategias de salida (Avalancha y Bola de Nieve)](./modulos/06-gestion-de-deudas.md) | Intermedio | 30 min | [~7 min](./guiones/06-gestion-de-deudas.md) | Ciclo tarjeta + Avalancha/Bola | `/dashboard/commitments`, `/dashboard` |
+| 07 | [Finanzas en pareja, familia y educación financiera infantil](./modulos/07-finanzas-familiares-y-educacion-infantil.md) | Avanzado | 30 min | [~7 min](./guiones/07-finanzas-familiares-y-educacion-infantil.md) | Split 50/50 + Mi Alcancía | `/dashboard/family`, `/dashboard`, `/login` |
+| 08 | [Patrimonio neto, proyección de liquidez y soberanía de datos](./modulos/08-patrimonio-proyeccion-y-privacidad.md) | Avanzado | 30 min | [~8 min](./guiones/08-patrimonio-proyeccion-y-privacidad.md) | Balanza + Mapa del ecosistema | `/dashboard/patrimony`, `/dashboard`, `/dashboard/reports`, `/privacy` |
+
+**Duración total estimada:** 220 minutos (3 horas y 40 minutos de estudio y práctica guiada), complementados con **~57 minutos de exposición narrada en audio** (8 episodios en [`curso/guiones/`](./guiones/README.md)) y **8 guías visuales** (ilustraciones + infografías SVG en [`curso/guias-visuales/`](./guias-visuales/README.md)).
 
 ---
 
