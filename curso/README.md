@@ -10,8 +10,8 @@ Bienvenido al **Curso de Finanzas Personales y del Hogar HogarIQ**, un programa 
 
 Este curso se entrega bajo una **arquitectura de doble capa con fuente única de verdad**:
 
-1. **Currículo canónico en Markdown (`curso/`)**: Contiene la guía general, la bibliografía verificada, el glosario práctico y los 8 módulos completos con lecciones, práctica guiada, listas de verificación y autoevaluaciones.
-2. **Portal web interactivo (`/curso` y `/curso/[slug]`) y portada pública (`/`)**: La aplicación web de HogarIQ renderiza de forma estática estos módulos con seguimiento de progreso local, listas interactivas y cuestionarios con retroalimentación inmediata, conectados con una página de inicio pública que explica cómo funciona HogarIQ antes de iniciar sesión.
+1. **Currículo canónico en Markdown (`curso/`)**: Contiene la guía general, la bibliografía verificada, el glosario práctico, los 8 módulos completos (lecciones, práctica guiada, listas de verificación y autoevaluaciones) y los **8 guiones de exposición en audio (`curso/guiones/`)** con marcas de tiempo, dirección vocal y apoyos visuales.
+2. **Portal web interactivo (`/curso` y `/curso/[slug]`) y portada pública (`/`)**: La aplicación web de HogarIQ renderiza de forma estática estos módulos con reproductor de narración en audio por capítulos (más guion descargable y texto limpio de locución), seguimiento de progreso local, listas interactivas y cuestionarios con retroalimentación inmediata, conectados con una página de inicio pública que explica cómo funciona HogarIQ antes de iniciar sesión.
 
 ---
 
@@ -37,7 +37,7 @@ Este curso se entrega bajo una **arquitectura de doble capa con fuente única de
 | 07 | [Finanzas en pareja, familia y educación financiera infantil](./modulos/07-finanzas-familiares-y-educacion-infantil.md) | Avanzado | 30 min | `/dashboard/family`, `/dashboard`, `/login` |
 | 08 | [Patrimonio neto, proyección de liquidez y soberanía de datos](./modulos/08-patrimonio-proyeccion-y-privacidad.md) | Avanzado | 30 min | `/dashboard/patrimony`, `/dashboard`, `/dashboard/reports`, `/privacy` |
 
-**Duración total estimada:** 220 minutos (3 horas y 40 minutos de estudio y práctica guiada).
+**Duración total estimada:** 220 minutos (3 horas y 40 minutos de estudio y práctica guiada), complementados con **~57 minutos de exposición narrada en audio** (8 episodios en [`curso/guiones/`](./guiones/README.md)).
 
 ---
 
@@ -58,5 +58,6 @@ Para que tu aprendizaje corresponda exactamente con la aplicación que utilizas 
 
 ## Recursos complementarios
 
+- [Guía de locución y guiones de audio (8 episodios)](./guiones/README.md)
 - [Fuentes verificadas del curso](./fuentes.md)
 - [Glosario financiero y de HogarIQ](./glosario.md)

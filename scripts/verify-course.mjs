@@ -368,6 +368,7 @@ function runCheck1Structure() {
     path.join(CURSO_DIR, 'README.md'),
     path.join(CURSO_DIR, 'fuentes.md'),
     path.join(CURSO_DIR, 'glosario.md'),
+    path.join(CURSO_DIR, 'guiones', 'README.md'),
   ]) {
     if (!fs.existsSync(requiredFile)) {
       errors.push(`Missing required file: ${relPath(requiredFile)}`);
@@ -539,6 +540,60 @@ function runCheck1Structure() {
       }
 
       parsedModules.push({ file: modPath, data: d, body: fm.body });
+    }
+  }
+
+  // 1b-audio. Audio exposition scripts in curso/guiones/ (01..08)
+  const guionesDir = path.join(CURSO_DIR, 'guiones');
+  if (!fs.existsSync(guionesDir)) {
+    errors.push('Missing directory: curso/guiones');
+  } else {
+    for (const expected of CANONICAL_MODULES) {
+      const scriptPath = path.join(guionesDir, expected.file);
+      if (!fs.existsSync(scriptPath)) {
+        errors.push(`Missing audio script file: ${relPath(scriptPath)}`);
+        continue;
+      }
+      const scriptContent = readUtf8(scriptPath);
+      const fm = parseFrontmatter(scriptContent);
+      if (!fm.ok) {
+        errors.push(`${relPath(scriptPath)}: ${fm.error}`);
+        continue;
+      }
+      const d = fm.data;
+      for (const key of [
+        'id',
+        'order',
+        'slug',
+        'title',
+        'estimatedAudioMinutes',
+        'targetPaceWpm',
+        'tone',
+        'hogariqRoutes',
+        'sourceIds',
+      ]) {
+        if (d[key] === undefined || d[key] === '') {
+          errors.push(`${relPath(scriptPath)}: missing required frontmatter key "${key}"`);
+        }
+      }
+      if (String(d.id ?? '') !== expected.id) {
+        errors.push(`${relPath(scriptPath)}: frontmatter id "${d.id}" !== expected "${expected.id}"`);
+      }
+      if (Number(d.order) !== expected.order) {
+        errors.push(`${relPath(scriptPath)}: frontmatter order ${d.order} !== expected ${expected.order}`);
+      }
+      if (String(d.slug ?? '') !== expected.slug) {
+        errors.push(`${relPath(scriptPath)}: frontmatter slug "${d.slug}" !== expected "${expected.slug}"`);
+      }
+      if (typeof d.estimatedAudioMinutes !== 'number' || d.estimatedAudioMinutes <= 0) {
+        errors.push(`${relPath(scriptPath)}: estimatedAudioMinutes must be a positive number`);
+      }
+      const timedHeadings = fm.body.match(/^##\s+\[\d{2}:\d{2}\]\s+\S.+$/gm) ?? [];
+      if (timedHeadings.length < 5) {
+        errors.push(
+          `${relPath(scriptPath)}: must have at least 5 timed "## [MM:SS] ..." segments (found ${timedHeadings.length})`
+        );
+      }
     }
   }
 
@@ -1302,9 +1357,20 @@ async function runBrowserChecks(baseUrl, errors) {
       }
     }
 
-    // 1b. Verify /curso (#glosario + prose) and /curso/diagnostico-y-cuentas have zero unrendered Markdown tokens
+    // 1b. Verify /curso (#glosario + #guiones + prose) and /curso/diagnostico-y-cuentas (including expanded audio script) have zero unrendered Markdown tokens
     for (const route of ['/curso', '/curso/diagnostico-y-cuentas']) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
+      if (route === '/curso/diagnostico-y-cuentas') {
+        const audioSection = page.locator('#guion-de-audio');
+        if ((await audioSection.count()) === 0) {
+          errors.push('Browser (/curso/diagnostico-y-cuentas): missing #guion-de-audio audio script player section');
+        } else {
+          const toggleBtn = audioSection.getByRole('button', { name: /Ver guion completo/i });
+          if ((await toggleBtn.count()) > 0) {
+            await toggleBtn.click();
+          }
+        }
+      }
       const mdCheck = await page.evaluate(() => {
         const bodyText = document.body.innerText || '';
         const glosarioEl = document.querySelector('#glosario');

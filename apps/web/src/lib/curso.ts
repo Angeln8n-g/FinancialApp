@@ -21,6 +21,29 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface AudioScriptSegment {
+  id: string;
+  timecode: string;
+  title: string;
+  voiceDirection?: string;
+  visualCue?: string;
+  paragraphs: string[];
+  spokenText: string;
+}
+
+export interface CourseAudioScript {
+  id: string;
+  order: number;
+  slug: string;
+  title: string;
+  estimatedAudioMinutes: number;
+  targetPaceWpm: number;
+  tone: string;
+  wordCount: number;
+  segments: AudioScriptSegment[];
+  rawMarkdown: string;
+}
+
 export interface CourseModule {
   id: string;
   order: number;
@@ -35,12 +58,16 @@ export interface CourseModule {
   contentMarkdown: string;
   checklist: ChecklistItem[];
   quiz: QuizQuestion[];
+  audioScript: CourseAudioScript | null;
 }
 
-export type CourseModuleSummary = Omit<CourseModule, 'contentMarkdown'>;
+export type CourseModuleSummary = Omit<CourseModule, 'contentMarkdown' | 'audioScript'> & {
+  audioDurationMinutes: number | null;
+  audioSegmentCount: number;
+};
 
 export interface CourseReferenceDoc {
-  slug: 'readme' | 'fuentes' | 'glosario';
+  slug: 'readme' | 'fuentes' | 'glosario' | 'guiones';
   title: string;
   contentMarkdown: string;
 }
@@ -49,6 +76,7 @@ export interface CourseReferences {
   readme: CourseReferenceDoc | null;
   fuentes: CourseReferenceDoc | null;
   glosario: CourseReferenceDoc | null;
+  guionesGuia: CourseReferenceDoc | null;
 }
 
 export function resolveCursoDir(): string {
@@ -256,7 +284,176 @@ function splitSectionsAndStripInteractive(
   };
 }
 
-function parseModuleFile(filePath: string): CourseModule {
+function toCleanSpokenText(markdownLines: string[]): string {
+  const joined = markdownLines
+    .map((line) => line.replace(/^\s*[-*]\s+/, '').trim())
+    .filter(Boolean)
+    .join(' ');
+
+  return joined
+    // Remove markdown links keeping display text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    // Remove backticked or plain [S#] citations and trailing commas between them
+    .replace(/(?:`?\[S\d+\]`?(?:\s*,\s*)?)+/g, '')
+    // Remove bold/italic/code formatting tokens
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    // Clean extra spaces before punctuation
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function countWords(text: string): number {
+  const tokens = text.trim().split(/\s+/).filter(Boolean);
+  return tokens.length;
+}
+
+function parseAudioScriptFile(filePath: string): CourseAudioScript | null {
+  if (!fs.existsSync(filePath)) return null;
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const { data, content } = parseFrontmatter(raw);
+
+  const id = String(data.id ?? '').trim();
+  const order = Number(data.order);
+  const slug = String(data.slug ?? '').trim();
+  const title = String(data.title ?? '').trim();
+  const estimatedAudioMinutes = Number(data.estimatedAudioMinutes ?? 7);
+  const targetPaceWpm = Number(data.targetPaceWpm ?? 140);
+  const tone = String(data.tone ?? 'Cercano y didáctico').trim();
+
+  if (!id || !slug || !title || !Number.isFinite(order)) {
+    return null;
+  }
+
+  const lines = content.replace(/\r\n/g, '\n').split('\n');
+  const segments: AudioScriptSegment[] = [];
+
+  let current: {
+    timecode: string;
+    title: string;
+    voiceDirection?: string;
+    visualCue?: string;
+    paragraphLines: string[];
+    paragraphs: string[];
+  } | null = null;
+
+  const flushParagraph = () => {
+    if (!current || current.paragraphLines.length === 0) return;
+    const text = current.paragraphLines.join(' ').trim();
+    if (text) current.paragraphs.push(text);
+    current.paragraphLines = [];
+  };
+
+  const flushSegment = () => {
+    if (!current) return;
+    flushParagraph();
+    if (current.paragraphs.length > 0) {
+      const idx = segments.length + 1;
+      segments.push({
+        id: `${slug}-seg-${idx}`,
+        timecode: current.timecode,
+        title: current.title,
+        voiceDirection: current.voiceDirection,
+        visualCue: current.visualCue,
+        paragraphs: current.paragraphs,
+        spokenText: toCleanSpokenText(current.paragraphs),
+      });
+    }
+    current = null;
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+
+    const segMatch = trimmed.match(/^##\s+\[(\d{2}:\d{2})\]\s+(.+)$/);
+    if (segMatch) {
+      flushSegment();
+      current = {
+        timecode: segMatch[1],
+        title: segMatch[2].trim(),
+        paragraphLines: [],
+        paragraphs: [],
+      };
+      continue;
+    }
+
+    if (!current) continue;
+
+    if (trimmed === '---') {
+      flushParagraph();
+      continue;
+    }
+
+    const voiceMatch = trimmed.match(/^>\s*\*\*Direcci[oó]n vocal:\*\*\s*(.+)$/i);
+    if (voiceMatch) {
+      current.voiceDirection = voiceMatch[1].trim();
+      continue;
+    }
+
+    const visualMatch = trimmed.match(/^>\s*\*\*Apoyo visual sugerido:\*\*\s*(.+)$/i);
+    if (visualMatch) {
+      current.visualCue = visualMatch[1].trim();
+      continue;
+    }
+
+    if (trimmed.startsWith('>')) {
+      continue;
+    }
+
+    if (!trimmed) {
+      flushParagraph();
+      continue;
+    }
+
+    if (/^[-*]\s+/.test(trimmed)) {
+      flushParagraph();
+      current.paragraphs.push(trimmed);
+      continue;
+    }
+
+    current.paragraphLines.push(trimmed);
+  }
+
+  flushSegment();
+
+  const totalWords = segments.reduce((acc, seg) => acc + countWords(seg.spokenText), 0);
+
+  return {
+    id,
+    order,
+    slug,
+    title,
+    estimatedAudioMinutes: Number.isFinite(estimatedAudioMinutes) ? estimatedAudioMinutes : 7,
+    targetPaceWpm: Number.isFinite(targetPaceWpm) ? targetPaceWpm : 140,
+    tone,
+    wordCount: totalWords,
+    segments,
+    rawMarkdown: raw,
+  };
+}
+
+function findAudioScriptForModule(cursoDir: string, id: string, slug: string): CourseAudioScript | null {
+  const guionesDir = path.join(cursoDir, 'guiones');
+  if (!fs.existsSync(guionesDir) || !fs.statSync(guionesDir).isDirectory()) {
+    return null;
+  }
+  const candidate = path.join(guionesDir, `${id}-${slug}.md`);
+  if (fs.existsSync(candidate)) {
+    return parseAudioScriptFile(candidate);
+  }
+  const files = fs.readdirSync(guionesDir).filter((f) => f.endsWith('.md') && f !== 'README.md');
+  for (const file of files) {
+    const parsed = parseAudioScriptFile(path.join(guionesDir, file));
+    if (parsed && parsed.slug === slug) {
+      return parsed;
+    }
+  }
+  return null;
+}
+
+function parseModuleFile(filePath: string, cursoDir: string): CourseModule {
   const raw = fs.readFileSync(filePath, 'utf8');
   const { data, content } = parseFrontmatter(raw);
 
@@ -279,6 +476,7 @@ function parseModuleFile(filePath: string): CourseModule {
 
   const { proseMarkdown, checklist, quiz } = splitSectionsAndStripInteractive(content, id);
   const objectives = extractObjectives(proseMarkdown);
+  const audioScript = findAudioScriptForModule(cursoDir, id, slug);
 
   return {
     id,
@@ -294,6 +492,7 @@ function parseModuleFile(filePath: string): CourseModule {
     contentMarkdown: proseMarkdown,
     checklist,
     quiz,
+    audioScript,
   };
 }
 
@@ -310,7 +509,7 @@ export function getAllModules(): CourseModule[] {
     .filter((file) => file.endsWith('.md'))
     .sort((a, b) => a.localeCompare(b));
 
-  const modules = files.map((file) => parseModuleFile(path.join(modulosDir, file)));
+  const modules = files.map((file) => parseModuleFile(path.join(modulosDir, file), cursoDir));
 
   if (modules.length === 0) {
     throw new Error(`Se encontraron 0 módulos válidos en "${modulosDir}".`);
@@ -321,9 +520,13 @@ export function getAllModules(): CourseModule[] {
 
 export function getAllModuleSummaries(): CourseModuleSummary[] {
   return getAllModules().map((mod) => {
-    const { contentMarkdown: _ignored, ...summary } = mod;
-    void _ignored;
-    return summary;
+    const { contentMarkdown: _ignoredContent, audioScript, ...summary } = mod;
+    void _ignoredContent;
+    return {
+      ...summary,
+      audioDurationMinutes: audioScript?.estimatedAudioMinutes ?? null,
+      audioSegmentCount: audioScript?.segments.length ?? 0,
+    };
   });
 }
 
@@ -373,6 +576,11 @@ export function getCourseReferences(): CourseReferences {
       path.join(cursoDir, 'glosario.md'),
       'glosario',
       'Glosario Financiero Neutral'
+    ),
+    guionesGuia: readReferenceDoc(
+      path.join(cursoDir, 'guiones', 'README.md'),
+      'guiones',
+      'Guía de Locución y Guiones de Audio'
     ),
   };
 }

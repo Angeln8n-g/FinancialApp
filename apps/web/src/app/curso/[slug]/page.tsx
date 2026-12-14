@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   ExternalLink,
+  Headphones,
   HelpCircle,
   LayoutGrid,
   ListChecks,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import PublicHeader from '@/components/curso/PublicHeader';
 import MarkdownRenderer, { InlineMarkdown } from '@/components/curso/MarkdownRenderer';
+import AudioScriptPlayer from '@/components/curso/AudioScriptPlayer';
 import ChecklistWidget from '@/components/curso/ChecklistWidget';
 import QuizWidget from '@/components/curso/QuizWidget';
 import CourseProgressBar, {
@@ -162,6 +164,20 @@ export default async function CursoModulePage({
                   <Clock className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
                   <span>{mod.durationMinutes} min</span>
                 </span>
+                {mod.audioScript && (
+                  <a
+                    href="#guion-de-audio"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-medium border tabular-nums transition-opacity hover:opacity-85"
+                    style={{
+                      backgroundColor: 'var(--primary-muted)',
+                      borderColor: 'var(--primary-border)',
+                      color: 'var(--primary-text)',
+                    }}
+                  >
+                    <Headphones className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                    <span>Audio: ~{mod.audioScript.estimatedAudioMinutes} min</span>
+                  </a>
+                )}
               </div>
 
               <h1
@@ -210,6 +226,21 @@ export default async function CursoModulePage({
                 );
               })}
 
+              {mod.audioScript && (
+                <a
+                  href="#guion-de-audio"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors"
+                  style={{
+                    backgroundColor: 'var(--primary-muted)',
+                    borderColor: 'var(--primary-border)',
+                    color: 'var(--primary-text)',
+                  }}
+                >
+                  <Headphones className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                  <span>Guion de audio</span>
+                </a>
+              )}
+
               <a
                 href="#checklist-de-accion"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors"
@@ -244,6 +275,9 @@ export default async function CursoModulePage({
 
         {/* Cuerpo del Módulo */}
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+          {/* Guion y reproductor de narración en audio */}
+          {mod.audioScript && <AudioScriptPlayer script={mod.audioScript} />}
+
           {/* Contenido teórico y práctica guiada */}
           <article
             className="rounded-2xl border p-5 sm:p-8"
