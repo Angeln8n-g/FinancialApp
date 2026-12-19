@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { CalendarClock, X } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface ReminderModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export default function ReminderModal({
   subscriptions = [],
   onSubmit,
 }: ReminderModalProps) {
+  const { symbol: sym } = useCurrency();
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState(new Date().toISOString().split('T')[0]);
@@ -88,7 +90,7 @@ export default function ReminderModal({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-              Monto ($)
+              Monto ({sym})
             </label>
             <input
               type="number"
@@ -127,7 +129,7 @@ export default function ReminderModal({
                 <option value="" className="bg-[#101A36]">Ninguna</option>
                 {debts.map((d) => (
                   <option key={d.id} value={d.id} className="bg-[#101A36]">
-                    {d.contactName} - ${Number(d.remainingAmount).toLocaleString()} pendiente
+                    {d.contactName} - {sym}{Number(d.remainingAmount).toLocaleString()} pendiente
                   </option>
                 ))}
               </select>

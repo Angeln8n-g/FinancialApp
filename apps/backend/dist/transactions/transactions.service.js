@@ -337,7 +337,11 @@ let TransactionsService = class TransactionsService {
             ? allAccounts.filter((a) => a.id === childConfig.childAccountId ||
                 a.name.toLowerCase().includes(childConfig.childEmail.toLowerCase()))
             : allAccounts;
-        const baseCurrency = (requestedCurrency || accounts[0]?.currency || 'USD').toUpperCase();
+        const household = await this.prisma.household?.findUnique?.({
+            where: { id: householdId },
+            select: { defaultCurrency: true },
+        });
+        const baseCurrency = (requestedCurrency || household?.defaultCurrency || accounts[0]?.currency || 'USD').toUpperCase();
         if (this.currencyService) {
             await this.currencyService.refreshRates();
         }

@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 
 interface PayReminderModalProps {
   isOpen: boolean;
@@ -18,6 +20,7 @@ export default function PayReminderModal({
   accounts,
   onConfirm,
 }: PayReminderModalProps) {
+  const { currency: pinnedCurrency, symbol: sym } = useCurrency();
   const [selectedAccountId, setSelectedAccountId] = useState(accounts[0]?.id || '');
   const [submitting, setSubmitting] = useState(false);
 
@@ -55,7 +58,7 @@ export default function PayReminderModal({
 
         <div className="p-3.5 bg-[#0A1128] rounded-xl border border-[#1E2B4D] mb-4 text-xs space-y-1.5">
           <p className="text-slate-400">Concepto: <strong className="text-slate-100 font-semibold">{reminder.title}</strong></p>
-          <p className="text-slate-400">Monto: <strong className="text-emerald-400 font-bold tabular-nums">${Number(reminder.amount).toFixed(2)}</strong></p>
+          <p className="text-slate-400">Monto: <strong className="text-emerald-400 font-bold tabular-nums">{sym}{Number(reminder.amount).toFixed(2)}</strong></p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -70,7 +73,7 @@ export default function PayReminderModal({
             >
               {accounts.map((a) => (
                 <option key={a.id} value={a.id} className="bg-[#101A36]">
-                  {a.name} (${Number(a.balance).toFixed(2)})
+                  {a.name} ({getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toFixed(2)})
                 </option>
               ))}
             </select>

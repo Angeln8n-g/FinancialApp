@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Pencil, X, Sparkles, Target, Calendar, TrendingDown, AlertTriangle, Bell, Clock, ShieldAlert, CreditCard } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface EditDebtModalProps {
   isOpen: boolean;
@@ -52,6 +53,7 @@ export default function EditDebtModal({
   debt,
   onConfirm,
 }: EditDebtModalProps) {
+  const { symbol: sym } = useCurrency();
   const [contactName, setContactName] = useState('');
   const [totalAmount, setTotalAmount] = useState('');
   const [remainingAmount, setRemainingAmount] = useState('');
@@ -235,7 +237,7 @@ export default function EditDebtModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                Monto Total Original ($)
+                Monto Total Original ({sym})
               </label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -254,7 +256,7 @@ export default function EditDebtModal({
 
             <div>
               <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                Saldo Pendiente Actual ($)
+                Saldo Pendiente Actual ({sym})
               </label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -333,7 +335,7 @@ export default function EditDebtModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Cuota Mínima Obligatoria ($)
+                  Cuota Mínima Obligatoria ({sym})
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs font-bold">
@@ -472,7 +474,7 @@ export default function EditDebtModal({
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Aporte Mensual Objetivo ($)
+                  Aporte Mensual Objetivo ({sym})
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs font-bold">
@@ -496,7 +498,7 @@ export default function EditDebtModal({
                 <span className="text-slate-300">
                   Aporte mensual recomendado para saldar en {monthsUntilTarget} meses:{' '}
                   <strong className="text-emerald-400 tabular-nums">
-                    ${suggestedMonthly.toLocaleString('en-US', { minimumFractionDigits: 2 })}/mes
+                    {sym}{suggestedMonthly.toLocaleString('en-US', { minimumFractionDigits: 2 })}/mes
                   </strong>
                 </span>
                 <button

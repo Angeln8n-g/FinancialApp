@@ -14,6 +14,8 @@ import {
   Users,
   Mail,
 } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 
 const TelegramBotModal = dynamic(() => import('../modals/TelegramBotModal'), { ssr: false });
 const EmailSyncModal = dynamic(() => import('../modals/EmailSyncModal'), { ssr: false });
@@ -64,6 +66,9 @@ export default function QuickEntryBar({
   const [success, setSuccess] = useState(false);
   const [showTelegramModal, setShowTelegramModal] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
+  const { currency: pinnedCurrency } = useCurrency();
+  const selectedAccountObj = accounts.find((a) => a.id === accountId);
+  const activeSym = getCurrencySymbol(selectedAccountObj?.currency || pinnedCurrency);
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
   const getToken = () => (typeof window !== 'undefined' ? localStorage.getItem('hogariq_token') : null);
@@ -321,7 +326,7 @@ export default function QuickEntryBar({
                   Detectado:
                 </span>
                 <span className="font-extrabold text-slate-100 tabular-nums bg-[var(--surface-hover)] border border-[var(--border)] px-2 py-0.5 rounded-md">
-                  {candidate.type === 'INCOME' ? '+' : '-'}${candidate.amount.toFixed(2)}
+                  {candidate.type === 'INCOME' ? '+' : '-'}{getCurrencySymbol(accounts.find((a) => a.id === candidate.accountId)?.currency || pinnedCurrency)}{candidate.amount.toFixed(2)}
                 </span>
                 <span className="text-slate-300 font-medium">"{candidate.description}"</span>
                 <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
@@ -349,8 +354,8 @@ export default function QuickEntryBar({
           >
             {/* Input de Monto */}
             <div className="lg:col-span-3 relative min-w-0">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-medium">
-                $
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-medium text-xs">
+                {activeSym}
               </div>
               <input
                 type="number"
@@ -362,7 +367,7 @@ export default function QuickEntryBar({
                 onChange={(e) => setAmount(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="0.00"
-                className="w-full pl-8 pr-3 py-2 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-[var(--foreground)] placeholder-slate-500 font-bold tabular-nums text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus:border-[var(--primary)] transition-colors"
+                className={`w-full ${activeSym.length > 1 ? 'pl-11' : 'pl-7'} pr-3 py-2 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-[var(--foreground)] placeholder-slate-500 font-bold tabular-nums text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus:border-[var(--primary)] transition-colors`}
               />
             </div>
 
@@ -407,7 +412,7 @@ export default function QuickEntryBar({
               >
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id} className="bg-[#101A36] text-white">
-                    {a.name} (${Number(a.balance).toFixed(0)})
+                    {a.name} ({getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toFixed(0)})
                   </option>
                 ))}
               </select>

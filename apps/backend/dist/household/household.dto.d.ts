@@ -7,6 +7,9 @@ export declare class InviteMemberDto {
 export declare class UpdateRoleDto {
     role: Role;
 }
+export declare class UpdateHouseholdCurrencyDto {
+    currency: string;
+}
 export declare class CreateChildAccountDto {
     childName?: string;
     childFullName?: string;

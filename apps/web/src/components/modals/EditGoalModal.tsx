@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { PiggyBank, X, Check, Calendar } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface EditGoalModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export default function EditGoalModal({
   goal,
   onConfirm,
 }: EditGoalModalProps) {
+  const { symbol: sym } = useCurrency();
   const [name, setName] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
   const [targetDate, setTargetDate] = useState('');
@@ -110,7 +112,7 @@ export default function EditGoalModal({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-              Monto Objetivo ($)
+              Monto Objetivo ({sym})
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -145,7 +147,7 @@ export default function EditGoalModal({
           <div className="p-3 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-xs text-slate-300 flex items-center justify-between">
             <span>Ahorro acumulado actual:</span>
             <span className="font-bold text-amber-400 tabular-nums">
-              ${Number(goal.currentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              {sym}{Number(goal.currentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
             </span>
           </div>
 

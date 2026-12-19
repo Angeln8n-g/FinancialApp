@@ -109,6 +109,7 @@ export class AuthService {
       household: primaryMembership?.household ? {
         id: primaryMembership.household.id,
         name: primaryMembership.household.name,
+        defaultCurrency: primaryMembership.household.defaultCurrency || 'USD',
         role: primaryMembership.role,
         isChildAccount,
         parentEmail: childConfig?.parentEmail || null,
@@ -289,7 +290,7 @@ export class AuthService {
             name: `Cuenta Niño - ${childFirstName} (${email.trim().toLowerCase()})`,
             type: 'SAVINGS',
             balance: 0,
-            currency: 'USD',
+            currency: targetHousehold.defaultCurrency || 'USD',
           },
         });
 
@@ -366,6 +367,7 @@ export class AuthService {
         household: {
           id: childResult.household.id,
           name: childResult.household.name,
+          defaultCurrency: childResult.household.defaultCurrency || 'USD',
           role: 'DEPENDENT',
           isChildAccount: true,
           parentEmail: cleanParentEmail,
@@ -418,6 +420,7 @@ export class AuthService {
         household: primaryMembership?.household ? {
           id: primaryMembership.household.id,
           name: primaryMembership.household.name,
+          defaultCurrency: primaryMembership.household.defaultCurrency || 'USD',
           role: primaryMembership.role,
           isChildAccount: isDep,
           parentEmail: childCfg?.parentEmail || null,
@@ -492,6 +495,7 @@ export class AuthService {
       household: {
         id: result.household.id,
         name: result.household.name,
+        defaultCurrency: result.household.defaultCurrency || 'USD',
         role: result.membership.role,
         isChildAccount: false,
       },
@@ -543,6 +547,7 @@ export class AuthService {
       household: {
         id: membership.household.id,
         name: membership.household.name,
+        defaultCurrency: membership.household.defaultCurrency || 'USD',
         role: membership.role,
         isChildAccount,
         parentEmail: childConfig?.parentEmail || null,
@@ -590,6 +595,7 @@ export class AuthService {
       household: currentMembership?.household ? {
         id: currentMembership.household.id,
         name: currentMembership.household.name,
+        defaultCurrency: currentMembership.household.defaultCurrency || 'USD',
         role: currentMembership.role,
         isChildAccount,
         parentEmail: childConfig?.parentEmail || null,

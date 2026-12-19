@@ -31,6 +31,12 @@ export class UpdateRoleDto {
   role!: Role;
 }
 
+export class UpdateHouseholdCurrencyDto {
+  @IsString({ message: 'La moneda debe ser un código válido' })
+  @IsNotEmpty({ message: 'El código de moneda es requerido' })
+  currency!: string;
+}
+
 export class CreateChildAccountDto {
   @ValidateIf((o) => !o.childFullName)
   @IsString({ message: 'El nombre del niño debe ser una cadena de texto' })

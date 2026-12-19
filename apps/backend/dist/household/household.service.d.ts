@@ -6,6 +6,16 @@ export declare class HouseholdService {
     private eventsGateway?;
     constructor(prisma: PrismaService, eventsGateway?: EventsGateway | undefined);
     private hashPassword;
+    getSettings(householdId: string): Promise<{
+        id: string;
+        name: string;
+        defaultCurrency: string;
+    }>;
+    updateDefaultCurrency(userId: string, householdId: string, currencyInput: string): Promise<{
+        id: string;
+        name: string;
+        defaultCurrency: string;
+    }>;
     getMembers(householdId: string): Promise<{
         id: string;
         userId: string;

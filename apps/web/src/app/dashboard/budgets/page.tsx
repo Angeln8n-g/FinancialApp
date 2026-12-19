@@ -7,6 +7,7 @@ import EditBudgetModal from '@/components/modals/EditBudgetModal';
 import ContributeGoalModal from '@/components/modals/ContributeGoalModal';
 import EditGoalModal from '@/components/modals/EditGoalModal';
 import { apiFetch, getUser, getHousehold, getToken } from '@/lib/api';
+import { useCurrency } from '@/components/CurrencyProvider';
 import {
   Target,
   PiggyBank,
@@ -26,6 +27,7 @@ import {
 
 export default function BudgetsAndGoalsPage() {
   const router = useRouter();
+  const { symbol: sym } = useCurrency();
 
   const [user, setUser] = useState<any>(null);
   const [household, setHousehold] = useState<any>(null);
@@ -291,7 +293,7 @@ export default function BudgetsAndGoalsPage() {
                 Total Presupuestado
               </span>
               <p className="text-xl sm:text-2xl font-bold text-slate-100 tabular-nums mt-1">
-                ${totalBudgeted.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {sym}{totalBudgeted.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </p>
               <span className="text-[11px] text-slate-500 mt-0.5 block">
                 {budgets.length} categorías asignadas
@@ -306,7 +308,7 @@ export default function BudgetsAndGoalsPage() {
               <p className={`text-xl sm:text-2xl font-bold tabular-nums mt-1 ${
                 overallPercentage > 100 ? 'text-rose-400' : 'text-slate-100'
               }`}>
-                ${totalSpent.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {sym}{totalSpent.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </p>
               <span className="text-[11px] text-slate-400 mt-0.5 block tabular-nums">
                 {overallPercentage}% del presupuesto global
@@ -321,7 +323,7 @@ export default function BudgetsAndGoalsPage() {
               <p className={`text-xl sm:text-2xl font-bold tabular-nums mt-1 ${
                 totalRemaining < 0 ? 'text-rose-400' : 'text-emerald-400'
               }`}>
-                ${totalRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {sym}{totalRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </p>
               <span className="text-[11px] text-slate-400 mt-0.5 block">
                 {totalRemaining >= 0 ? 'Margen disponible' : 'Déficit global'}
@@ -441,7 +443,7 @@ export default function BudgetsAndGoalsPage() {
                         <div>
                           <h3 className="text-sm font-semibold text-slate-100">{b.categoryName}</h3>
                           <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-                            Gastado: ${Number(b.spentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })} / Límite: ${Number(b.limitAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            Gastado: {sym}{Number(b.spentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })} / Límite: {sym}{Number(b.limitAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                           </p>
                         </div>
                       </div>
@@ -483,13 +485,13 @@ export default function BudgetsAndGoalsPage() {
                         </span>
                       ) : (
                         <span className="text-slate-400 tabular-nums">
-                          Disponible: <strong className="text-emerald-400">${Number(b.remainingAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+                          Disponible: <strong className="text-emerald-400">{sym}{Number(b.remainingAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
                         </span>
                       )}
 
                       {!isOver && b.dailyRemaining > 0 && (
                         <span className="text-slate-400 tabular-nums">
-                          Ritmo: <strong className="text-slate-300">~${Number(b.dailyRemaining).toFixed(0)}/día</strong> rest.
+                          Ritmo: <strong className="text-slate-300">~{sym}{Number(b.dailyRemaining).toFixed(0)}/día</strong> rest.
                         </span>
                       )}
                     </div>
@@ -502,7 +504,7 @@ export default function BudgetsAndGoalsPage() {
                           <span>Compromiso fijo recurrente:</span>
                         </span>
                         <span className="tabular-nums font-semibold text-slate-200">
-                          ${Number(b.committedRecurringAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}/mes
+                          {sym}{Number(b.committedRecurringAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}/mes
                           <span className="text-[10px] text-slate-500 font-normal ml-1">
                             ({b.recurringSubscriptionsCount} {b.recurringSubscriptionsCount === 1 ? 'servicio' : 'servicios'})
                           </span>
@@ -585,9 +587,9 @@ export default function BudgetsAndGoalsPage() {
                     <div>
                       <p className="text-[11px] text-slate-400">Ahorrado actual</p>
                       <p className="text-2xl font-bold text-slate-100 tabular-nums">
-                        ${Number(g.currentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {sym}{Number(g.currentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         <span className="text-xs font-normal text-slate-400 ml-1">
-                          / ${Number(g.targetAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                          / {sym}{Number(g.targetAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </span>
                       </p>
                     </div>
@@ -616,7 +618,7 @@ export default function BudgetsAndGoalsPage() {
                         <div className="flex justify-between text-slate-400">
                           <span>Ahorro mensual sugerido:</span>
                           <span className="font-semibold text-amber-300 tabular-nums">
-                            ${Number(g.suggestedMonthly).toLocaleString('en-US', { minimumFractionDigits: 2 })}/mes
+                            {sym}{Number(g.suggestedMonthly).toLocaleString('en-US', { minimumFractionDigits: 2 })}/mes
                           </span>
                         </div>
                       )}
@@ -687,7 +689,7 @@ export default function BudgetsAndGoalsPage() {
 
               <div>
                 <label htmlFor="budget-limit-amount" className="block text-xs font-medium text-slate-400 mb-1.5">
-                  Límite mensual ($)
+                  Límite mensual ({sym})
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -763,7 +765,7 @@ export default function BudgetsAndGoalsPage() {
 
               <div>
                 <label htmlFor="goal-target-amount" className="block text-xs font-medium text-slate-400 mb-1.5">
-                  Monto objetivo ($)
+                  Monto objetivo ({sym})
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -785,7 +787,7 @@ export default function BudgetsAndGoalsPage() {
 
               <div>
                 <label htmlFor="goal-initial-amount" className="block text-xs font-medium text-slate-400 mb-1.5">
-                  Monto inicial ahorrado ($)
+                  Monto inicial ahorrado ({sym})
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import { useCurrency } from '@/components/CurrencyProvider';
 import { MissionTrophyIllustration } from '@/components/kids/KidsIllustrations';
 import {
   Users,
@@ -24,6 +25,7 @@ import {
 
 export default function FamilyPage() {
   const router = useRouter();
+  const { symbol: sym } = useCurrency();
 
   const [members, setMembers] = useState<any[]>([]);
   const [allowances, setAllowances] = useState<any[]>([]);
@@ -260,7 +262,7 @@ export default function FamilyPage() {
 
   const handleOpenSettleModal = (s: { fromUserId: string; fromName: string; toUserId: string; toName: string; amount: number }) => {
     setSettleTarget(s);
-    setSettleNote(`Liquidación 50/50: ${s.fromName} saldó $${s.amount.toFixed(2)} a favor de ${s.toName}`);
+    setSettleNote(`Liquidación 50/50: ${s.fromName} saldó ${sym}${s.amount.toFixed(2)} a favor de ${s.toName}`);
     if (accounts.length > 0) {
       setSettleFromAccount(accounts[0].id);
       if (accounts.length > 1) {
@@ -304,12 +306,12 @@ export default function FamilyPage() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          note: settleNote || `Liquidación de saldo común: ${settleTarget.fromName} saldó $${settleTarget.amount.toFixed(2)} a ${settleTarget.toName}`,
+          note: settleNote || `Liquidación de saldo común: ${settleTarget.fromName} saldó ${sym}${settleTarget.amount.toFixed(2)} a ${settleTarget.toName}`,
         }),
       });
 
       if (res.ok) {
-        setMsg({ type: 'success', text: `¡Cuentas saldadas exitosamente! ${settleTarget.fromName} liquidó $${settleTarget.amount.toFixed(2)} con ${settleTarget.toName}.` });
+        setMsg({ type: 'success', text: `¡Cuentas saldadas exitosamente! ${settleTarget.fromName} liquidó ${sym}${settleTarget.amount.toFixed(2)} con ${settleTarget.toName}.` });
         setSettleModalOpen(false);
         setSettleTarget(null);
         await Promise.all([fetchSplitSummary(), fetchActivity(), fetchAccounts()]);
@@ -1066,13 +1068,13 @@ export default function FamilyPage() {
               <div className="p-4 rounded-2xl bg-sky-50/95">
                 <span className="text-[13px] font-bold text-sky-900">Límite por compra</span>
                 <p className="text-base font-extrabold text-[#1E1B4B] tabular-nums mt-1">
-                  ${Number(myParentalControl?.maxSingleTransaction || 25).toFixed(2)}
+                  {sym}{Number(myParentalControl?.maxSingleTransaction || 25).toFixed(2)}
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-amber-50/95">
                 <span className="text-[13px] font-bold text-amber-900">Límite diario</span>
                 <p className="text-base font-extrabold text-[#1E1B4B] tabular-nums mt-1">
-                  ${Number(myParentalControl?.maxDailySpend || 50).toFixed(2)}
+                  {sym}{Number(myParentalControl?.maxDailySpend || 50).toFixed(2)}
                 </p>
               </div>
             </div>
@@ -1285,7 +1287,7 @@ export default function FamilyPage() {
                             Saldo Disponible
                           </span>
                           <span className="text-lg font-extrabold text-emerald-400 tabular-nums">
-                            ${Number(child.account?.balance ?? 0).toFixed(2)}
+                            {sym}{Number(child.account?.balance ?? 0).toFixed(2)}
                           </span>
                         </div>
                         <div>
@@ -1293,7 +1295,7 @@ export default function FamilyPage() {
                             🐷 Alcancía ({piggyBanksByChild[child.childUserId]?.goalsCount || 0} metas)
                           </span>
                           <span className="text-sm font-extrabold text-violet-300 tabular-nums">
-                            ${Number(piggyBanksByChild[child.childUserId]?.totalSavedInPiggyBank || 0).toFixed(2)}
+                            {sym}{Number(piggyBanksByChild[child.childUserId]?.totalSavedInPiggyBank || 0).toFixed(2)}
                           </span>
                         </div>
                       </div>
@@ -1303,10 +1305,10 @@ export default function FamilyPage() {
                     <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="text-slate-400">
-                          Máx. por compra: <strong className="text-white tabular-nums">${Number(child.maxSingleTransaction).toFixed(2)}</strong>
+                          Máx. por compra: <strong className="text-white tabular-nums">{sym}{Number(child.maxSingleTransaction).toFixed(2)}</strong>
                         </span>
                         <span className="text-slate-400">
-                          Tope diario: <strong className="text-amber-300 tabular-nums">${Number(child.maxDailySpend).toFixed(2)}</strong>
+                          Tope diario: <strong className="text-amber-300 tabular-nums">{sym}{Number(child.maxDailySpend).toFixed(2)}</strong>
                         </span>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
@@ -1316,7 +1318,7 @@ export default function FamilyPage() {
                         />
                       </div>
                       <div className="flex justify-between text-[10px] text-slate-400">
-                        <span>Gastado hoy: ${Number(child.todaySpent || 0).toFixed(2)} ({dailyPct}%)</span>
+                        <span>Gastado hoy: {sym}{Number(child.todaySpent || 0).toFixed(2)} ({dailyPct}%)</span>
                         <span>Acceso: Solo Cuenta de Niño</span>
                       </div>
                     </div>
@@ -1403,7 +1405,7 @@ export default function FamilyPage() {
                       <div>
                         <p className="font-bold text-white">
                           👦 {req.memberName} solicita{' '}
-                          <span className="text-emerald-400 tabular-nums">+${Number(req.amount).toFixed(2)}</span>
+                          <span className="text-emerald-400 tabular-nums">+{sym}{Number(req.amount).toFixed(2)}</span>
                         </p>
                         <p className="text-slate-300 text-[11px] mt-0.5">Motivo: "{req.reason}"</p>
                       </div>
@@ -1536,7 +1538,7 @@ export default function FamilyPage() {
                   <div className="p-4 rounded-xl mint-card border border-[#1E2B4D]">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Gastado en Común</span>
                     <p className="text-2xl font-bold text-slate-100 mt-1 tabular-nums">
-                      ${Number(total).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {sym}{Number(total).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </p>
                     <span className="text-[11px] text-slate-400">{txList.length} compras compartidas registradas</span>
                   </div>
@@ -1544,7 +1546,7 @@ export default function FamilyPage() {
                   <div className="p-4 rounded-xl mint-card border border-[#1E2B4D]">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Cuota Justa por Adulto</span>
                     <p className="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">
-                      ${Number(fairShare).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {sym}{Number(fairShare).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </p>
                     <span className="text-[11px] text-slate-400">Dividido entre {adultsCount} integrante(s) adulto(s)</span>
                   </div>
@@ -1553,17 +1555,17 @@ export default function FamilyPage() {
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tu Balance Personal</span>
                     {net > 0.01 ? (
                       <>
-                        <p className="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">+${net.toFixed(2)}</p>
+                        <p className="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">+{sym}{net.toFixed(2)}</p>
                         <span className="text-[11px] text-emerald-400/90 font-medium">Te deben dinero 🎉</span>
                       </>
                     ) : net < -0.01 ? (
                       <>
-                        <p className="text-2xl font-bold text-rose-400 mt-1 tabular-nums">-${Math.abs(net).toFixed(2)}</p>
+                        <p className="text-2xl font-bold text-rose-400 mt-1 tabular-nums">-{sym}{Math.abs(net).toFixed(2)}</p>
                         <span className="text-[11px] text-rose-400/90 font-medium">Debes transferir al hogar</span>
                       </>
                     ) : (
                       <>
-                        <p className="text-2xl font-bold text-slate-200 mt-1 tabular-nums">$0.00</p>
+                        <p className="text-2xl font-bold text-slate-200 mt-1 tabular-nums">{sym}0.00</p>
                         <span className="text-[11px] text-slate-400">Estás al día (cuentas claras) 👌</span>
                       </>
                     )}
@@ -1586,7 +1588,7 @@ export default function FamilyPage() {
                           <div className="flex items-center gap-2">
                             <span className="font-semibold text-rose-400">{s.fromName}</span>
                             <span className="text-slate-400">le debe</span>
-                            <span className="text-emerald-400 font-bold tabular-nums">${Number(s.amount).toFixed(2)}</span>
+                            <span className="text-emerald-400 font-bold tabular-nums">{sym}{Number(s.amount).toFixed(2)}</span>
                             <span className="text-slate-400">a</span>
                             <span className="font-semibold text-emerald-400">{s.toName}</span>
                           </div>
@@ -1626,12 +1628,12 @@ export default function FamilyPage() {
                             </div>
                             <div>
                               <p className="text-xs font-bold text-slate-100">{memberName}</p>
-                              <p className="text-[11px] text-slate-400">Pagó: ${Number(paid).toFixed(2)}</p>
+                              <p className="text-[11px] text-slate-400">Pagó: {sym}{Number(paid).toFixed(2)}</p>
                             </div>
                           </div>
                           <div className="text-right">
                             <span className={`text-xs font-extrabold tabular-nums ${netBal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                              {netBal >= 0 ? `+$${netBal.toFixed(2)}` : `-$${Math.abs(netBal).toFixed(2)}`}
+                              {netBal >= 0 ? `+${sym}${netBal.toFixed(2)}` : `-${sym}${Math.abs(netBal).toFixed(2)}`}
                             </span>
                             <p className="text-[10px] text-slate-400">
                               {netBal >= 0 ? 'a favor' : 'por aportar'}
@@ -1668,7 +1670,7 @@ export default function FamilyPage() {
                               </p>
                             </div>
                             <span className="text-rose-400 font-bold tabular-nums text-sm shrink-0">
-                              -${Number(tx.amount).toFixed(2)}
+                              -{sym}{Number(tx.amount).toFixed(2)}
                             </span>
                           </div>
                         );
@@ -1777,14 +1779,14 @@ export default function FamilyPage() {
                           </p>
                         </div>
                         <span className="text-sm font-extrabold text-emerald-700 tabular-nums">
-                          Disponible: ${Number(a.remainingAmount).toFixed(2)}
+                          Disponible: {sym}{Number(a.remainingAmount).toFixed(2)}
                         </span>
                       </div>
 
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm font-semibold text-slate-700">
-                          <span>Gastado: <strong className="text-[#1E1B4B] tabular-nums">${Number(a.spentAmount).toFixed(2)}</strong></span>
-                          <span>Límite: <strong className="text-emerald-700 tabular-nums">${Number(a.limitAmount).toFixed(2)}</strong></span>
+                          <span>Gastado: <strong className="text-[#1E1B4B] tabular-nums">{sym}{Number(a.spentAmount).toFixed(2)}</strong></span>
+                          <span>Límite: <strong className="text-emerald-700 tabular-nums">{sym}{Number(a.limitAmount).toFixed(2)}</strong></span>
                         </div>
                         <div className="w-full bg-white h-3.5 rounded-full overflow-hidden border border-sky-200">
                           <div
@@ -1843,8 +1845,8 @@ export default function FamilyPage() {
                     {/* Barra de Progreso */}
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-slate-400">Gastado: <strong className="text-white">${Number(a.spentAmount).toFixed(2)}</strong></span>
-                        <span className="text-slate-400">Límite: <strong className="text-emerald-300">${Number(a.limitAmount).toFixed(2)}</strong></span>
+                        <span className="text-slate-400">Gastado: <strong className="text-white">{sym}{Number(a.spentAmount).toFixed(2)}</strong></span>
+                        <span className="text-slate-400">Límite: <strong className="text-emerald-300">{sym}{Number(a.limitAmount).toFixed(2)}</strong></span>
                       </div>
                       <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
                         <div className={`h-full ${barColor} transition-all duration-500`} style={{ width: `${pct}%` }} />
@@ -1854,7 +1856,7 @@ export default function FamilyPage() {
                           {pct}% consumido {pct >= 100 ? '⚠️ Excedido' : ''}
                         </span>
                         <span className="text-emerald-400 font-extrabold">
-                          Disponible: ${Number(a.remainingAmount).toFixed(2)}
+                          Disponible: {sym}{Number(a.remainingAmount).toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -1884,7 +1886,7 @@ export default function FamilyPage() {
                       <button
                         onClick={() => handleResetAllowance(a.id)}
                         className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-bold cursor-pointer border border-slate-700"
-                        title="Reiniciar consumo a $0"
+                        title={`Reiniciar consumo a ${sym}0`}
                       >
                         🔄
                       </button>
@@ -1925,7 +1927,7 @@ export default function FamilyPage() {
                             : 'text-amber-700'
                         }`}
                       >
-                        ${Number(r.amount).toFixed(2)}
+                        {sym}{Number(r.amount).toFixed(2)}
                       </span>
                     </div>
                   ))}
@@ -2113,11 +2115,11 @@ export default function FamilyPage() {
                 Premio al ahorro familiar (+{savingsMatching.matchPercentage}%)
               </h3>
               <p className="text-sm text-slate-700">
-                Por cada $1 que ahorres en tus metas, tu hogar agrega un{' '}
+                Por cada {sym}1 que ahorres en tus metas, tu hogar agrega un{' '}
                 <strong className="text-emerald-700">+{savingsMatching.matchPercentage}% adicional</strong>{' '}
                 (tope mensual de ${savingsMatching.maxMonthlyBonus}). Este mes llevas bonificado{' '}
                 <strong className="text-emerald-700 tabular-nums">
-                  ${Number(savingsMatching.totalMatchedThisMonth || 0).toFixed(2)}
+                  {sym}{Number(savingsMatching.totalMatchedThisMonth || 0).toFixed(2)}
                 </strong>.
               </p>
             </div>
@@ -2131,7 +2133,7 @@ export default function FamilyPage() {
                       Matching de Ahorro Educativo ("Premio al Ahorro")
                     </h4>
                     <p className="text-[11px] text-slate-400">
-                      Incentiva a tus hijos: Por cada $1 que ahorren en sus metas, el hogar bonifica un porcentaje adicional.
+                      Incentiva a tus hijos: Por cada {sym}1 que ahorren en sus metas, el hogar bonifica un porcentaje adicional.
                     </p>
                   </div>
                 </div>
@@ -2163,7 +2165,7 @@ export default function FamilyPage() {
                   Regla activa: <strong>+{savingsMatching.matchPercentage}% de aporte adicional</strong> (Tope máx: ${savingsMatching.maxMonthlyBonus}/mes).
                 </span>
                 <span className="text-emerald-400 font-bold">
-                  Total bonificado este mes: ${Number(savingsMatching.totalMatchedThisMonth || 0).toFixed(2)}
+                  Total bonificado este mes: {sym}{Number(savingsMatching.totalMatchedThisMonth || 0).toFixed(2)}
                 </span>
               </div>
             </div>
@@ -2221,7 +2223,7 @@ export default function FamilyPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Recompensa ($)</label>
+                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Recompensa ({sym})</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2347,7 +2349,7 @@ export default function FamilyPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Límite ($)</label>
+                    <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Límite ({sym})</label>
                     <input
                       type="number"
                       step="0.01"
@@ -2407,7 +2409,7 @@ export default function FamilyPage() {
 
               <form onSubmit={handleRecordExpense} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Monto consumido ($)</label>
+                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Monto consumido ({sym})</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2470,7 +2472,7 @@ export default function FamilyPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Monto del Desembolso ($)</label>
+                  <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Monto del Desembolso ({sym})</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2724,7 +2726,7 @@ export default function FamilyPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                   <div>
                     <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                      Saldo Inicial ($)
+                      Saldo Inicial ({sym})
                     </label>
                     <input
                       type="number"
@@ -2736,7 +2738,7 @@ export default function FamilyPage() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                      Mesada ($)
+                      Mesada ({sym})
                     </label>
                     <input
                       type="number"
@@ -2748,7 +2750,7 @@ export default function FamilyPage() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                      Máx Compra ($)
+                      Máx Compra ({sym})
                     </label>
                     <input
                       type="number"
@@ -2760,7 +2762,7 @@ export default function FamilyPage() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                      Tope Diario ($)
+                      Tope Diario ({sym})
                     </label>
                     <input
                       type="number"
@@ -2826,7 +2828,7 @@ export default function FamilyPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                      Máximo por Compra ($)
+                      Máximo por Compra ({sym})
                     </label>
                     <input
                       type="number"
@@ -2839,7 +2841,7 @@ export default function FamilyPage() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                      Límite Diario ($)
+                      Límite Diario ({sym})
                     </label>
                     <input
                       type="number"
@@ -2912,7 +2914,7 @@ export default function FamilyPage() {
 
                 <div>
                   <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                    Monto a Recargar ($) *
+                    Monto a Recargar ({sym}) *
                   </label>
                   <input
                     type="number"
@@ -2950,7 +2952,7 @@ export default function FamilyPage() {
                     disabled={toppingUp}
                     className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer"
                   >
-                    {toppingUp ? 'Recargando...' : `✓ Acreditar $${Number(topUpAmount || 0).toFixed(2)}`}
+                    {toppingUp ? 'Recargando...' : `✓ Acreditar ${sym}${Number(topUpAmount || 0).toFixed(2)}`}
                   </button>
                 </div>
               </form>
@@ -3033,7 +3035,7 @@ export default function FamilyPage() {
                     </div>
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                        Meta ($)
+                        Meta ({sym})
                       </label>
                       <input
                         type="number"
@@ -3050,7 +3052,7 @@ export default function FamilyPage() {
 
                 <div>
                   <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
-                    Monto a Abonar ($) *
+                    Monto a Abonar ({sym}) *
                   </label>
                   <input
                     type="number"
@@ -3088,7 +3090,7 @@ export default function FamilyPage() {
                     disabled={depositingSavings}
                     className="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs cursor-pointer"
                   >
-                    {depositingSavings ? 'Abonando...' : `✓ Abonar $${Number(savingsDepositAmount || 0).toFixed(2)}`}
+                    {depositingSavings ? 'Abonando...' : `✓ Abonar ${sym}${Number(savingsDepositAmount || 0).toFixed(2)}`}
                   </button>
                 </div>
               </form>
@@ -3118,7 +3120,7 @@ export default function FamilyPage() {
               <form onSubmit={handleSendChildRequest} className="space-y-4">
                 <div>
                   <label className="block text-sm font-bold text-[#1E1B4B] mb-1.5">
-                    ¿Cuánto dinero necesitas? ($)
+                    ¿Cuánto dinero necesitas? ({sym})
                   </label>
                   <input
                     type="number"

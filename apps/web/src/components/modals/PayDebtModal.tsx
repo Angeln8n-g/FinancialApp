@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { CreditCard, X, Check, Sparkles, Building2, AlertTriangle } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 
 interface PayDebtModalProps {
   isOpen: boolean;
@@ -24,6 +26,7 @@ export default function PayDebtModal({
   accounts,
   onConfirm,
 }: PayDebtModalProps) {
+  const { currency: pinnedCurrency, symbol: sym } = useCurrency();
   const [amount, setAmount] = useState('');
   const [deductFromAccount, setDeductFromAccount] = useState(true);
   const [accountId, setAccountId] = useState('');
@@ -122,15 +125,15 @@ export default function PayDebtModal({
             </div>
 
             <div className="flex justify-between text-[11px] text-slate-400 tabular-nums">
-              <span>Saldo Pendiente: <strong className="text-rose-400">${remaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></span>
-              <span>Total Inicial: ${total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              <span>Saldo Pendiente: <strong className="text-rose-400">{sym}{remaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></span>
+              <span>Total Inicial: {sym}{total.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
 
           {/* Campo de Monto */}
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-              Monto a Abonar ($)
+              Monto a Abonar ({sym})
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -160,7 +163,7 @@ export default function PayDebtModal({
                   onClick={() => setAmount(q.toString())}
                   className="px-2 py-0.5 rounded-lg bg-[#162347] hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 border border-[#1E2B4D] text-[11px] font-medium transition-all cursor-pointer tabular-nums"
                 >
-                  {q === remaining ? `Saldar Todo ($${q.toFixed(0)})` : `+$${q}`}
+                  {q === remaining ? `Saldar Todo (${sym}${q.toFixed(0)})` : `+${sym}${q}`}
                 </button>
               ))}
             </div>
@@ -192,7 +195,7 @@ export default function PayDebtModal({
                 >
                   {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name} — Saldo: ${Number(a.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {a.name} — Saldo: {getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </option>
                   ))}
                 </select>
@@ -228,7 +231,7 @@ export default function PayDebtModal({
                 Nuevo saldo tras abono:
               </span>
               <span className="font-bold tabular-nums">
-                ${projectedRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })} ({projectedPercentage}% amortizado)
+                {sym}{projectedRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })} ({projectedPercentage}% amortizado)
               </span>
             </div>
           )}

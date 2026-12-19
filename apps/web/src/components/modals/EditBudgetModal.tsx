@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Target, X, Check } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface EditBudgetModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export default function EditBudgetModal({
   budget,
   onConfirm,
 }: EditBudgetModalProps) {
+  const { symbol: sym } = useCurrency();
   const [limitAmount, setLimitAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +87,7 @@ export default function EditBudgetModal({
               <div className="text-right">
                 <span className="text-[11px] text-slate-400 block">Gastado este mes</span>
                 <span className="text-xs font-bold text-slate-200 tabular-nums">
-                  ${Number(budget.spentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  {sym}{Number(budget.spentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </span>
               </div>
             )}
@@ -93,7 +95,7 @@ export default function EditBudgetModal({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-              Nuevo Límite Mensual ($)
+              Nuevo Límite Mensual ({sym})
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">

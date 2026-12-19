@@ -10,6 +10,7 @@ import UpdateValuationModal from '@/components/modals/UpdateValuationModal';
 import RealAccountCard from '@/components/cards/RealAccountCard';
 import AnimatedNumber from '@/components/motion/AnimatedNumber';
 import { apiFetch, getUser, getHousehold, getToken } from '@/lib/api';
+import { useCurrency } from '@/components/CurrencyProvider';
 import {
   Landmark,
   TrendingUp,
@@ -40,6 +41,7 @@ const FinancialHealthOrb3D = dynamic(
 
 export default function PatrimonyPage() {
   const router = useRouter();
+  const { symbol: sym } = useCurrency();
 
   const [user, setUser] = useState<any>(null);
   const [household, setHousehold] = useState<any>(null);
@@ -349,7 +351,7 @@ export default function PatrimonyPage() {
                 <span>Patrimonio Neto Familiar Consolidado</span>
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-100 tracking-tight tabular-nums mt-1">
-                <AnimatedNumber value={Number(patrimony.netWorth || 0)} prefix="$" decimals={2} />
+                <AnimatedNumber value={Number(patrimony.netWorth || 0)} prefix={sym} decimals={2} />
               </h2>
             </div>
 
@@ -382,17 +384,17 @@ export default function PatrimonyPage() {
             <div>
               <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium">Total Activos</p>
               <p className="font-display text-xl sm:text-2xl font-bold text-emerald-400 tabular-nums">
-                +<AnimatedNumber value={Number(patrimony.totalAssets || 0)} prefix="$" decimals={2} />
+                +<AnimatedNumber value={Number(patrimony.totalAssets || 0)} prefix={sym} decimals={2} />
               </p>
               <p className="text-[10px] text-slate-500 mt-0.5">
-                Fijos: ${Number(patrimony.fixedAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 0 })} | Líquidos: ${Number(patrimony.liquidAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 0 })}
+                Fijos: {sym}{Number(patrimony.fixedAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 0 })} | Líquidos: {sym}{Number(patrimony.liquidAssets || 0).toLocaleString('en-US', { minimumFractionDigits: 0 })}
               </p>
             </div>
 
             <div>
               <p className="text-[11px] text-slate-400 uppercase tracking-wider font-medium">Total Pasivos</p>
               <p className="font-display text-xl sm:text-2xl font-bold text-rose-400 tabular-nums">
-                -<AnimatedNumber value={Number(patrimony.totalLiabilities || 0)} prefix="$" decimals={2} />
+                -<AnimatedNumber value={Number(patrimony.totalLiabilities || 0)} prefix={sym} decimals={2} />
               </p>
               <p className="text-[10px] text-slate-500 mt-0.5">
                 {patrimony.liabilitiesList?.length || 0} deudas e hipotecas
@@ -406,7 +408,7 @@ export default function PatrimonyPage() {
                   Number(patrimony.liquidNetWorth) >= 0 ? 'text-cyan-400' : 'text-amber-400'
                 }`}
               >
-                <AnimatedNumber value={Number(patrimony.liquidNetWorth || 0)} prefix="$" decimals={2} />
+                <AnimatedNumber value={Number(patrimony.liquidNetWorth || 0)} prefix={sym} decimals={2} />
               </p>
               <p className="text-[10px] text-slate-500 mt-0.5">Disponibilidad neta inmediata</p>
             </div>
@@ -420,7 +422,7 @@ export default function PatrimonyPage() {
               >
                 <AnimatedNumber
                   value={Number(patrimony.totalAppreciation || 0)}
-                  prefix="$"
+                  prefix={sym}
                   decimals={2}
                   showSign={true}
                 />
@@ -624,7 +626,7 @@ export default function PatrimonyPage() {
                         <p className="text-[11px] text-slate-400">Valor Estimado Actual</p>
                         <div className="flex items-baseline justify-between">
                           <p className="text-2xl font-bold text-emerald-400 tabular-nums">
-                            ${Number(a.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            {sym}{Number(a.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                           </p>
 
                           {hasAppreciation && (
@@ -635,7 +637,7 @@ export default function PatrimonyPage() {
                                   : 'text-amber-300 bg-amber-500/10 border-amber-500/25'
                               }`}
                             >
-                              {isGain ? '+' : ''}${a.appreciationAmount.toLocaleString()} ({isGain ? '+' : ''}
+                              {isGain ? '+' : ''}{sym}{a.appreciationAmount.toLocaleString()} ({isGain ? '+' : ''}
                               {a.appreciationPercentage}%)
                             </span>
                           )}
@@ -645,7 +647,7 @@ export default function PatrimonyPage() {
                           <p className="text-[10px] text-slate-400 tabular-nums">
                             Costo de compra:{' '}
                             <strong className="text-slate-300">
-                              ${Number(a.purchasePrice).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                              {sym}{Number(a.purchasePrice).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                             </strong>
                             {a.acquisitionDate && (
                               <span> • {new Date(a.acquisitionDate).toLocaleDateString()}</span>
@@ -664,13 +666,13 @@ export default function PatrimonyPage() {
                                 <span>{a.linkedDebt.contactName}:</span>
                               </span>
                               <span className="font-semibold text-rose-400 tabular-nums">
-                                -${Number(a.linkedDebt.remainingAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                -{sym}{Number(a.linkedDebt.remainingAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                               </span>
                             </div>
                             <div className="flex items-center justify-between pt-1 border-t border-[#1E2B4D]/60 text-xs">
                               <span className="text-slate-300 font-medium">Equity Neto Real:</span>
                               <strong className="text-emerald-400 font-bold tabular-nums">
-                                ${Number(a.netEquity).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                {sym}{Number(a.netEquity).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                               </strong>
                             </div>
                           </>
@@ -774,7 +776,7 @@ export default function PatrimonyPage() {
                       </p>
                     </div>
                     <span className="font-bold text-rose-400 tabular-nums">
-                      -${Number(l.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      -{sym}{Number(l.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </span>
                   </div>
                 ))

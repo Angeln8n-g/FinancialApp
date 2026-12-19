@@ -3,8 +3,10 @@
 import React, { useState, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Wallet, TrendingUp, TrendingDown, ShieldCheck, Info } from 'lucide-react';
+import { Wallet, TrendingUp, TrendingDown, ShieldCheck, Info, Pin, Check, Loader2 } from 'lucide-react';
 import AnimatedNumber from '@/components/motion/AnimatedNumber';
+import { SUPPORTED_CURRENCIES, getCurrencySymbol } from '@/lib/currency';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 gsap.registerPlugin(useGSAP);
 
@@ -35,9 +37,10 @@ interface KPICardsProps {
   onCurrencyChange?: (currency: string) => void;
 }
 
-export default function KPICards({ summary, selectedCurrency = 'USD', onCurrencyChange }: KPICardsProps) {
+export default function KPICards({ summary, selectedCurrency, onCurrencyChange }: KPICardsProps) {
   const [showBreakdown, setShowBreakdown] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
+  const { currency: pinnedCurrency, isSaving, lastSavedAt, error: currencyError, setCurrency } = useCurrency();
 
   useGSAP(
     () => {
@@ -57,22 +60,17 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
     { scope: gridRef }
   );
 
-  const baseCurrency = summary.baseCurrency || selectedCurrency;
-  const currencySymbols: Record<string, string> = {
-    USD: '$',
-    EUR: '€',
-    DOP: 'RD$',
-    MXN: '$',
-    COP: '$',
-    ARS: '$',
-    CLP: '$',
-    PEN: 'S/',
-    GBP: '£',
-    BRL: 'R$',
-    CAD: '$',
-    USDT: '₮',
+  const activeCurrency = selectedCurrency || pinnedCurrency || summary.baseCurrency || 'USD';
+  const baseCurrency = summary.baseCurrency || activeCurrency;
+  const sym = getCurrencySymbol(baseCurrency);
+  const handleSelectCurrency = async (next: string) => {
+    if (onCurrencyChange) {
+      onCurrencyChange(next);
+    } else {
+      await setCurrency(next);
+    }
   };
-  const sym = currencySymbols[baseCurrency] || '$';
+  const showSavedBadge = !isSaving && lastSavedAt !== null;
 
   const balance = Number(summary.totalBalance || 0);
   const income = Number(summary.monthlyIncome || 0);
@@ -107,35 +105,42 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
 
   return (
     <div ref={gridRef} className="space-y-3">
-      {/* Selector de Moneda de Consolidación */}
-      {onCurrencyChange && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <span className="text-[11px] font-medium text-slate-400">
-            Vista consolidada multidivisa con tasas de cambio en tiempo real
-          </span>
+      {/* Selector de Moneda Fija / Consolidación */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <span className="text-[11px] font-medium text-slate-400">
+          Vista consolidada multidivisa con tasas de cambio en tiempo real
+        </span>
+        <div className="flex items-center gap-2">
+          {currencyError && (
+            <span className="text-[10px] text-rose-400 font-medium">{currencyError}</span>
+          )}
           <div className="flex items-center gap-1.5 bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1 rounded-xl text-xs shadow-sm">
-            <span className="text-[11px] text-slate-400 font-medium">Moneda Base:</span>
+            <Pin className="w-3 h-3 text-emerald-400 shrink-0" />
+            <span className="text-[11px] text-slate-400 font-medium">Moneda Fija:</span>
             <select
-              value={baseCurrency}
-              onChange={(e) => onCurrencyChange(e.target.value)}
-              className="bg-transparent text-emerald-400 font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-md px-1 cursor-pointer text-xs"
-              aria-label="Moneda base"
+              value={activeCurrency}
+              onChange={(e) => handleSelectCurrency(e.target.value)}
+              disabled={isSaving}
+              className="bg-transparent text-emerald-400 font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-md px-1 cursor-pointer text-xs disabled:opacity-60"
+              aria-label="Moneda fija del hogar"
             >
-              <option value="USD" className="bg-[#101A36] text-slate-100">USD ($)</option>
-              <option value="EUR" className="bg-[#101A36] text-slate-100">EUR (€)</option>
-              <option value="DOP" className="bg-[#101A36] text-slate-100">DOP (RD$)</option>
-              <option value="MXN" className="bg-[#101A36] text-slate-100">MXN ($)</option>
-              <option value="COP" className="bg-[#101A36] text-slate-100">COP ($)</option>
-              <option value="ARS" className="bg-[#101A36] text-slate-100">ARS ($)</option>
-              <option value="CLP" className="bg-[#101A36] text-slate-100">CLP ($)</option>
-              <option value="PEN" className="bg-[#101A36] text-slate-100">PEN (S/)</option>
-              <option value="GBP" className="bg-[#101A36] text-slate-100">GBP (£)</option>
-              <option value="BRL" className="bg-[#101A36] text-slate-100">BRL (R$)</option>
-              <option value="USDT" className="bg-[#101A36] text-slate-100">USDT (₮)</option>
+              {SUPPORTED_CURRENCIES.map((opt) => (
+                <option key={opt.code} value={opt.code} className="bg-[#101A36] text-slate-100">
+                  {opt.label}
+                </option>
+              ))}
             </select>
+            {isSaving ? (
+              <Loader2 className="w-3 h-3 text-emerald-400 animate-spin shrink-0" aria-label="Guardando moneda" />
+            ) : showSavedBadge ? (
+              <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-400/90 pl-1 border-l border-[var(--border)]">
+                <Check className="w-3 h-3" />
+                Fijada
+              </span>
+            ) : null}
           </div>
         </div>
-      )}
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
         {/* 1. Safe-to-Spend (Disponible Real Diario) */}

@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { PiggyBank, X, Check, ArrowRight, Wallet, Sparkles } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 
 interface ContributeGoalModalProps {
   isOpen: boolean;
@@ -25,6 +27,7 @@ export default function ContributeGoalModal({
   accounts,
   onConfirm,
 }: ContributeGoalModalProps) {
+  const { currency: pinnedCurrency, symbol: sym } = useCurrency();
   const [amount, setAmount] = useState('');
   const [deductFromAccount, setDeductFromAccount] = useState(true);
   const [accountId, setAccountId] = useState('');
@@ -121,15 +124,15 @@ export default function ContributeGoalModal({
             </div>
 
             <div className="flex justify-between text-[11px] text-slate-400 tabular-nums">
-              <span>Actual: ${Number(goal.currentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-              <span>Objetivo: ${Number(goal.targetAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              <span>Actual: {sym}{Number(goal.currentAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              <span>Objetivo: {sym}{Number(goal.targetAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
 
           {/* Monto del Aporte */}
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-              Monto a Aportar ($)
+              Monto a Aportar ({sym})
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -158,7 +161,7 @@ export default function ContributeGoalModal({
                   onClick={() => handleQuickAdd(q)}
                   className="px-2 py-0.5 rounded-lg bg-[#162347] hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 border border-[#1E2B4D] text-[11px] font-medium transition-all cursor-pointer tabular-nums"
                 >
-                  {q === goal.remainingAmount ? `Restante ($${q})` : `+$${q}`}
+                  {q === goal.remainingAmount ? `Restante (${sym}${q})` : `+${sym}${q}`}
                 </button>
               ))}
             </div>
@@ -190,7 +193,7 @@ export default function ContributeGoalModal({
                 >
                   {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name} — Saldo: ${Number(a.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {a.name} — Saldo: {getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </option>
                   ))}
                 </select>
@@ -226,7 +229,7 @@ export default function ContributeGoalModal({
                 Nuevo total tras aporte:
               </span>
               <span className="font-bold tabular-nums">
-                ${projectedAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ({projectedPercentage}%)
+                {sym}{projectedAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ({projectedPercentage}%)
               </span>
             </div>
           )}

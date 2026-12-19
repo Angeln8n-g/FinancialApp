@@ -18,6 +18,7 @@ export declare class AuthController {
         household: {
             id: string;
             name: string;
+            defaultCurrency: string;
             role: import(".prisma/client").$Enums.Role;
             isChildAccount: boolean;
             parentEmail: any;
@@ -44,6 +45,7 @@ export declare class AuthController {
         household: {
             id: string;
             name: string;
+            defaultCurrency: string;
             role: string;
             isChildAccount: boolean;
             parentEmail: string;
@@ -63,6 +65,7 @@ export declare class AuthController {
         household: {
             id: string;
             name: string;
+            defaultCurrency: string;
             role: import(".prisma/client").$Enums.Role;
             isChildAccount: boolean;
             parentEmail: string | null;
@@ -82,6 +85,7 @@ export declare class AuthController {
         household: {
             id: string;
             name: string;
+            defaultCurrency: string;
             role: import(".prisma/client").$Enums.Role;
             isChildAccount: boolean;
             parentEmail?: undefined;
@@ -102,6 +106,7 @@ export declare class AuthController {
         household: {
             id: string;
             name: string;
+            defaultCurrency: string;
             role: import(".prisma/client").$Enums.Role;
             isChildAccount: boolean;
             parentEmail: string | null;
@@ -131,6 +136,7 @@ export declare class AuthController {
         household: {
             id: string;
             name: string;
+            defaultCurrency: string;
             role: import(".prisma/client").$Enums.Role;
             isChildAccount: boolean;
             parentEmail: string | null;
@@ -261,6 +267,7 @@ export declare class AuthController {
                     name: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    defaultCurrency: string;
                 };
             } & {
                 id: string;

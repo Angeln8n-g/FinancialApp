@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { SUPPORTED_CURRENCIES, getCurrencySymbol } from '@/lib/currency';
 import {
   X,
   Building2,
@@ -35,6 +36,7 @@ export default function EditAccountModal({
   const [name, setName] = useState('');
   const [type, setType] = useState('BANK_ACCOUNT');
   const [currency, setCurrency] = useState('USD');
+  const currencySym = getCurrencySymbol(currency);
   const [institutionName, setInstitutionName] = useState('');
   const [lastFourDigits, setLastFourDigits] = useState('');
 
@@ -304,17 +306,11 @@ export default function EditAccountModal({
                 onChange={(e) => setCurrency(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-sm focus:outline-none focus:border-emerald-400 cursor-pointer transition-colors"
               >
-                <option value="USD">🇺🇸 USD ($ Dólar)</option>
-                <option value="EUR">🇪🇺 EUR (€ Euro)</option>
-                <option value="DOP">🇩🇴 DOP (RD$ Peso Dom.)</option>
-                <option value="MXN">🇲🇽 MXN ($ Peso Mex.)</option>
-                <option value="COP">🇨🇴 COP ($ Peso Col.)</option>
-                <option value="ARS">🇦🇷 ARS ($ Peso Arg.)</option>
-                <option value="CLP">🇨🇱 CLP ($ Peso Ch.)</option>
-                <option value="PEN">🇵🇪 PEN (S/ Sol)</option>
-                <option value="GBP">🇬🇧 GBP (£ Libra)</option>
-                <option value="BRL">🇧🇷 BRL (R$ Real)</option>
-                <option value="USDT">🪙 USDT (Tether)</option>
+                {SUPPORTED_CURRENCIES.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.label} — {opt.name}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -378,7 +374,7 @@ export default function EditAccountModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-300 uppercase tracking-wider mb-1">
-                    Límite Total de Crédito ($)
+                    Límite Total de Crédito ({currencySym})
                   </label>
                   <input
                     type="number"
@@ -439,7 +435,7 @@ export default function EditAccountModal({
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-300 uppercase tracking-wider mb-1">
-                  Pago Mínimo Estimado ($)
+                  Pago Mínimo Estimado ({currencySym})
                 </label>
                 <input
                   type="number"
@@ -499,7 +495,7 @@ export default function EditAccountModal({
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">
-                  Monto Fijo por Pago ($)
+                  Monto Fijo por Pago ({currencySym})
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-bold">

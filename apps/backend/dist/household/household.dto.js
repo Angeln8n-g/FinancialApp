@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateParentalControlDto = exports.CreateChildAccountDto = exports.UpdateRoleDto = exports.InviteMemberDto = void 0;
+exports.UpdateParentalControlDto = exports.CreateChildAccountDto = exports.UpdateHouseholdCurrencyDto = exports.UpdateRoleDto = exports.InviteMemberDto = void 0;
 const client_1 = require("@prisma/client");
 const class_validator_1 = require("class-validator");
 class InviteMemberDto {
@@ -41,6 +41,15 @@ __decorate([
     (0, class_validator_1.IsEnum)(client_1.Role, { message: 'El rol debe ser válido' }),
     __metadata("design:type", String)
 ], UpdateRoleDto.prototype, "role", void 0);
+class UpdateHouseholdCurrencyDto {
+    currency;
+}
+exports.UpdateHouseholdCurrencyDto = UpdateHouseholdCurrencyDto;
+__decorate([
+    (0, class_validator_1.IsString)({ message: 'La moneda debe ser un código válido' }),
+    (0, class_validator_1.IsNotEmpty)({ message: 'El código de moneda es requerido' }),
+    __metadata("design:type", String)
+], UpdateHouseholdCurrencyDto.prototype, "currency", void 0);
 class CreateChildAccountDto {
     childName;
     childFullName;

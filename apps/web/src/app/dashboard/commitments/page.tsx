@@ -6,6 +6,8 @@ import Navbar from '@/components/Navbar';
 import PayDebtModal from '@/components/modals/PayDebtModal';
 import EditDebtModal from '@/components/modals/EditDebtModal';
 import { apiFetch, getUser, getHousehold, getToken } from '@/lib/api';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 import {
   CreditCard,
   Tv,
@@ -33,6 +35,7 @@ import {
 
 export default function CommitmentsPage() {
   const router = useRouter();
+  const { currency: pinnedCurrency, symbol: sym } = useCurrency();
 
   const [user, setUser] = useState<any>(null);
   const [household, setHousehold] = useState<any>(null);
@@ -389,7 +392,7 @@ export default function CommitmentsPage() {
   };
 
   const handleManualDeduct = async (sub: any) => {
-    if (!confirm(`¿Ejecutar el cobro de "$${Number(sub.cost).toFixed(2)}" para ${sub.name} ahora?`)) {
+    if (!confirm(`¿Ejecutar el cobro de "${sym}${Number(sub.cost).toFixed(2)}" para ${sub.name} ahora?`)) {
       return;
     }
 
@@ -535,21 +538,21 @@ export default function CommitmentsPage() {
                 <div>
                   <p className="text-[11px] text-slate-400">Total Deuda Pendiente</p>
                   <p className="text-xl lg:text-2xl font-bold text-rose-400 tabular-nums">
-                    ${totalDebtRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    {sym}{totalDebtRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-[11px] text-slate-400">Total Ya Amortizado</p>
                   <p className="text-xl lg:text-2xl font-bold text-emerald-400 tabular-nums">
-                    ${totalDebtAmortized.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    {sym}{totalDebtAmortized.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-[11px] text-slate-400">Cuota Mensual Comprometida</p>
                   <p className="text-xl lg:text-2xl font-bold text-cyan-400 tabular-nums">
-                    ${totalMonthlyCommitment.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    {sym}{totalMonthlyCommitment.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     <span className="text-xs font-normal text-slate-400">/mes</span>
                   </p>
                 </div>
@@ -567,7 +570,7 @@ export default function CommitmentsPage() {
                 <div className="flex justify-between text-[11px] text-slate-400">
                   <span>Progreso de Amortización Familiar</span>
                   <span className="text-emerald-400 font-semibold tabular-nums">
-                    ${totalDebtAmortized.toLocaleString('en-US', { minimumFractionDigits: 0 })} / $
+                    {sym}{totalDebtAmortized.toLocaleString('en-US', { minimumFractionDigits: 0 })} / {sym}
                     {totalDebtInitial.toLocaleString('en-US', { minimumFractionDigits: 0 })}
                   </span>
                 </div>
@@ -718,7 +721,7 @@ export default function CommitmentsPage() {
                       <div className="flex items-baseline justify-between">
                         <span className="text-[11px] text-slate-400">Saldo Pendiente</span>
                         <span className="text-[11px] text-slate-400 tabular-nums">
-                          Inicial: ${Number(d.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                          Inicial: {sym}{Number(d.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </span>
                       </div>
                       <p
@@ -726,7 +729,7 @@ export default function CommitmentsPage() {
                           isPaid ? 'text-emerald-400' : 'text-rose-400'
                         }`}
                       >
-                        ${Number(d.remainingAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {sym}{Number(d.remainingAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </p>
 
                       {/* Barra de progreso de amortización individual */}
@@ -734,7 +737,7 @@ export default function CommitmentsPage() {
                         <div className="flex justify-between text-[10px] text-slate-400">
                           <span>{d.progressPercentage ?? 0}% amortizado</span>
                           <span className="tabular-nums">
-                            Pagado: ${Number(d.paidAmount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 0 })}
+                            Pagado: {sym}{Number(d.paidAmount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 0 })}
                           </span>
                         </div>
                         <div className="w-full h-1.5 rounded-full bg-[#0A1128] overflow-hidden">
@@ -779,7 +782,7 @@ export default function CommitmentsPage() {
                               <Bell className="w-3 h-3 text-amber-400" /> Pago Mínimo:
                             </span>
                             <span className="font-bold text-amber-300 tabular-nums">
-                              ${Number(d.minimumPayment).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                              {sym}{Number(d.minimumPayment).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                             </span>
                           </div>
                         )}
@@ -877,7 +880,7 @@ export default function CommitmentsPage() {
               <div className="text-right">
                 <span className="text-[11px] text-slate-400 block">Consumo Mensual:</span>
                 <span className="text-lg font-bold text-emerald-400 tabular-nums">
-                  ${Number(subData.totalMonthlyConsumption || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}/mes
+                  {sym}{Number(subData.totalMonthlyConsumption || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}/mes
                 </span>
               </div>
               <button
@@ -937,7 +940,7 @@ export default function CommitmentsPage() {
                     <div className="flex items-center justify-between pr-16">
                       <h3 className="text-sm font-semibold text-slate-100 truncate">{s.name}</h3>
                       <span className="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg tabular-nums">
-                        ${Number(s.cost).toLocaleString('en-US', { minimumFractionDigits: 2 })}{' '}
+                        {sym}{Number(s.cost).toLocaleString('en-US', { minimumFractionDigits: 2 })}{' '}
                         <span className="text-[10px] font-normal text-slate-400">
                           /{s.period === 'YEARLY' ? 'año' : s.period === 'WEEKLY' ? 'sem' : 'mes'}
                         </span>
@@ -980,7 +983,7 @@ export default function CommitmentsPage() {
                               Débito auto: {s.account.name}
                             </span>
                             <span className="text-slate-400 tabular-nums">
-                              Saldo: ${Number(s.account.balance).toFixed(0)}
+                              Saldo: {getCurrencySymbol(s.account.currency || pinnedCurrency)}{Number(s.account.balance).toFixed(0)}
                             </span>
                           </div>
 
@@ -1097,7 +1100,7 @@ export default function CommitmentsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                    Monto Total Original ($)
+                    Monto Total Original ({sym})
                   </label>
                   <input
                     type="number"
@@ -1112,7 +1115,7 @@ export default function CommitmentsPage() {
 
                 <div>
                   <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                    Saldo Pendiente ($)
+                    Saldo Pendiente ({sym})
                   </label>
                   <input
                     type="number"
@@ -1181,7 +1184,7 @@ export default function CommitmentsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">
-                      Cuota Mínima Obligatoria ($)
+                      Cuota Mínima Obligatoria ({sym})
                     </label>
                     <div className="relative">
                       <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 text-xs font-bold">
@@ -1292,7 +1295,7 @@ export default function CommitmentsPage() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">
-                      Cuota Mensual ($)
+                      Cuota Mensual ({sym})
                     </label>
                     <input
                       type="number"
@@ -1403,7 +1406,7 @@ export default function CommitmentsPage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Costo ($)
+                  Costo ({sym})
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -1524,7 +1527,7 @@ export default function CommitmentsPage() {
                     >
                       {accounts.map((a) => (
                         <option key={a.id} value={a.id}>
-                          {a.name} — Saldo: ${Number(a.balance).toFixed(2)}
+                          {a.name} — Saldo: {getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toFixed(2)}
                         </option>
                       ))}
                     </select>
@@ -1591,7 +1594,7 @@ export default function CommitmentsPage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Costo ($)
+                  Costo ({sym})
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -1711,7 +1714,7 @@ export default function CommitmentsPage() {
                     >
                       {accounts.map((a) => (
                         <option key={a.id} value={a.id}>
-                          {a.name} — Saldo: ${Number(a.balance).toFixed(2)}
+                          {a.name} — Saldo: {getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toFixed(2)}
                         </option>
                       ))}
                     </select>
@@ -1775,7 +1778,7 @@ export default function CommitmentsPage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Monto ($)
+                  Monto ({sym})
                 </label>
                 <input
                   type="number"

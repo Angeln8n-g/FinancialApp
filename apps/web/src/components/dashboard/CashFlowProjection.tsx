@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import AnimatedNumber from '@/components/motion/AnimatedNumber';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 import {
   TrendingUp,
   ShieldCheck,
@@ -44,8 +46,11 @@ export default function CashFlowProjection({
   reminders,
   subscriptions,
   debts,
-  selectedCurrency = 'USD',
+  selectedCurrency,
 }: CashFlowProjectionProps) {
+  const { currency: pinnedCurrency } = useCurrency();
+  const activeCurrency = selectedCurrency || pinnedCurrency || 'USD';
+  const sym = getCurrencySymbol(activeCurrency);
   const [horizonDays, setHorizonDays] = useState<30 | 60>(30);
   const [expenseCutPercent, setExpenseCutPercent] = useState<number>(0);
   const [extraIncome, setExtraIncome] = useState<number>(0);
@@ -383,12 +388,12 @@ export default function CashFlowProjection({
             Saldo al Día +{horizonDays}
           </span>
           <p className={`font-display text-2xl font-bold mt-1 tabular-nums ${simulation.endBaseline >= 0 ? 'text-slate-100' : 'text-rose-400'}`}>
-            <AnimatedNumber value={simulation.endBaseline} prefix="$" decimals={2} />
+            <AnimatedNumber value={simulation.endBaseline} prefix={sym} decimals={2} />
           </p>
           <span className="text-[11px] text-slate-400 mt-1 block">
             {simulation.netGain > 0 ? (
               <span className="text-emerald-400 font-semibold">
-                +${simulation.netGain.toFixed(2)} con tu simulación
+                +{sym}{simulation.netGain.toFixed(2)} con tu simulación
               </span>
             ) : (
               `Estimado con ritmo de gasto actual`
@@ -406,9 +411,9 @@ export default function CashFlowProjection({
               Alerta de Liquidez Preventiva
             </span>
             <p className="mt-0.5 text-slate-300">
-              Se proyecta un punto bajo de <strong>${simulation.lowestBaseline.toFixed(2)}</strong> alrededor del{' '}
+              Se proyecta un punto bajo de <strong>{sym}{simulation.lowestBaseline.toFixed(2)}</strong> alrededor del{' '}
               <strong>{simulation.lowestBaselineDate?.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</strong>, 
-              por debajo de tu colchón de seguridad (${simulation.safetyBuffer.toFixed(0)}). 
+              por debajo de tu colchón de seguridad ({sym}{simulation.safetyBuffer.toFixed(0)}). 
               Te sugerimos postergar compras variables para esa semana o adelantar cobros.
             </p>
           </div>
@@ -455,14 +460,14 @@ export default function CashFlowProjection({
                       data-flow-bar
                       style={{ height: `${baseHeight}%` }}
                       className="w-3 rounded-t bg-slate-600/80 group-hover:bg-slate-500 transition-colors"
-                      title={`Base: $${dp.baselineBalance}`}
+                      title={`Base: ${sym}${dp.baselineBalance}`}
                     />
                     {(expenseCutPercent > 0 || extraIncome > 0) && (
                       <div
                         data-flow-bar
                         style={{ height: `${simHeight}%` }}
                         className="w-3 rounded-t bg-emerald-500/90 group-hover:bg-emerald-400 transition-colors shadow-sm"
-                        title={`Simulado: $${dp.simulatedBalance}`}
+                        title={`Simulado: ${sym}${dp.simulatedBalance}`}
                       />
                     )}
                   </div>
@@ -514,7 +519,7 @@ export default function CashFlowProjection({
               className="w-full accent-emerald-500 cursor-pointer h-1.5 bg-[#0A1128] rounded-lg"
             />
             <span className="text-[10px] text-slate-500 block">
-              Ahorro de ~${((monthlyExpense * (expenseCutPercent / 100))).toFixed(0)}/mes en ocio o compras
+              Ahorro de ~{sym}{((monthlyExpense * (expenseCutPercent / 100))).toFixed(0)}/mes en ocio o compras
             </span>
           </div>
 
@@ -522,7 +527,7 @@ export default function CashFlowProjection({
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
               <span className="text-slate-400">Ingreso Adicional Estimado:</span>
-              <span className="font-bold text-emerald-400 tabular-nums">+${extraIncome}</span>
+              <span className="font-bold text-emerald-400 tabular-nums">+{sym}{extraIncome}</span>
             </div>
             <input
               type="range"
@@ -544,7 +549,7 @@ export default function CashFlowProjection({
             <div className="flex items-center gap-2 min-w-0">
               <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>
-                Con este escenario sumarás <strong>+${simulation.netGain.toFixed(2)}</strong> a tu cuenta a fin de mes.
+                Con este escenario sumarás <strong>+{sym}{simulation.netGain.toFixed(2)}</strong> a tu cuenta a fin de mes.
               </span>
             </div>
             <span className="font-bold text-xs uppercase px-2 py-0.5 rounded bg-emerald-600 text-white shrink-0">

@@ -23,6 +23,12 @@ let HouseholdController = class HouseholdController {
     constructor(householdService) {
         this.householdService = householdService;
     }
+    async getSettings(user) {
+        return this.householdService.getSettings(user.householdId);
+    }
+    async updateCurrency(user, dto) {
+        return this.householdService.updateDefaultCurrency(user.userId, user.householdId, dto.currency);
+    }
     async getMembers(user) {
         return this.householdService.getMembers(user.householdId);
     }
@@ -67,6 +73,22 @@ let HouseholdController = class HouseholdController {
     }
 };
 exports.HouseholdController = HouseholdController;
+__decorate([
+    (0, common_1.Get)('settings'),
+    __param(0, (0, get_user_decorator_1.CurrentUser)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [get_user_decorator_1.UserPayload]),
+    __metadata("design:returntype", Promise)
+], HouseholdController.prototype, "getSettings", null);
+__decorate([
+    (0, common_1.Patch)('currency'),
+    __param(0, (0, get_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [get_user_decorator_1.UserPayload,
+        household_dto_1.UpdateHouseholdCurrencyDto]),
+    __metadata("design:returntype", Promise)
+], HouseholdController.prototype, "updateCurrency", null);
 __decorate([
     (0, common_1.Get)('members'),
     __param(0, (0, get_user_decorator_1.CurrentUser)()),

@@ -1410,6 +1410,7 @@ export declare class EmailSyncService {
         estimatedSavings: number | undefined;
         opportunityProposal: string;
     }>;
+    private getHouseholdDefaultCurrency;
     private upsertBankPromotion;
     getPromotions(householdId: string, userId: string, statusFilter?: 'ACTIVE' | 'ALL'): Promise<({
         account: {

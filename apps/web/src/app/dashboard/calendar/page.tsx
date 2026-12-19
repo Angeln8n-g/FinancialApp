@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 import {
   Calendar,
   CalendarClock,
@@ -18,6 +20,7 @@ import {
 
 export default function CalendarPage() {
   const router = useRouter();
+  const { currency: pinnedCurrency, symbol: sym } = useCurrency();
 
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [household, setHousehold] = useState<any>(null);
@@ -365,7 +368,7 @@ export default function CalendarPage() {
                         <p className="text-xs font-semibold text-slate-100">{r.title}</p>
                         <p className="text-[10px] text-slate-400">Estado: {r.isPaid ? 'Pagado' : 'Pendiente'}</p>
                       </div>
-                      <span className="text-xs font-bold text-amber-300 tabular-nums">${Number(r.amount).toFixed(2)}</span>
+                      <span className="text-xs font-bold text-amber-300 tabular-nums">{sym}{Number(r.amount).toFixed(2)}</span>
                     </div>
                   ))}
                 </div>
@@ -426,7 +429,7 @@ export default function CalendarPage() {
                         </div>
                       </div>
                       <span className={`text-xs font-bold tabular-nums shrink-0 ${tx.isVoided ? 'line-through text-slate-500' : tx.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {tx.type === 'INCOME' ? '+' : '-'}${Number(tx.amount).toFixed(2)}
+                        {tx.type === 'INCOME' ? '+' : '-'}{getCurrencySymbol(tx.account?.currency || pinnedCurrency)}{Number(tx.amount).toFixed(2)}
                       </span>
                     </div>
                   ))
@@ -501,7 +504,7 @@ export default function CalendarPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="calendar-tx-amount" className="block text-xs font-medium text-slate-400 mb-1.5">Monto ($)</label>
+                  <label htmlFor="calendar-tx-amount" className="block text-xs font-medium text-slate-400 mb-1.5">Monto ({sym})</label>
                   <input
                     id="calendar-tx-amount"
                     type="number"

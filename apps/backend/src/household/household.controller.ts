@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Patch, Delete, Body, Param, UseGuards } from '@nestjs/common';
 import { HouseholdService } from './household.service';
-import { CreateChildAccountDto, InviteMemberDto, UpdateParentalControlDto, UpdateRoleDto } from './household.dto';
+import { CreateChildAccountDto, InviteMemberDto, UpdateHouseholdCurrencyDto, UpdateParentalControlDto, UpdateRoleDto } from './household.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser, UserPayload } from '../auth/get-user.decorator';
 
@@ -8,6 +8,19 @@ import { CurrentUser, UserPayload } from '../auth/get-user.decorator';
 @Controller('api/household')
 export class HouseholdController {
   constructor(private readonly householdService: HouseholdService) {}
+
+  @Get('settings')
+  async getSettings(@CurrentUser() user: UserPayload) {
+    return this.householdService.getSettings(user.householdId);
+  }
+
+  @Patch('currency')
+  async updateCurrency(
+    @CurrentUser() user: UserPayload,
+    @Body() dto: UpdateHouseholdCurrencyDto,
+  ) {
+    return this.householdService.updateDefaultCurrency(user.userId, user.householdId, dto.currency);
+  }
 
   @Get('members')
   async getMembers(@CurrentUser() user: UserPayload) {

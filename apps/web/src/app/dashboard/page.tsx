@@ -14,6 +14,8 @@ import { PiggyBuddyIllustration } from '@/components/kids/KidsIllustrations';
 import { apiFetch, getUser, getHousehold, getToken } from '@/lib/api';
 import { useHouseholdSocket } from '@/hooks/useHouseholdSocket';
 import { enqueueOfflineTransaction } from '@/lib/offlineSync';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 
 const TransactionModal = dynamic(() => import('@/components/modals/TransactionModal'), { ssr: false });
 const AccountModal = dynamic(() => import('@/components/modals/AccountModal'), { ssr: false });
@@ -69,7 +71,12 @@ export default function DashboardPage() {
 
   const [user, setUser] = useState<any>(null);
   const [household, setHousehold] = useState<any>(null);
-  const [selectedCurrency, setSelectedCurrency] = useState('USD');
+  const {
+    currency: selectedCurrency,
+    symbol: currencySymbol,
+    setCurrency,
+    syncCurrencyFromHousehold,
+  } = useCurrency();
   const [summary, setSummary] = useState<any>({ totalBalance: 0, monthlyIncome: 0, monthlyExpense: 0 });
   const [accounts, setAccounts] = useState<any[]>([]);
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -220,7 +227,15 @@ export default function DashboardPage() {
     };
   }, [fetchData]);
 
-  useHouseholdSocket(household?.id, () => {
+  useHouseholdSocket(household?.id, (payload) => {
+    if (
+      payload?.entity === 'household' &&
+      payload?.action === 'CURRENCY_UPDATED' &&
+      payload?.defaultCurrency
+    ) {
+      syncCurrencyFromHousehold(payload.defaultCurrency);
+      return;
+    }
     if (typeof document !== 'undefined' && document.hidden) {
       pendingRefreshRef.current = true;
       return;
@@ -488,7 +503,7 @@ export default function DashboardPage() {
       setSelectedGoalForSave(null);
       setSaveGoalAmount('5');
       setSaveGoalNote('');
-      setKidFeedback({ type: 'ok', text: `¡Genial! Guardaste $${parseFloat(saveGoalAmount).toFixed(2)} en tu alcancía.` });
+      setKidFeedback({ type: 'ok', text: `¡Genial! Guardaste ${currencySymbol}${parseFloat(saveGoalAmount).toFixed(2)} en tu alcancía.` });
       await fetchData();
     } catch (err: any) {
       setKidFeedback({ type: 'err', text: err?.message || 'No pudimos guardar en tu alcancía.' });
@@ -660,10 +675,10 @@ export default function DashboardPage() {
                     Disponible para gastar
                   </p>
                   <p className="text-3xl font-extrabold text-emerald-700 tabular-nums mt-1 leading-none">
-                    ${spendableBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    {getCurrencySymbol(childAccount?.currency || selectedCurrency)}{spendableBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                   <p className="text-[13px] font-medium text-emerald-800/85 mt-1.5">
-                    {childAccount?.name || 'Mi Cuenta'} ({childAccount?.currency || 'USD'})
+                    {childAccount?.name || 'Mi Cuenta'} ({childAccount?.currency || selectedCurrency})
                   </p>
                 </div>
 
@@ -672,7 +687,7 @@ export default function DashboardPage() {
                     Guardado en tu alcancía
                   </p>
                   <p className="text-2xl font-extrabold text-violet-700 tabular-nums mt-1 leading-none">
-                    ${totalSavedInPiggyBank.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    {getCurrencySymbol(childAccount?.currency || selectedCurrency)}{totalSavedInPiggyBank.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                   <p className="text-[13px] font-medium text-violet-800/85 mt-1.5">
                     {piggyBankGoals.length} {piggyBankGoals.length === 1 ? 'objetivo activo' : 'objetivos activos'}
@@ -686,7 +701,7 @@ export default function DashboardPage() {
               <div className="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200">
                 <p className="text-[13px] font-bold text-emerald-900">Recibido este mes</p>
                 <p className="text-xl font-extrabold text-emerald-700 tabular-nums mt-0.5">
-                  +${Number(summary?.monthlyIncome || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  +{currencySymbol}{Number(summary?.monthlyIncome || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </p>
                 <p className="text-[13px] text-emerald-800/80 mt-0.5">Misiones, mesada y recargas</p>
               </div>
@@ -694,7 +709,7 @@ export default function DashboardPage() {
               <div className="p-3.5 rounded-2xl bg-rose-50/90 border border-rose-200">
                 <p className="text-[13px] font-bold text-rose-900">Gastado este mes</p>
                 <p className="text-xl font-extrabold text-rose-700 tabular-nums mt-0.5">
-                  -${Number(summary?.monthlyExpense || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  -{currencySymbol}{Number(summary?.monthlyExpense || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </p>
                 <p className="text-[13px] text-rose-800/80 mt-0.5">Compras registradas</p>
               </div>
@@ -702,7 +717,7 @@ export default function DashboardPage() {
               <div className="p-3.5 rounded-2xl bg-amber-50/95 border border-amber-200">
                 <p className="text-[13px] font-bold text-amber-900">Límite diario de compras</p>
                 <p className="text-xl font-extrabold text-[#1E1B4B] tabular-nums mt-0.5">
-                  ${todayExpense.toFixed(2)} / ${maxDaily.toFixed(2)}
+                  {currencySymbol}{todayExpense.toFixed(2)} / {currencySymbol}{maxDaily.toFixed(2)}
                 </p>
                 <div className="w-full h-2.5 rounded-full bg-amber-200/70 overflow-hidden mt-2">
                   <div
@@ -716,7 +731,7 @@ export default function DashboardPage() {
                   />
                 </div>
                 <p className="text-[13px] text-slate-700 mt-1">
-                  Máx. ${maxSingle.toFixed(2)} por compra
+                  Máx. {currencySymbol}{maxSingle.toFixed(2)} por compra
                 </p>
               </div>
             </div>
@@ -817,7 +832,7 @@ export default function DashboardPage() {
                                 {goal.name}
                               </h3>
                               <p className="text-sm text-slate-600 tabular-nums">
-                                Llevas <strong className="text-violet-700">${Number(goal.currentAmount).toFixed(2)}</strong> de ${Number(goal.targetAmount).toFixed(2)}
+                                Llevas <strong className="text-violet-700">{currencySymbol}{Number(goal.currentAmount).toFixed(2)}</strong> de {currencySymbol}{Number(goal.targetAmount).toFixed(2)}
                               </p>
                             </div>
                           </div>
@@ -847,12 +862,12 @@ export default function DashboardPage() {
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-700">
                           <span>
                             {goal.remainingAmount > 0
-                              ? `Faltan $${Number(goal.remainingAmount).toFixed(2)}`
+                              ? `Faltan ${currencySymbol}${Number(goal.remainingAmount).toFixed(2)}`
                               : 'Meta completada al 100%'}
                           </span>
                           {(goal.childSavedTotal > 0 || goal.parentDepositedTotal > 0) && (
                             <span className="font-semibold text-violet-800 tabular-nums">
-                              Tú: ${Number(goal.childSavedTotal || 0).toFixed(2)} · Tutor: ${Number(goal.parentDepositedTotal || 0).toFixed(2)}
+                              Tú: {currencySymbol}{Number(goal.childSavedTotal || 0).toFixed(2)} · Tutor: {currencySymbol}{Number(goal.parentDepositedTotal || 0).toFixed(2)}
                             </span>
                           )}
                         </div>
@@ -902,7 +917,7 @@ export default function DashboardPage() {
                         )}
                       </div>
                       <span className="font-extrabold text-emerald-700 tabular-nums shrink-0">
-                        +${Number(dep.amount).toFixed(2)}
+                        +{currencySymbol}{Number(dep.amount).toFixed(2)}
                       </span>
                     </div>
                   ))}
@@ -1022,7 +1037,7 @@ export default function DashboardPage() {
                               : 'text-rose-600'
                           }`}
                         >
-                          {isIncome ? '+' : '-'}$
+                          {isIncome ? '+' : '-'}{getCurrencySymbol(tx.account?.currency || selectedCurrency)}
                           {Number(tx.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </p>
                         <p className="text-[13px] font-semibold text-slate-600">
@@ -1145,13 +1160,13 @@ export default function DashboardPage() {
 
               <div className="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-sm text-emerald-900">
                 Tu dinero disponible para ahorrar es{' '}
-                <strong className="tabular-nums">${spendableBalance.toFixed(2)}</strong>. Este monto pasará de tu saldo disponible a tu alcancía.
+                <strong className="tabular-nums">{currencySymbol}{spendableBalance.toFixed(2)}</strong>. Este monto pasará de tu saldo disponible a tu alcancía.
               </div>
 
               <form onSubmit={handleSaveToKidGoal} className="space-y-4">
                 <div>
                   <label className="block text-[13px] font-bold text-[#1E1B4B] mb-1.5">
-                    ¿Cuánto quieres guardar hoy? ($) *
+                    ¿Cuánto quieres guardar hoy? ({currencySymbol}) *
                   </label>
                   <div className="flex flex-wrap gap-2 mb-2">
                     {[1, 5, 10, 20].map((preset) => (
@@ -1162,7 +1177,7 @@ export default function DashboardPage() {
                         onClick={() => setSaveGoalAmount(String(preset))}
                         className="px-3 py-1.5 rounded-full bg-violet-100 hover:bg-violet-200 disabled:opacity-40 text-violet-900 text-sm font-bold cursor-pointer"
                       >
-                        ${preset}
+                        {currencySymbol}{preset}
                       </button>
                     ))}
                   </div>
@@ -1357,7 +1372,9 @@ export default function DashboardPage() {
         <KPICards
           summary={summary}
           selectedCurrency={selectedCurrency}
-          onCurrencyChange={(curr) => setSelectedCurrency(curr)}
+          onCurrencyChange={async (curr) => {
+            await setCurrency(curr);
+          }}
         />
 
         {/* 📈 Flujo de Caja Predictivo & Salud Financiera Familiar */}
@@ -1432,7 +1449,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
                     <p className={`text-base font-bold tabular-nums ${r.isPaid ? 'text-slate-500 line-through' : 'text-[var(--foreground)]'}`}>
-                      ${Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {currencySymbol}{Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </p>
                     <p className="text-[10px] text-[var(--foreground-muted)] mt-1 tabular-nums">
                       Vence: {new Date(r.dueDate).toLocaleDateString()}
@@ -1598,7 +1615,7 @@ export default function DashboardPage() {
                               : 'text-rose-400'
                           }`}
                         >
-                          {tx.type === 'INCOME' ? '+' : '-'}${Number(tx.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                          {tx.type === 'INCOME' ? '+' : '-'}{getCurrencySymbol(tx.account?.currency || selectedCurrency)}{Number(tx.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </p>
                         <p className="text-[10px] text-slate-400">{tx.category?.name || 'General'}</p>
                       </div>

@@ -51,6 +51,7 @@ const prisma_service_1 = require("../prisma/prisma.service");
 const client_1 = require("@prisma/client");
 const parental_control_helper_1 = require("./parental-control.helper");
 const events_gateway_1 = require("../events/events.gateway");
+const currency_service_1 = require("../currency/currency.service");
 const crypto = __importStar(require("crypto"));
 let HouseholdService = class HouseholdService {
     prisma;
@@ -64,6 +65,73 @@ let HouseholdService = class HouseholdService {
         const iterations = 100000;
         const hash = crypto.pbkdf2Sync(password, salt, iterations, 64, 'sha512').toString('hex');
         return `pbkdf2$${iterations}$${salt}$${hash}`;
+    }
+    async getSettings(householdId) {
+        const household = await this.prisma.household.findUnique({
+            where: { id: householdId },
+            select: {
+                id: true,
+                name: true,
+                defaultCurrency: true,
+            },
+        });
+        if (!household) {
+            throw new common_1.NotFoundException('Hogar no encontrado');
+        }
+        return {
+            id: household.id,
+            name: household.name,
+            defaultCurrency: household.defaultCurrency || 'USD',
+        };
+    }
+    async updateDefaultCurrency(userId, householdId, currencyInput) {
+        const code = (currencyInput || '').trim().toUpperCase();
+        if (!currency_service_1.SUPPORTED_CURRENCIES.some((c) => c.code === code)) {
+            throw new common_1.BadRequestException(`Moneda no soportada: ${code}. Monedas disponibles: ${currency_service_1.SUPPORTED_CURRENCIES.map((c) => c.code).join(', ')}`);
+        }
+        const membership = await this.prisma.householdMember.findUnique({
+            where: {
+                userId_householdId: {
+                    userId,
+                    householdId,
+                },
+            },
+        });
+        if (!membership || membership.role === client_1.Role.DEPENDENT || membership.role === client_1.Role.VIEWER) {
+            throw new common_1.ForbiddenException('Solo los administradores o colaboradores del hogar pueden cambiar la moneda base.');
+        }
+        const updated = await this.prisma.household.update({
+            where: { id: householdId },
+            data: { defaultCurrency: code },
+            select: {
+                id: true,
+                name: true,
+                defaultCurrency: true,
+            },
+        });
+        try {
+            await this.prisma.auditLog.create({
+                data: {
+                    userId,
+                    householdId,
+                    action: 'HOUSEHOLD_CURRENCY_UPDATED',
+                    details: `Moneda base del hogar fijada en ${code}`,
+                },
+            });
+        }
+        catch {
+        }
+        this.eventsGateway?.emitHouseholdDataChanged(householdId, {
+            entity: 'household',
+            action: 'CURRENCY_UPDATED',
+            defaultCurrency: code,
+            userId,
+        });
+        return {
+            id: updated.id,
+            name: updated.name,
+            defaultCurrency: updated.defaultCurrency || code,
+        };
     }
     async getMembers(householdId) {
         const members = await this.prisma.householdMember.findMany({

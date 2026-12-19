@@ -14,6 +14,8 @@ import {
   Sparkles
 } from 'lucide-react';
 import { suggestCategory } from '@/lib/categorizer';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { getCurrencySymbol } from '@/lib/currency';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -42,9 +44,12 @@ export default function TransactionModal({
   isChildMode = false,
   onSubmit,
 }: TransactionModalProps) {
+  const { currency: pinnedCurrency } = useCurrency();
   const [type, setType] = useState<'EXPENSE' | 'INCOME' | 'TRANSFER'>(isChildMode ? 'EXPENSE' : initialType);
   const [amount, setAmount] = useState('');
   const [accountId, setAccountId] = useState(accounts[0]?.id || '');
+  const selectedAcc = accounts.find((a) => a.id === accountId) || accounts[0];
+  const sym = getCurrencySymbol(selectedAcc?.currency || pinnedCurrency);
   const [destinationAccountId, setDestinationAccountId] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [description, setDescription] = useState('');
@@ -139,7 +144,7 @@ export default function TransactionModal({
         setAmount('');
         setDescription('');
         setIsSplit(false);
-        setSuccessToast(`¡${effectiveType === 'INCOME' ? 'Ingreso' : effectiveType === 'TRANSFER' ? 'Transferencia' : 'Gasto'} de $${numAmount.toFixed(2)} guardado! Listo para el siguiente.`);
+        setSuccessToast(`¡${effectiveType === 'INCOME' ? 'Ingreso' : effectiveType === 'TRANSFER' ? 'Transferencia' : 'Gasto'} de ${sym}${numAmount.toFixed(2)} guardado! Listo para el siguiente.`);
         setTimeout(() => setSuccessToast(''), 3500);
         setTimeout(() => amountInputRef.current?.focus(), 50);
       } else {
@@ -217,7 +222,7 @@ export default function TransactionModal({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-sm font-bold text-[#1E1B4B]">
-                  ¿Cuánto costó? ($)
+                  ¿Cuánto costó? ({sym})
                 </label>
                 <div className="flex items-center gap-1.5">
                   {[1, 2, 5, 10].map((val) => (
@@ -227,7 +232,7 @@ export default function TransactionModal({
                       onClick={() => handleAddAmount(val)}
                       className="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-[#0369A1] text-xs font-extrabold cursor-pointer tabular-nums"
                     >
-                      +${val}
+                      +{sym}{val}
                     </button>
                   ))}
                   {amount && (
@@ -243,7 +248,7 @@ export default function TransactionModal({
               </div>
 
               <div className="relative">
-                <span className="absolute left-4 top-2.5 text-2xl font-extrabold text-emerald-700 pointer-events-none">$</span>
+                <span className="absolute left-4 top-2.5 text-2xl font-extrabold text-emerald-700 pointer-events-none">{sym}</span>
                 <input
                   ref={amountInputRef}
                   type="number"
@@ -254,7 +259,7 @@ export default function TransactionModal({
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-2xl font-extrabold text-[#1E1B4B] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus:border-sky-400 tabular-nums"
+                  className={`w-full ${sym.length > 1 ? 'pl-16' : 'pl-10'} pr-4 py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-2xl font-extrabold text-[#1E1B4B] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus:border-sky-400 tabular-nums`}
                 />
               </div>
             </div>
@@ -406,7 +411,7 @@ export default function TransactionModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-                Monto ($)
+                Monto ({sym})
               </label>
               <div className="flex items-center gap-1">
                 {[5, 10, 20, 50, 100].map((val) => (
@@ -432,7 +437,7 @@ export default function TransactionModal({
             </div>
 
             <div className="relative">
-              <span className="absolute left-4 top-2 text-2xl font-bold text-slate-500 pointer-events-none">$</span>
+              <span className="absolute left-4 top-2 text-2xl font-bold text-slate-500 pointer-events-none">{sym}</span>
               <input
                 ref={amountInputRef}
                 type="number"
@@ -442,7 +447,7 @@ export default function TransactionModal({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border)] text-2xl font-bold text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 tabular-nums transition-colors"
+                className={`w-full ${sym.length > 1 ? 'pl-16' : 'pl-10'} pr-4 py-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border)] text-2xl font-bold text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 tabular-nums transition-colors`}
               />
             </div>
           </div>
@@ -461,7 +466,7 @@ export default function TransactionModal({
                 >
                   {accounts.map((a) => (
                     <option key={a.id} value={a.id} className="bg-[#101A36]">
-                      {a.name} (${Number(a.balance).toFixed(2)})
+                      {a.name} ({getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toFixed(2)})
                     </option>
                   ))}
                 </select>
@@ -480,7 +485,7 @@ export default function TransactionModal({
                     .filter((a) => a.id !== accountId)
                     .map((a) => (
                       <option key={a.id} value={a.id} className="bg-[#101A36]">
-                        {a.name} (${Number(a.balance).toFixed(2)})
+                        {a.name} ({getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toFixed(2)})
                       </option>
                     ))}
                 </select>
@@ -498,7 +503,7 @@ export default function TransactionModal({
               >
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id} className="bg-[#101A36]">
-                    {a.name} (${Number(a.balance).toFixed(2)})
+                    {a.name} ({getCurrencySymbol(a.currency || pinnedCurrency)}{Number(a.balance).toFixed(2)})
                   </option>
                 ))}
               </select>

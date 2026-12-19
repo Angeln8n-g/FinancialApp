@@ -287,13 +287,22 @@ export class AccountsService {
           : dto.name)
       : dto.name;
 
+    let resolvedCurrency = dto.currency?.trim().toUpperCase();
+    if (!resolvedCurrency) {
+      const household = await this.prisma.household?.findUnique?.({
+        where: { id: householdId },
+        select: { defaultCurrency: true },
+      });
+      resolvedCurrency = (household?.defaultCurrency || 'USD').toUpperCase();
+    }
+
     const account = await this.prisma.account.create({
       data: {
         householdId,
         name: accountName,
         type: dto.isChildAccount ? AccountType.SAVINGS : dto.type,
         balance: initialBalance,
-        currency: dto.currency || 'USD',
+        currency: resolvedCurrency,
         institutionName: dto.isChildAccount ? null : (dto.institutionName?.trim() || null),
         lastFourDigits: dto.isChildAccount ? null : (dto.lastFourDigits?.trim() || null),
         payrollAmount: dto.isChildAccount ? null : (dto.payrollAmount ?? null),

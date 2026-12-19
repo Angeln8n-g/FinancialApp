@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { useHouseholdSocket } from '@/hooks/useHouseholdSocket';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 const ThemeModal = dynamic(() => import('./modals/ThemeModal'), { ssr: false });
 const UserProfileModal = dynamic(() => import('./modals/UserProfileModal'), { ssr: false });
@@ -62,6 +63,7 @@ function NotificationBell({
   householdId?: string;
 }) {
   const router = useRouter();
+  const { syncCurrencyFromHousehold } = useCurrency();
   const [notifications, setNotifications] = useState<any[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [filterMode, setFilterMode] = useState<'all' | 'unread'>('all');
@@ -103,6 +105,14 @@ function NotificationBell({
 
   // Actualización en tiempo real vía WebSocket
   useHouseholdSocket(householdId, (payload) => {
+    if (
+      payload?.entity === 'household' &&
+      payload?.action === 'CURRENCY_UPDATED' &&
+      payload?.defaultCurrency
+    ) {
+      syncCurrencyFromHousehold(payload.defaultCurrency);
+      return;
+    }
     if (
       !payload ||
       payload.entity === 'notification' ||
@@ -425,6 +435,7 @@ function HouseholdSelector({
   compact?: boolean;
 }) {
   const [availableHouseholds, setAvailableHouseholds] = useState<any[]>([]);
+  const { syncCurrencyFromHousehold } = useCurrency();
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
   const getToken = () => typeof window !== 'undefined' ? localStorage.getItem('hogariq_token') : null;
 
@@ -441,6 +452,9 @@ function HouseholdSelector({
           if (data.availableHouseholds) setAvailableHouseholds(data.availableHouseholds);
           if (data.household) {
             localStorage.setItem('hogariq_household', JSON.stringify(data.household));
+            if (data.household.defaultCurrency) {
+              syncCurrencyFromHousehold(data.household.defaultCurrency);
+            }
           }
           if (data.user) {
             localStorage.setItem('hogariq_user', JSON.stringify(data.user));

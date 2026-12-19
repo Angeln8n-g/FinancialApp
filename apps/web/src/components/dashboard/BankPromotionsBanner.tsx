@@ -20,6 +20,8 @@ import {
   FlaskConical,
   Mail,
 } from 'lucide-react';
+import { getCurrencySymbol } from '@/lib/currency';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 export interface BankPromotionItem {
   id: string;
@@ -63,18 +65,9 @@ interface BankPromotionsBannerProps {
   onOpenEmailConnect?: () => void;
 }
 
-function getCurrencySymbol(currency?: string | null) {
-  if (currency === 'DOP') return 'RD$';
-  if (currency === 'EUR') return '€';
-  if (currency === 'GBP') return '£';
-  if (currency === 'PEN') return 'S/';
-  if (currency === 'BRL') return 'R$';
-  return '$';
-}
-
-function formatBenefitBadge(promo: BankPromotionItem) {
+function formatBenefitBadge(promo: BankPromotionItem, defaultCurrency = 'USD') {
   const val = promo.benefitValue != null ? Number(promo.benefitValue) : null;
-  const sym = getCurrencySymbol(promo.currency || promo.account?.currency);
+  const sym = getCurrencySymbol(promo.currency || promo.account?.currency || defaultCurrency);
 
   if (promo.promoType === 'POINTS') {
     return val ? `${val}X PUNTOS` : 'PUNTOS EXTRA';
@@ -138,6 +131,7 @@ export default function BankPromotionsBanner({
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedPromo, setSelectedPromo] = useState<BankPromotionItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const { currency: defaultCurrency } = useCurrency();
   const [reminderDoneId, setReminderDoneId] = useState<string | null>(null);
   const [radarDismissed, setRadarDismissed] = useState(false);
 
@@ -243,8 +237,8 @@ export default function BankPromotionsBanner({
 
   const safeIndex = activeIndex % promotions.length;
   const promo = promotions[safeIndex];
-  const sym = getCurrencySymbol(promo.currency || promo.account?.currency);
-  const benefitLabel = formatBenefitBadge(promo);
+  const sym = getCurrencySymbol(promo.currency || promo.account?.currency || defaultCurrency);
+  const benefitLabel = formatBenefitBadge(promo, defaultCurrency);
   const expiryMeta = getExpiryMeta(promo.validUntil);
   const estSavings =
     promo.estimatedSavings != null ? Number(promo.estimatedSavings) : null;
@@ -443,7 +437,7 @@ export default function BankPromotionsBanner({
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">
-                    {formatBenefitBadge(selectedPromo)}
+                    {formatBenefitBadge(selectedPromo, defaultCurrency)}
                   </span>
                   <span className="text-xs font-semibold text-slate-400">
                     {selectedPromo.bankName}
@@ -483,7 +477,7 @@ export default function BankPromotionsBanner({
                 <span className="text-[10px] text-slate-400 block">Ahorro Estimado</span>
                 <strong className="text-emerald-400 tabular-nums block mt-0.5">
                   {selectedPromo.estimatedSavings != null
-                    ? `${getCurrencySymbol(selectedPromo.currency || selectedPromo.account?.currency)}${Number(selectedPromo.estimatedSavings).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                    ? `${getCurrencySymbol(selectedPromo.currency || selectedPromo.account?.currency || defaultCurrency)}${Number(selectedPromo.estimatedSavings).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
                     : 'Según consumo'}
                 </strong>
               </div>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import { useCurrency } from '@/components/CurrencyProvider';
 import {
   BarChart3,
   FileText,
@@ -20,6 +21,7 @@ import {
 
 export default function ReportsPage() {
   const router = useRouter();
+  const { symbol: sym } = useCurrency();
 
   const [distribution, setDistribution] = useState<any>({ totalExpense: 0, categoriesDistribution: [] });
   const [cashflow, setCashflow] = useState<any>(null);
@@ -251,7 +253,7 @@ export default function ReportsPage() {
                 <div className="p-4 rounded-xl mint-card border border-[#1E2B4D]">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Gasto Total Analizado</span>
                   <p className="text-2xl font-bold text-rose-400 mt-1 tabular-nums">
-                    ${Number(distribution.totalExpense || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    {sym}{Number(distribution.totalExpense || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                   <span className="text-[10px] text-slate-400">{distribution.categoriesDistribution?.length || 0} categorías de gasto</span>
                 </div>
@@ -259,7 +261,7 @@ export default function ReportsPage() {
                 <div className="p-4 rounded-xl mint-card border border-[#1E2B4D]">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Burn Rate Diario</span>
                   <p className="text-2xl font-bold text-slate-100 mt-1 tabular-nums">
-                    ${Number(cashflow?.dailyBurnRate || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    {sym}{Number(cashflow?.dailyBurnRate || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                   <span className="text-[10px] text-slate-400">Ritmo de consumo medio</span>
                 </div>
@@ -269,7 +271,7 @@ export default function ReportsPage() {
                   <p className="text-2xl font-bold text-emerald-400 mt-1">
                     {cashflow?.alert === 'HEALTHY' ? 'Saludable' : 'Atención'}
                   </p>
-                  <span className="text-[10px] text-slate-400">Punto mínimo proyectado: ${Number(cashflow?.projectedMinBalance || 0).toFixed(2)}</span>
+                  <span className="text-[10px] text-slate-400">Punto mínimo proyectado: {sym}{Number(cashflow?.projectedMinBalance || 0).toFixed(2)}</span>
                 </div>
               </div>
 
@@ -295,7 +297,7 @@ export default function ReportsPage() {
                             <span>{cat.name}</span>
                           </td>
                           <td className="p-3 text-right font-bold tabular-nums text-rose-400">
-                            ${Number(cat.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            {sym}{Number(cat.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                           </td>
                           <td className="p-3 text-right text-slate-300 font-semibold tabular-nums">
                             {cat.percentage}%
@@ -320,7 +322,7 @@ export default function ReportsPage() {
                           <p className="font-semibold text-slate-200">{c.name}</p>
                           <span className="text-[10px] text-slate-400">{new Date(c.date).toLocaleDateString()}</span>
                         </div>
-                        <span className="font-bold text-rose-400 tabular-nums">-${Number(c.amount).toFixed(2)}</span>
+                        <span className="font-bold text-rose-400 tabular-nums">-{sym}{Number(c.amount).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
@@ -341,7 +343,7 @@ export default function ReportsPage() {
           <div>
             <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Total de Gastos Analizados</p>
             <h2 className="text-3xl font-bold text-rose-400 mt-1 tabular-nums">
-              ${Number(distribution.totalExpense || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              {sym}{Number(distribution.totalExpense || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
             </h2>
           </div>
           <div>
@@ -426,7 +428,7 @@ export default function ReportsPage() {
                       {cashflow.alert === 'HEALTHY'
                         ? `Tu saldo disponible cubre con holgura los próximos ${projectionDays} días manteniendo tu ritmo actual.`
                         : cashflow.alert === 'DEFICIT_RISK'
-                        ? `El saldo proyectado alcanzará un punto mínimo de $${cashflow.projectedMinBalance.toFixed(2)} el ${new Date(cashflow.projectedMinDate).toLocaleDateString()}. Considera pausar gastos opcionales.`
+                        ? `El saldo proyectado alcanzará un punto mínimo de ${sym}${cashflow.projectedMinBalance.toFixed(2)} el ${new Date(cashflow.projectedMinDate).toLocaleDateString()}. Considera pausar gastos opcionales.`
                         : `Alerta: Tu runway estimado es de ${cashflow.runwayDays} días antes de que los egresos fijos superen tu liquidez.`}
                     </p>
                   </div>
@@ -445,7 +447,7 @@ export default function ReportsPage() {
                 <div className="p-3.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D]">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Saldo Inicial</span>
                   <p className="text-xl font-bold text-white mt-1 tabular-nums">
-                    ${Number(cashflow.currentBalance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {sym}{Number(cashflow.currentBalance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
                   <span className="text-[10px] text-slate-500">Liquidez actual</span>
                 </div>
@@ -453,7 +455,7 @@ export default function ReportsPage() {
                 <div className="p-3.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D]">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Burn Rate Diario</span>
                   <p className="text-xl font-bold text-rose-400 mt-1 tabular-nums">
-                    ${Number(cashflow.dailyBurnRate || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {sym}{Number(cashflow.dailyBurnRate || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
                   <span className="text-[10px] text-slate-500">Gasto medio por día</span>
                 </div>
@@ -461,7 +463,7 @@ export default function ReportsPage() {
                 <div className="p-3.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D]">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Punto Mínimo</span>
                   <p className={`text-xl font-bold mt-1 tabular-nums ${cashflow.projectedMinBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    ${Number(cashflow.projectedMinBalance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {sym}{Number(cashflow.projectedMinBalance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
                   <span className="text-[10px] text-slate-500">{new Date(cashflow.projectedMinDate).toLocaleDateString()}</span>
                 </div>
@@ -481,7 +483,7 @@ export default function ReportsPage() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-300 uppercase tracking-wider">Trayectoria Diaria Proyectada</span>
                     <span className="text-slate-400 text-[11px] font-mono">
-                      Inicio: ${cashflow.currentBalance.toFixed(0)} → Final: ${cashflow.projectedPoints[cashflow.projectedPoints.length - 1]?.projectedBalance.toFixed(0)}
+                      Inicio: {sym}{cashflow.currentBalance.toFixed(0)} → Final: {sym}{cashflow.projectedPoints[cashflow.projectedPoints.length - 1]?.projectedBalance.toFixed(0)}
                     </span>
                   </div>
 
@@ -589,7 +591,7 @@ export default function ReportsPage() {
                           </span>
                         </div>
                         <span className="text-amber-400 font-bold tabular-nums">
-                          -${Number(c.amount).toFixed(2)}
+                          -{sym}{Number(c.amount).toFixed(2)}
                         </span>
                       </div>
                     ))}
@@ -619,7 +621,7 @@ export default function ReportsPage() {
                       <span>{item.name}</span>
                     </span>
                     <span className="text-slate-100 font-semibold tabular-nums">
-                      ${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })} ({item.percentage}%)
+                      {sym}{Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })} ({item.percentage}%)
                     </span>
                   </div>
 

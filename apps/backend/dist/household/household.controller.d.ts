@@ -1,9 +1,19 @@
 import { HouseholdService } from './household.service';
-import { CreateChildAccountDto, InviteMemberDto, UpdateParentalControlDto, UpdateRoleDto } from './household.dto';
+import { CreateChildAccountDto, InviteMemberDto, UpdateHouseholdCurrencyDto, UpdateParentalControlDto, UpdateRoleDto } from './household.dto';
 import { UserPayload } from '../auth/get-user.decorator';
 export declare class HouseholdController {
     private readonly householdService;
     constructor(householdService: HouseholdService);
+    getSettings(user: UserPayload): Promise<{
+        id: string;
+        name: string;
+        defaultCurrency: string;
+    }>;
+    updateCurrency(user: UserPayload, dto: UpdateHouseholdCurrencyDto): Promise<{
+        id: string;
+        name: string;
+        defaultCurrency: string;
+    }>;
     getMembers(user: UserPayload): Promise<{
         id: string;
         userId: string;

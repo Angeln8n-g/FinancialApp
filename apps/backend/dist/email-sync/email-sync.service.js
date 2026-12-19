@@ -968,8 +968,9 @@ let EmailSyncService = EmailSyncService_1 = class EmailSyncService {
             parsedPromo.promoType !== client_1.BankPromotionType.INSTALLMENTS) {
             estimatedSavings = Math.round(parsedPromo.benefitValue * 100) / 100;
         }
-        const curr = parsedPromo.currency || matchedAccount?.currency || 'USD';
-        const sym = curr === 'DOP' ? 'RD$' : curr === 'EUR' ? '€' : '$';
+        const householdDefaultCurrency = await this.getHouseholdDefaultCurrency(householdId);
+        const curr = parsedPromo.currency || matchedAccount?.currency || householdDefaultCurrency;
+        const sym = curr === 'DOP' ? 'RD$' : curr === 'EUR' ? '€' : curr === 'GBP' ? '£' : curr === 'PEN' ? 'S/' : curr === 'BRL' ? 'R$' : curr === 'USDT' ? '₮' : '$';
         const cardLabel = matchedAccount
             ? `${matchedAccount.name}${matchedAccount.lastFourDigits ? ` (•••• ${matchedAccount.lastFourDigits})` : ''}`
             : parsedPromo.cardHint || 'tu tarjeta participante';
@@ -1007,7 +1008,20 @@ let EmailSyncService = EmailSyncService_1 = class EmailSyncService {
             opportunityProposal: parts.join(' — ').replace(' — ', ': '),
         };
     }
+    async getHouseholdDefaultCurrency(householdId) {
+        try {
+            const household = await this.prisma.household?.findUnique?.({
+                where: { id: householdId },
+                select: { defaultCurrency: true },
+            });
+            return (household?.defaultCurrency || 'USD').toUpperCase();
+        }
+        catch {
+            return 'USD';
+        }
+    }
     async upsertBankPromotion(params) {
+        const householdDefaultCurrency = await this.getHouseholdDefaultCurrency(params.householdId);
         const data = {
             householdId: params.householdId,
             connectionId: params.connectionId,
@@ -1022,7 +1036,7 @@ let EmailSyncService = EmailSyncService_1 = class EmailSyncService {
             benefitUnit: params.parsedPromo.benefitUnit || 'PERCENT',
             maxBenefitCap: params.parsedPromo.maxBenefitCap ?? null,
             minSpend: params.parsedPromo.minSpend ?? null,
-            currency: params.parsedPromo.currency || params.matchedAccount?.currency || 'USD',
+            currency: params.parsedPromo.currency || params.matchedAccount?.currency || householdDefaultCurrency,
             cardHint: params.parsedPromo.cardHint || null,
             opportunityProposal: params.opportunityProposal,
             estimatedSavings: params.estimatedSavings ?? null,

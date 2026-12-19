@@ -14,6 +14,7 @@ import {
   Calendar,
   Sparkles,
 } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface AssetModalProps {
   isOpen: boolean;
@@ -39,6 +40,7 @@ export default function AssetModal({
   onConfirm,
 }: AssetModalProps) {
   const isEdit = !!asset;
+  const { symbol: sym } = useCurrency();
 
   const [name, setName] = useState('');
   const [type, setType] = useState('REAL_ESTATE');
@@ -200,7 +202,7 @@ export default function AssetModal({
             {!isEdit && (
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Valor Estimado Actual ($)
+                  Valor Estimado Actual ({sym})
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -221,7 +223,7 @@ export default function AssetModal({
 
             <div>
               <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                Costo de Compra Original ($) <span className="text-slate-500 font-normal lowercase">(opcional)</span>
+                Costo de Compra Original ({sym}) <span className="text-slate-500 font-normal lowercase">(opcional)</span>
               </label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
@@ -263,7 +265,7 @@ export default function AssetModal({
             >
               <span>{diffAmount >= 0 ? 'Plusvalía estimada:' : 'Depreciación estimada:'}</span>
               <span className="font-bold tabular-nums">
-                {diffAmount >= 0 ? '+' : ''}${diffAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ({diffPercentage > 0 ? '+' : ''}{diffPercentage}%)
+                {diffAmount >= 0 ? '+' : ''}{sym}{diffAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ({diffPercentage > 0 ? '+' : ''}{diffPercentage}%)
               </span>
             </div>
           )}
@@ -285,7 +287,7 @@ export default function AssetModal({
               <option value="">Sin deuda asociada (100% propio)</option>
               {debts.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.contactName || d.name} — Saldo pendiente: ${Number(d.remainingAmount || d.value || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  {d.contactName || d.name} — Saldo pendiente: {sym}{Number(d.remainingAmount || d.value || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </option>
               ))}
             </select>
@@ -294,7 +296,7 @@ export default function AssetModal({
               <div className="pt-2 border-t border-[#1E2B4D] flex items-center justify-between text-xs">
                 <span className="text-slate-400">Equity Neto Estimado:</span>
                 <span className="font-bold text-emerald-400 tabular-nums">
-                  ${netEquity.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  {sym}{netEquity.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </span>
               </div>
             )}

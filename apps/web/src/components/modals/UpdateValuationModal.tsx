@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, X, Calendar, AlertTriangle, History, ArrowRight } from 'lucide-react';
+import { useCurrency } from '@/components/CurrencyProvider';
 
 interface UpdateValuationModalProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export default function UpdateValuationModal({
   asset,
   onConfirm,
 }: UpdateValuationModalProps) {
+  const { symbol: sym } = useCurrency();
   const [newValue, setNewValue] = useState('');
   const [valuationDate, setValuationDate] = useState('');
   const [notes, setNotes] = useState('');
@@ -99,7 +101,7 @@ export default function UpdateValuationModal({
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-slate-100">{asset.name}</span>
             <span className="text-xs text-slate-400 tabular-nums">
-              Valor actual: <strong className="text-slate-200">${currentValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+              Valor actual: <strong className="text-slate-200">{sym}{currentValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
             </span>
           </div>
         </div>
@@ -107,11 +109,11 @@ export default function UpdateValuationModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-              Nuevo Valor Tasado / de Mercado ($)
+              Nuevo Valor Tasado / de Mercado ({sym})
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
-                $
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold text-xs">
+                {sym}
               </span>
               <input
                 type="number"
@@ -149,7 +151,7 @@ export default function UpdateValuationModal({
             >
               <span>Ajuste respecto al valor previo:</span>
               <span className="font-bold tabular-nums">
-                {difference > 0 ? '+' : ''}${difference.toLocaleString('en-US', { minimumFractionDigits: 2 })} ({percentageDiff > 0 ? '+' : ''}{percentageDiff}%)
+                {difference > 0 ? '+' : ''}{sym}{difference.toLocaleString('en-US', { minimumFractionDigits: 2 })} ({percentageDiff > 0 ? '+' : ''}{percentageDiff}%)
               </span>
             </div>
           )}
@@ -189,7 +191,7 @@ export default function UpdateValuationModal({
                       </span>
                     </div>
                     <span className="font-semibold text-slate-100 tabular-nums">
-                      ${Number(v.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      {sym}{Number(v.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </span>
                   </div>
                 ))}

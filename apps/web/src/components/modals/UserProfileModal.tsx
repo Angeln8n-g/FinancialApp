@@ -17,8 +17,12 @@ import {
   Mail,
   Home,
   ShieldAlert,
+  Coins,
+  Loader2,
 } from 'lucide-react';
 import { apiFetch, getToken } from '@/lib/api';
+import { useCurrency } from '@/components/CurrencyProvider';
+import { SUPPORTED_CURRENCIES } from '@/lib/currency';
 
 interface UserProfileModalProps {
   isOpen: boolean;
@@ -34,6 +38,9 @@ export default function UserProfileModal({
   household,
 }: UserProfileModalProps) {
   const router = useRouter();
+  const { currency, isSaving: savingCurrency, error: currencyError, setCurrency } = useCurrency();
+  const [currencySaved, setCurrencySaved] = useState(false);
+  const canEditCurrency = household?.role !== 'VIEWER' && household?.role !== 'DEPENDENT';
 
   // Estados de exportación y eliminación
   const [exporting, setExporting] = useState(false);
@@ -161,6 +168,66 @@ export default function UserProfileModal({
               <span className="text-slate-500 text-[10px]">
                 ID: {user.id ? `${user.id.slice(0, 8)}...` : ''}
               </span>
+            </div>
+          </div>
+
+          {/* Sección de Moneda Principal del Hogar */}
+          <div className="space-y-2.5">
+            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <Coins className="w-3.5 h-3.5 text-emerald-400" />
+              Moneda Principal del Hogar
+            </h4>
+
+            <div className="p-3.5 rounded-xl bg-[#101A36] border border-[#1E2B4D] space-y-2.5">
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Fija la moneda base para mantener consistencia en indicadores, reportes y proyecciones. Las cuentas individuales conservan su divisa real.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={currency}
+                  disabled={!canEditCurrency || savingCurrency}
+                  onChange={async (e) => {
+                    const ok = await setCurrency(e.target.value);
+                    if (ok) {
+                      setCurrencySaved(true);
+                      setTimeout(() => setCurrencySaved(false), 3000);
+                    }
+                  }}
+                  aria-label="Moneda principal del hogar"
+                  className="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-xs font-semibold focus:outline-none focus:border-emerald-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {SUPPORTED_CURRENCIES.map((opt) => (
+                    <option key={opt.code} value={opt.code} className="bg-[#101A36] text-slate-100">
+                      {opt.label} — {opt.name}
+                    </option>
+                  ))}
+                </select>
+                {savingCurrency && (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                    Guardando...
+                  </span>
+                )}
+              </div>
+
+              {!canEditCurrency && (
+                <p className="text-[11px] text-amber-400 flex items-center gap-1.5">
+                  <Lock className="w-3 h-3 shrink-0" />
+                  Solo administradores o colaboradores del hogar pueden cambiar la moneda principal.
+                </p>
+              )}
+
+              {currencyError && (
+                <p className="text-[11px] text-rose-400">{currencyError}</p>
+              )}
+
+              {currencySaved && (
+                <div className="p-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Moneda principal fijada en {currency} para todo el hogar.</span>
+                </div>
+              )}
             </div>
           </div>
 
