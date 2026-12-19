@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Check,
   Zap,
@@ -13,8 +14,9 @@ import {
   Users,
   Mail,
 } from 'lucide-react';
-import TelegramBotModal from '../modals/TelegramBotModal';
-import EmailSyncModal from '../modals/EmailSyncModal';
+
+const TelegramBotModal = dynamic(() => import('../modals/TelegramBotModal'), { ssr: false });
+const EmailSyncModal = dynamic(() => import('../modals/EmailSyncModal'), { ssr: false });
 
 interface QuickEntryBarProps {
   accounts: any[];
@@ -264,7 +266,7 @@ export default function QuickEntryBar({
             <button
               type="button"
               onClick={() => setShowTelegramModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold transition-all whitespace-nowrap cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer"
             >
               <Bot className="w-3.5 h-3.5 shrink-0" />
               <span>Bot Telegram</span>
@@ -278,18 +280,19 @@ export default function QuickEntryBar({
             <div className="relative">
               <input
                 type="text"
+                aria-label="Registrar movimiento en lenguaje natural"
                 value={smartText}
                 onChange={(e) => setSmartText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Escribe en lenguaje natural: ej. Almuerzo 14.50 tarjeta 50/50 o Gasolina 45"
-                className="w-full pl-4 pr-28 py-3 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-slate-100 placeholder-slate-500 text-xs sm:text-sm font-medium focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] transition-all"
+                className="w-full pl-4 pr-28 py-3 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-[var(--foreground)] placeholder-slate-500 text-xs sm:text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus:border-[var(--primary)] transition-colors"
               />
 
               <button
                 type="button"
                 onClick={handleSmartSubmit}
                 disabled={loading || !smartText.trim()}
-                className={`absolute right-1.5 top-1.5 bottom-1.5 px-4 rounded-lg font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md ${
+                className={`absolute right-1.5 top-1.5 bottom-1.5 px-4 rounded-lg font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm ${
                   success
                     ? 'bg-emerald-500 text-white'
                     : 'bg-emerald-600 hover:bg-emerald-500 text-white'
@@ -313,8 +316,8 @@ export default function QuickEntryBar({
 
             {/* Chips de Detección en Tiempo Real */}
             {candidate && (
-              <div className="mint-card p-2.5 rounded-xl border border-[var(--primary-border)] flex flex-wrap items-center gap-2 text-xs animate-in fade-in duration-200">
-                <span className="text-[10px] font-bold text-[var(--primary)] uppercase tracking-wider">
+              <div className="mint-card p-2.5 rounded-xl border border-[var(--primary-border)] flex flex-wrap items-center gap-2 text-xs animate-in fade-in duration-200 motion-reduce:animate-none">
+                <span className="text-[11px] font-semibold text-[var(--primary)]">
                   Detectado:
                 </span>
                 <span className="font-extrabold text-slate-100 tabular-nums bg-[var(--surface-hover)] border border-[var(--border)] px-2 py-0.5 rounded-md">
@@ -351,6 +354,7 @@ export default function QuickEntryBar({
               </div>
               <input
                 type="number"
+                aria-label="Monto del movimiento"
                 step="0.01"
                 min="0.01"
                 required
@@ -358,7 +362,7 @@ export default function QuickEntryBar({
                 onChange={(e) => setAmount(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="0.00"
-                className="w-full pl-8 pr-3 py-2 bg-[#0A1128] border border-[#1E2B4D] rounded-xl text-white placeholder-slate-500 font-bold tabular-nums text-sm focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60 transition-all"
+                className="w-full pl-8 pr-3 py-2 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-[var(--foreground)] placeholder-slate-500 font-bold tabular-nums text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus:border-[var(--primary)] transition-colors"
               />
             </div>
 
@@ -366,6 +370,7 @@ export default function QuickEntryBar({
             <div className="lg:col-span-3 min-w-0">
               <input
                 type="text"
+                aria-label="Descripción del movimiento"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -374,7 +379,7 @@ export default function QuickEntryBar({
                     ? '¿En qué gastaste? (ej. Café)'
                     : '¿Origen del ingreso? (ej. Nómina)'
                 }
-                className="w-full px-3 py-2 bg-[#0A1128] border border-[#1E2B4D] rounded-xl text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60 transition-all"
+                className="w-full px-3 py-2 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-[var(--foreground)] placeholder-slate-500 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus:border-[var(--primary)] transition-colors"
               />
             </div>
 
@@ -413,12 +418,12 @@ export default function QuickEntryBar({
               <button
                 type="submit"
                 disabled={loading || !amount || parseFloat(amount) <= 0}
-                className={`w-full py-2 px-3 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md ${
+                className={`w-full py-2 px-3 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-sm ${
                   success
                     ? 'bg-emerald-500 text-white'
                     : type === 'EXPENSE'
-                    ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/20'
-                    : 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-500/20'
+                    ? 'bg-rose-500 hover:bg-rose-600 text-white'
+                    : 'bg-emerald-500 hover:bg-emerald-600 text-white'
                 }`}
               >
                 {success ? (
@@ -441,13 +446,15 @@ export default function QuickEntryBar({
       </div>
 
       {/* Modal Conexión Bot Telegram */}
-      <TelegramBotModal
-        isOpen={showTelegramModal}
-        onClose={() => setShowTelegramModal(false)}
-      />
+      {showTelegramModal && (
+        <TelegramBotModal
+          isOpen={showTelegramModal}
+          onClose={() => setShowTelegramModal(false)}
+        />
+      )}
 
       {/* Modal Sincronización Automática por Correo (fallback si no se pasa onOpenEmailSync) */}
-      {!onOpenEmailSync && (
+      {!onOpenEmailSync && showEmailModal && (
         <EmailSyncModal
           isOpen={showEmailModal}
           onClose={() => setShowEmailModal(false)}

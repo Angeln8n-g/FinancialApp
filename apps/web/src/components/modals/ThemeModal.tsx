@@ -64,14 +64,16 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
             const isSelected = theme === t.id;
 
             return (
-              <div
+              <button
+                type="button"
                 key={t.id}
                 onClick={() => setTheme(t.id)}
+                aria-pressed={isSelected}
                 style={{
                   borderColor: isSelected ? t.accentHex : undefined,
                   boxShadow: isSelected ? `0 0 0 1px ${t.accentHex}40, 0 4px 20px -2px rgba(0, 0, 0, 0.35)` : undefined,
                 }}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 group ${
+                className={`w-full text-left p-4 rounded-2xl border transition-colors cursor-pointer relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
                   isSelected
                     ? 'theme-card-selected shadow-lg'
                     : 'theme-card-unselected'
@@ -139,7 +141,7 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
 
                   {/* Indicador de Selección con Acento Propio */}
                   <div
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center border transition-all ${
+                    className={`w-7 h-7 rounded-xl flex items-center justify-center border transition-colors ${
                       isSelected
                         ? 'font-bold shadow-xs'
                         : 'border-[var(--border)] text-transparent group-hover:border-slate-500'
@@ -153,7 +155,7 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
                     <Check className="w-4 h-4 stroke-[2.5]" />
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

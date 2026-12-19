@@ -1,3 +1,4 @@
+import { BankPromotionStatus } from '@prisma/client';
 export declare class TestEmailConnectionDto {
     emailAddress: string;
     appPassword: string;
@@ -31,4 +32,7 @@ export declare class SimulateBankEmailDto {
     body: string;
     dryRun?: boolean;
     connectionId?: string;
+}
+export declare class UpdateBankPromotionDto {
+    status: BankPromotionStatus;
 }

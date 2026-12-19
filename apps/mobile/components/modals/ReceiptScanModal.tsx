@@ -399,7 +399,12 @@ export default function ReceiptScanModal({
 
                 {selectedImageUri && analyzingImage && (
                   <View style={styles.previewCard}>
-                    <Image source={{ uri: selectedImageUri }} style={styles.previewImage} resizeMode="contain" />
+                    <Image
+                      source={{ uri: selectedImageUri }}
+                      style={styles.previewImage}
+                      resizeMode="contain"
+                      accessibilityLabel="Vista previa del recibo escaneado"
+                    />
                     <View style={styles.previewOverlay}>
                       <ActivityIndicator size="small" color={FamilyMint.primary} />
                       <Text style={styles.previewOverlayText}>Analizando recibo con OCR...</Text>
@@ -509,7 +514,12 @@ export default function ReceiptScanModal({
               <View>
                 {selectedImageUri && (
                   <View style={styles.previewCard}>
-                    <Image source={{ uri: selectedImageUri }} style={styles.previewImage} resizeMode="contain" />
+                    <Image
+                      source={{ uri: selectedImageUri }}
+                      style={styles.previewImage}
+                      resizeMode="contain"
+                      accessibilityLabel="Vista previa del recibo escaneado"
+                    />
                     <View style={styles.previewActionsRow}>
                       <TouchableOpacity onPress={handleTakePhoto} style={styles.previewActionBtn} disabled={loading}>
                         <Camera size={13} color={FamilyMint.primary} />

@@ -53,6 +53,7 @@ export default function BudgetsAndGoalsPage() {
   const [gTargetAmount, setGTargetAmount] = useState('');
   const [gCurrentAmount, setGCurrentAmount] = useState('');
   const [gTargetDate, setGTargetDate] = useState('');
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!getToken()) {
@@ -61,12 +62,30 @@ export default function BudgetsAndGoalsPage() {
     }
 
     try {
-      const [bData, gData, cData, aData] = await Promise.all([
-        apiFetch('/api/budgets/progress').catch(() => []),
-        apiFetch('/api/goals').catch(() => []),
-        apiFetch('/api/categories').catch(() => []),
-        apiFetch('/api/accounts').catch(() => []),
+      setFetchError(null);
+      const results = await Promise.allSettled([
+        apiFetch('/api/budgets/progress'),
+        apiFetch('/api/goals'),
+        apiFetch('/api/categories'),
+        apiFetch('/api/accounts'),
       ]);
+
+      const failedCount = results.filter((r) => r.status === 'rejected').length;
+      if (failedCount > 0) {
+        setFetchError(
+          failedCount === results.length
+            ? 'No pudimos conectar con el servidor. Los presupuestos y metas pueden no reflejar tus datos reales.'
+            : `No se pudieron cargar ${failedCount} secciones de presupuestos y metas. Verifica tu conexión e intenta de nuevo.`
+        );
+      }
+
+      const val = <T,>(idx: number, fallback: T): T =>
+        results[idx].status === 'fulfilled' ? (results[idx] as PromiseFulfilledResult<T>).value : fallback;
+
+      const bData = val<any[]>(0, []);
+      const gData = val<any[]>(1, []);
+      const cData = val<any[]>(2, []);
+      const aData = val<any[]>(3, []);
 
       const bList = Array.isArray(bData) ? bData : [];
       const gList = Array.isArray(gData) ? gData : [];
@@ -83,6 +102,7 @@ export default function BudgetsAndGoalsPage() {
       }
     } catch (err) {
       console.error('Error cargando presupuestos/metas:', err);
+      setFetchError('Ocurrió un error al cargar presupuestos y metas. Intenta recargar.');
     } finally {
       setLoading(false);
     }
@@ -221,6 +241,21 @@ export default function BudgetsAndGoalsPage() {
       <Navbar user={user} household={household} />
 
       <main className="max-w-6xl mx-auto px-4 py-8 space-y-10">
+        {fetchError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"
+          >
+            <span>{fetchError}</span>
+            <button
+              type="button"
+              onClick={() => fetchData()}
+              className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-100 font-semibold text-xs transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
         {/* ============================================================ */}
         {/* RESUMEN GLOBAL DEL PRESUPUESTO FAMILIAR                      */}
         {/* ============================================================ */}
@@ -651,14 +686,15 @@ export default function BudgetsAndGoalsPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Límite Mensual ($)
+                <label htmlFor="budget-limit-amount" className="block text-xs font-medium text-slate-400 mb-1.5">
+                  Límite mensual ($)
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
                     $
                   </div>
                   <input
+                    id="budget-limit-amount"
                     type="number"
                     step="0.01"
                     min="0.01"
@@ -666,7 +702,7 @@ export default function BudgetsAndGoalsPage() {
                     value={bLimitAmount}
                     onChange={(e) => setBLimitAmount(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 font-bold text-base focus:outline-none focus:border-emerald-400 tabular-nums transition-colors"
+                    className="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 font-bold text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 tabular-nums transition-colors"
                   />
                 </div>
               </div>
@@ -711,28 +747,30 @@ export default function BudgetsAndGoalsPage() {
 
             <form onSubmit={handleCreateGoal} className="space-y-4">
               <div>
-                <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Nombre de la Meta
+                <label htmlFor="goal-name" className="block text-xs font-medium text-slate-400 mb-1.5">
+                  Nombre de la meta
                 </label>
                 <input
+                  id="goal-name"
                   type="text"
                   required
                   value={gName}
                   onChange={(e) => setGName(e.target.value)}
                   placeholder="Ej. Fondo de Emergencia, Vacaciones"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-sm focus:outline-none focus:border-emerald-400 transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Monto Objetivo ($)
+                <label htmlFor="goal-target-amount" className="block text-xs font-medium text-slate-400 mb-1.5">
+                  Monto objetivo ($)
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
                     $
                   </div>
                   <input
+                    id="goal-target-amount"
                     type="number"
                     step="0.01"
                     min="0.01"
@@ -740,26 +778,27 @@ export default function BudgetsAndGoalsPage() {
                     value={gTargetAmount}
                     onChange={(e) => setGTargetAmount(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 font-bold text-base focus:outline-none focus:border-emerald-400 tabular-nums transition-colors"
+                    className="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 font-bold text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 tabular-nums transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-                  Monto Inicial Ahorrado ($)
+                <label htmlFor="goal-initial-amount" className="block text-xs font-medium text-slate-400 mb-1.5">
+                  Monto inicial ahorrado ($)
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold">
                     $
                   </div>
                   <input
+                    id="goal-initial-amount"
                     type="number"
                     step="0.01"
                     value={gCurrentAmount}
                     onChange={(e) => setGCurrentAmount(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-sm focus:outline-none focus:border-emerald-400 tabular-nums transition-colors"
+                    className="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 tabular-nums transition-colors"
                   />
                 </div>
               </div>

@@ -323,10 +323,12 @@ export default function EmailSyncModal({
       });
       setFeedback({
         type: 'ok',
-        text: `Escaneo 24h completado: ${res.scannedCount} leídos, ${res.processedCount} registrados automáticamente, ${res.duplicateCount} duplicados omitidos.`,
+        text: `Escaneo 24h completado: ${res.scannedCount} leídos, ${res.processedCount} registrados automáticamente${
+          res.promotionsCount > 0 ? `, ${res.promotionsCount} promociones capturadas` : ''
+        }, ${res.duplicateCount} duplicados omitidos.`,
       });
       await loadAll();
-      if (res.processedCount > 0 && onSynced) onSynced();
+      if ((res.processedCount > 0 || res.promotionsCount > 0) && onSynced) onSynced();
     } catch (err: any) {
       setFeedback({ type: 'err', text: err?.message || 'Error escaneando correos recientes.' });
     } finally {
@@ -334,7 +336,7 @@ export default function EmailSyncModal({
     }
   };
 
-  const applySimTemplate = (kind: 'PURCHASE' | 'WITHDRAWAL' | 'DEPOSIT') => {
+  const applySimTemplate = (kind: 'PURCHASE' | 'WITHDRAWAL' | 'DEPOSIT' | 'PROMO') => {
     const sampleAcc = configuredBankAccounts[0] || adultAccounts[0];
     const sampleDigits = sampleAcc?.lastFourDigits || '4521';
     const sampleBank = sampleAcc?.institutionName || 'Banco Popular';
@@ -352,6 +354,12 @@ export default function EmailSyncModal({
       setSimSubject(`Aviso de Retiro Cuenta Corriente *${sampleDigits}`);
       setSimBody(
         `${sampleBank}: Se registró un retiro en cajero automático de su cuenta corriente terminada en ${sampleDigits}.\nLugar: Cajero Automático Centro\nMonto: $120.00 USD`,
+      );
+    } else if (kind === 'PROMO') {
+      setSimFrom('promociones@banca.com');
+      setSimSubject(`20% de Cashback en Supermercado Nacional`);
+      setSimBody(
+        `${sampleBank} premia tus compras con tu Tarjeta de Crédito Visa *${sampleDigits}.\nDisfruta 20% de Cashback en Supermercado Nacional.\nCompra mínima: $40.00 USD\nTope máximo: $60.00 USD\nVálido hasta el 31 de diciembre de 2026.`,
       );
     } else {
       setSimFrom('alertas@banca.com');
@@ -379,7 +387,10 @@ export default function EmailSyncModal({
       if (!dryRun) {
         setFeedback({
           type: 'ok',
-          text: `Operación registrada automáticamente en "${res.matchedAccount?.name || 'Cuenta'}".`,
+          text:
+            res.kind === 'PROMOTION' || res.status === 'PROMOTION_CAPTURED'
+              ? `Promoción bancaria capturada y publicada en el banner del Dashboard: "${res.promotion?.title || 'Oportunidad'}".`
+              : `Operación registrada automáticamente en "${res.matchedAccount?.name || 'Cuenta'}".`,
         });
         await loadAll();
         if (onSynced) onSynced();
@@ -888,6 +899,7 @@ export default function EmailSyncModal({
               <div className="space-y-2 max-h-96 overflow-y-auto pr-1 custom-scrollbar">
                 {logs.map((log) => {
                   const isProcessed = log.status === 'PROCESSED';
+                  const isPromo = log.status === 'PROMOTION_CAPTURED';
                   const isIncome = log.detectedType === 'INCOME';
                   return (
                     <div
@@ -901,6 +913,8 @@ export default function EmailSyncModal({
                               ? isIncome
                                 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
                                 : 'bg-rose-500/15 border-rose-500/30 text-rose-400'
+                              : isPromo
+                              ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
                               : 'bg-slate-800 border-slate-700 text-slate-400'
                           }`}
                         >
@@ -910,6 +924,8 @@ export default function EmailSyncModal({
                             ) : (
                               <ArrowDownRight className="w-4 h-4" />
                             )
+                          ) : isPromo ? (
+                            <Sparkles className="w-4 h-4" />
                           ) : log.status === 'FAILED' ? (
                             <XCircle className="w-4 h-4 text-rose-400" />
                           ) : (
@@ -925,6 +941,8 @@ export default function EmailSyncModal({
                               className={`text-[10px] px-1.5 py-0.5 rounded font-bold uppercase ${
                                 log.status === 'PROCESSED'
                                   ? 'bg-emerald-500/15 text-emerald-300'
+                                  : isPromo
+                                  ? 'bg-amber-500/15 text-amber-300'
                                   : log.status === 'DUPLICATE'
                                   ? 'bg-amber-500/15 text-amber-300'
                                   : log.status === 'FAILED'
@@ -932,7 +950,7 @@ export default function EmailSyncModal({
                                   : 'bg-slate-700/60 text-slate-300'
                               }`}
                             >
-                              {log.status}
+                              {isPromo ? 'PROMO CAPTURADA' : log.status}
                             </span>
                           </div>
                           <p className="text-[11px] text-slate-400 truncate">
@@ -954,16 +972,20 @@ export default function EmailSyncModal({
                         <div className="text-right shrink-0">
                           <p
                             className={`text-xs font-bold tabular-nums ${
-                              isIncome ? 'text-emerald-400' : 'text-rose-400'
+                              isPromo
+                                ? 'text-amber-300'
+                                : isIncome
+                                ? 'text-emerald-400'
+                                : 'text-rose-400'
                             }`}
                           >
-                            {isIncome ? '+' : '-'}$
+                            {isPromo ? '~' : isIncome ? '+' : '-'}$
                             {Number(log.detectedAmount).toLocaleString('en-US', {
                               minimumFractionDigits: 2,
                             })}
                           </p>
                           <span className="text-[10px] text-slate-500">
-                            {log.detectedCurrency || ''}
+                            {isPromo ? 'Ahorro est.' : log.detectedCurrency || ''}
                           </span>
                         </div>
                       )}
@@ -1002,6 +1024,13 @@ export default function EmailSyncModal({
                 className="px-2.5 py-1 rounded-lg bg-[#162347] hover:bg-[#1D2D5A] border border-[#1E2B4D] text-xs font-semibold text-emerald-300 cursor-pointer"
               >
                 Depósito Recibido
+              </button>
+              <button
+                type="button"
+                onClick={() => applySimTemplate('PROMO')}
+                className="px-2.5 py-1 rounded-lg bg-[#162347] hover:bg-[#1D2D5A] border border-amber-500/30 text-xs font-semibold text-amber-300 cursor-pointer"
+              >
+                Promo Cashback Bancario
               </button>
             </div>
 
@@ -1069,7 +1098,51 @@ export default function EmailSyncModal({
               </div>
             </div>
 
-            {simPreview?.parsed && (
+            {simPreview && simPreview.kind === 'PROMOTION' && simPreview.parsedPromotion && (
+              <div className="p-3.5 rounded-2xl bg-[#101A36] border border-amber-500/30 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    Oportunidad Bancaria Detectada
+                  </span>
+                  <span className="text-[11px] text-slate-400 tabular-nums">
+                    Confianza: {Math.round((simPreview.parsedPromotion.confidence || 0) * 100)}%
+                  </span>
+                </div>
+                <p className="text-sm font-bold text-slate-100">
+                  {simPreview.parsedPromotion.title}
+                </p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {simPreview.opportunityProposal}
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                  <div className="p-2 rounded-lg bg-[#0A1128] border border-[#1E2B4D]">
+                    <span className="block text-[10px] text-slate-400">Beneficio</span>
+                    <strong className="text-amber-300 tabular-nums">
+                      {simPreview.parsedPromotion.benefitValue != null
+                        ? `${simPreview.parsedPromotion.benefitValue}${simPreview.parsedPromotion.benefitUnit === 'PERCENT' ? '%' : simPreview.parsedPromotion.benefitUnit === 'MULTIPLIER' ? 'x' : ''}`
+                        : ''}{' '}
+                      {simPreview.parsedPromotion.promoType}
+                    </strong>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0A1128] border border-[#1E2B4D]">
+                    <span className="block text-[10px] text-slate-400">Ahorro Estimado</span>
+                    <strong className="text-emerald-400 tabular-nums">
+                      {simPreview.estimatedSavings != null
+                        ? `~$${Number(simPreview.estimatedSavings).toFixed(2)}`
+                        : 'Según consumo'}
+                    </strong>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0A1128] border border-[#1E2B4D] col-span-2 sm:col-span-1">
+                    <span className="block text-[10px] text-slate-400">Tarjeta Sugerida</span>
+                    <strong className="text-sky-300 truncate block">
+                      {simPreview.matchedAccount?.name || simPreview.parsedPromotion.cardHint || 'Participante'}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {simPreview?.parsed && simPreview.kind !== 'PROMOTION' && (
               <div className="p-3.5 rounded-2xl bg-[#101A36] border border-emerald-500/30 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">

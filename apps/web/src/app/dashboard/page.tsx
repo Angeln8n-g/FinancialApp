@@ -1,29 +1,31 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import KPICards from '@/components/dashboard/KPICards';
 import QuickEntryBar from '@/components/dashboard/QuickEntryBar';
+import BankPromotionsBanner, { BankPromotionItem } from '@/components/dashboard/BankPromotionsBanner';
 import CashFlowProjection from '@/components/dashboard/CashFlowProjection';
 import RealAccountCard from '@/components/cards/RealAccountCard';
-import TransactionModal from '@/components/modals/TransactionModal';
-import AccountModal from '@/components/modals/AccountModal';
-import EditAccountModal from '@/components/modals/EditAccountModal';
-import ReminderModal from '@/components/modals/ReminderModal';
-import PayReminderModal from '@/components/modals/PayReminderModal';
-import PayDebtModal from '@/components/modals/PayDebtModal';
-import EditTransactionModal from '@/components/modals/EditTransactionModal';
-import VoidTransactionModal from '@/components/modals/VoidTransactionModal';
-import ImportModal from '@/components/modals/ImportModal';
-import ReceiptScanModal from '@/components/modals/ReceiptScanModal';
-import EmailSyncModal from '@/components/modals/EmailSyncModal';
 import { PiggyBuddyIllustration } from '@/components/kids/KidsIllustrations';
 import { apiFetch, getUser, getHousehold, getToken } from '@/lib/api';
 import { useHouseholdSocket } from '@/hooks/useHouseholdSocket';
 import { enqueueOfflineTransaction } from '@/lib/offlineSync';
+
+const TransactionModal = dynamic(() => import('@/components/modals/TransactionModal'), { ssr: false });
+const AccountModal = dynamic(() => import('@/components/modals/AccountModal'), { ssr: false });
+const EditAccountModal = dynamic(() => import('@/components/modals/EditAccountModal'), { ssr: false });
+const ReminderModal = dynamic(() => import('@/components/modals/ReminderModal'), { ssr: false });
+const PayReminderModal = dynamic(() => import('@/components/modals/PayReminderModal'), { ssr: false });
+const PayDebtModal = dynamic(() => import('@/components/modals/PayDebtModal'), { ssr: false });
+const EditTransactionModal = dynamic(() => import('@/components/modals/EditTransactionModal'), { ssr: false });
+const VoidTransactionModal = dynamic(() => import('@/components/modals/VoidTransactionModal'), { ssr: false });
+const ImportModal = dynamic(() => import('@/components/modals/ImportModal'), { ssr: false });
+const ReceiptScanModal = dynamic(() => import('@/components/modals/ReceiptScanModal'), { ssr: false });
+const EmailSyncModal = dynamic(() => import('@/components/modals/EmailSyncModal'), { ssr: false });
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -77,6 +79,7 @@ export default function DashboardPage() {
   const [debts, setDebts] = useState<any[]>([]);
   const [piggyBank, setPiggyBank] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   // Estados de Alcancía Infantil & Filtros Claros
   const [kidTxFilter, setKidTxFilter] = useState<'ALL' | 'INCOME' | 'EXPENSE' | 'SAVINGS'>('ALL');
@@ -99,6 +102,7 @@ export default function DashboardPage() {
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [showEmailSyncModal, setShowEmailSyncModal] = useState(false);
   const [emailConnections, setEmailConnections] = useState<any[]>([]);
+  const [bankPromotions, setBankPromotions] = useState<BankPromotionItem[]>([]);
   const [txInitialType, setTxInitialType] = useState<'EXPENSE' | 'INCOME' | 'TRANSFER'>('EXPENSE');
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showEditAccountModal, setShowEditAccountModal] = useState(false);
@@ -122,17 +126,42 @@ export default function DashboardPage() {
     }
 
     try {
-      const [sum, accs, txs, cats, rems, subs, dbts, piggy, emailConns] = await Promise.all([
-        apiFetch(`/api/transactions/summary?currency=${selectedCurrency}`).catch(() => ({ totalBalance: 0, monthlyIncome: 0, monthlyExpense: 0 })),
-        apiFetch('/api/accounts').catch(() => []),
-        apiFetch('/api/transactions?limit=25').catch(() => []),
-        apiFetch('/api/categories').catch(() => []),
-        apiFetch('/api/reminders').catch(() => []),
-        apiFetch('/api/subscriptions').catch(() => ({ subscriptions: [] })),
-        apiFetch('/api/debts').catch(() => []),
-        apiFetch('/api/goals/piggy-bank').catch(() => null),
-        apiFetch('/api/email-sync/connections').catch(() => []),
+      setFetchError(null);
+      const results = await Promise.allSettled([
+        apiFetch(`/api/transactions/summary?currency=${selectedCurrency}`),
+        apiFetch('/api/accounts'),
+        apiFetch('/api/transactions?limit=25'),
+        apiFetch('/api/categories'),
+        apiFetch('/api/reminders'),
+        apiFetch('/api/subscriptions'),
+        apiFetch('/api/debts'),
+        apiFetch('/api/goals/piggy-bank'),
+        apiFetch('/api/email-sync/connections'),
+        apiFetch('/api/email-sync/promotions'),
       ]);
+
+      const failedCount = results.filter((r) => r.status === 'rejected').length;
+      if (failedCount > 0) {
+        setFetchError(
+          failedCount === results.length
+            ? 'No pudimos conectar con el servidor. Los montos mostrados pueden no reflejar tus datos reales.'
+            : `No se pudieron actualizar ${failedCount} secciones del resumen. Verifica tu conexión e intenta de nuevo.`
+        );
+      }
+
+      const val = <T,>(idx: number, fallback: T): T =>
+        results[idx].status === 'fulfilled' ? (results[idx] as PromiseFulfilledResult<T>).value : fallback;
+
+      const sum = val(0, { totalBalance: 0, monthlyIncome: 0, monthlyExpense: 0 });
+      const accs = val(1, []);
+      const txs = val(2, []);
+      const cats = val(3, []);
+      const rems = val(4, []);
+      const subs = val(5, { subscriptions: [] });
+      const dbts = val(6, []);
+      const piggy = val(7, null);
+      const emailConns = val(8, []);
+      const promos = val(9, []);
 
       setSummary(sum);
       setAccounts(Array.isArray(accs) ? accs : []);
@@ -143,8 +172,10 @@ export default function DashboardPage() {
       setDebts(Array.isArray(dbts) ? dbts : []);
       setPiggyBank(piggy);
       setEmailConnections(Array.isArray(emailConns) ? emailConns : []);
+      setBankPromotions(Array.isArray(promos) ? promos : []);
     } catch (err) {
       console.error('Error cargando datos del dashboard:', err);
+      setFetchError('Ocurrió un error al cargar el panel. Intenta recargar.');
     } finally {
       setLoading(false);
     }
@@ -165,9 +196,38 @@ export default function DashboardPage() {
     fetchData();
   }, [fetchData, router]);
 
-  // ⚡ Sincronización WebSockets en tiempo real
+  // ⚡ Sincronización WebSockets en tiempo real (con debounce y pausa en pestaña oculta)
+  const socketRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRefreshRef = useRef(false);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden && pendingRefreshRef.current) {
+        pendingRefreshRef.current = false;
+        fetchData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (socketRefreshTimerRef.current) {
+        clearTimeout(socketRefreshTimerRef.current);
+      }
+    };
+  }, [fetchData]);
+
   useHouseholdSocket(household?.id, () => {
-    fetchData();
+    if (typeof document !== 'undefined' && document.hidden) {
+      pendingRefreshRef.current = true;
+      return;
+    }
+    if (socketRefreshTimerRef.current) {
+      clearTimeout(socketRefreshTimerRef.current);
+    }
+    socketRefreshTimerRef.current = setTimeout(() => {
+      socketRefreshTimerRef.current = null;
+      fetchData();
+    }, 400);
   });
 
   // Atajos de teclado globales (G = Gasto, I = Ingreso, T = Transferencia)
@@ -285,6 +345,21 @@ export default function DashboardPage() {
     } catch (err: any) {
       alert(err?.message || 'Error al abonar nómina.');
     }
+  };
+
+  const handleUpdatePromotionStatus = async (id: string, status: 'USED' | 'DISMISSED') => {
+    await apiFetch(`/api/email-sync/promotions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+    await fetchData();
+  };
+
+  const handleCreatePromotionReminder = async (id: string) => {
+    await apiFetch(`/api/email-sync/promotions/${id}/remind`, {
+      method: 'POST',
+    });
+    await fetchData();
   };
 
   const handleCreateReminder = async (data: any) => {
@@ -580,12 +655,12 @@ export default function DashboardPage() {
                 </p>
                 <div className="w-full h-2.5 rounded-full bg-amber-200/70 overflow-hidden mt-2">
                   <div
-                    className={`h-full rounded-full ${
+                    className={`w-full h-full rounded-full transition-transform duration-200 ease-out motion-reduce:transition-none ${
                       dailyPct >= 90 ? 'bg-rose-500' : dailyPct >= 65 ? 'bg-amber-500' : 'bg-emerald-500'
                     }`}
                     style={{
-                      width: `${dailyPct}%`,
-                      transition: 'width 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      transform: `scaleX(${Math.min(1, Math.max(0, dailyPct / 100))})`,
+                      transformOrigin: 'left',
                     }}
                   />
                 </div>
@@ -708,12 +783,12 @@ export default function DashboardPage() {
 
                         <div className="w-full h-3.5 rounded-full bg-violet-100 overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${
+                            className={`w-full h-full rounded-full transition-transform duration-200 ease-out motion-reduce:transition-none ${
                               goal.isCompleted ? 'bg-emerald-500' : 'bg-violet-500'
                             }`}
                             style={{
-                              width: `${pct}%`,
-                              transition: 'width 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                              transform: `scaleX(${Math.min(1, Math.max(0, pct / 100))})`,
+                              transformOrigin: 'left',
                             }}
                           />
                         </div>
@@ -951,10 +1026,11 @@ export default function DashboardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-bold text-[#1E1B4B] mb-1">
+                  <label htmlFor="kid-new-goal-name" className="block text-[13px] font-bold text-[#1E1B4B] mb-1">
                     ¿Para qué quieres ahorrar? *
                   </label>
                   <input
+                    id="kid-new-goal-name"
                     type="text"
                     required
                     placeholder="Ej. Bicicleta nueva"
@@ -1052,10 +1128,11 @@ export default function DashboardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-bold text-[#1E1B4B] mb-1">
+                  <label htmlFor="kid-save-goal-note" className="block text-[13px] font-bold text-[#1E1B4B] mb-1">
                     Nota (opcional)
                   </label>
                   <input
+                    id="kid-save-goal-note"
                     type="text"
                     placeholder="Ej. Premio de mi misión de hoy"
                     value={saveGoalNote}
@@ -1107,10 +1184,26 @@ export default function DashboardPage() {
       />
 
       <main className="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+        {fetchError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"
+          >
+            <span>{fetchError}</span>
+            <button
+              type="button"
+              onClick={() => fetchData()}
+              className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-100 font-semibold text-xs transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
         {/* Quick Actions Panel with Ambient 3D Shader Backdrop */}
         <section
           data-gsap="reveal"
-          className="mint-card p-5 sm:p-6 border border-[#1E2B4D] relative overflow-hidden bg-gradient-to-r from-[#101A36] via-[#121E40] to-[#101A36]"
+          className="mint-card p-5 sm:p-6 border border-[var(--border)] relative overflow-hidden bg-[var(--surface)]"
         >
           <AmbientMeshBg />
           <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
@@ -1129,7 +1222,7 @@ export default function DashboardPage() {
                   setTxInitialType('EXPENSE');
                   setShowTxModal(true);
                 }}
-                className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
+                className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
               >
                 <ArrowDownRight className="w-4 h-4 text-rose-400 shrink-0" />
                 <span>Gasto <kbd className="hidden md:inline px-1 py-0.5 rounded bg-rose-950/60 text-[10px] text-rose-300 font-mono">G</kbd></span>
@@ -1140,7 +1233,7 @@ export default function DashboardPage() {
                   setTxInitialType('INCOME');
                   setShowTxModal(true);
                 }}
-                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
+                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
               >
                 <ArrowUpRight className="w-4 h-4 text-white shrink-0" />
                 <span>Ingreso <kbd className="hidden md:inline px-1 py-0.5 rounded bg-emerald-800 text-[10px] text-emerald-100 font-mono">I</kbd></span>
@@ -1151,7 +1244,7 @@ export default function DashboardPage() {
                   setTxInitialType('TRANSFER');
                   setShowTxModal(true);
                 }}
-                className="px-3 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
+                className="px-3 py-2 rounded-xl bg-[var(--surface-hover)] hover:bg-[var(--surface-active)] text-[var(--foreground-muted)] border border-[var(--border)] font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
               >
                 <ArrowLeftRight className="w-4 h-4 text-sky-400 shrink-0" />
                 <span>Transferir <kbd className="hidden md:inline px-1 py-0.5 rounded bg-[#101A36] text-[10px] text-slate-400 font-mono">T</kbd></span>
@@ -1159,7 +1252,7 @@ export default function DashboardPage() {
 
               <button
                 onClick={() => setShowImportModal(true)}
-                className="px-3 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] text-slate-300 border border-[#1E2B4D] font-semibold text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
+                className="px-3 py-2 rounded-xl bg-[var(--surface-hover)] hover:bg-[var(--surface-active)] text-[var(--foreground-muted)] border border-[var(--border)] font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-sm"
                 title="Subir extracto bancario CSV / Excel para carga masiva"
               >
                 <FileSpreadsheet className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -1192,6 +1285,13 @@ export default function DashboardPage() {
             setTxInitialType(type);
             setShowTxModal(true);
           }}
+        />
+
+        {/* 📊 Banner de Oportunidades y Promociones Bancarias */}
+        <BankPromotionsBanner
+          promotions={bankPromotions}
+          onUpdateStatus={handleUpdatePromotionStatus}
+          onCreateReminder={handleCreatePromotionReminder}
         />
 
         {/* 📊 KPI Cards */}
@@ -1241,37 +1341,44 @@ export default function DashboardPage() {
               {reminders.map((r) => (
                 <div
                   key={r.id}
-                  onClick={() => handleToggleReminder(r)}
-                  className={`p-3.5 rounded-xl border transition-all cursor-pointer relative group ${
+                  className={`p-3.5 rounded-xl border transition-colors relative group ${
                     r.isPaid
-                      ? 'bg-[#0A1128]/50 border-[#1E2B4D]/60 opacity-60'
-                      : 'bg-[#162347]/80 border-[#1E2B4D] hover:border-emerald-500/40 hover:bg-[#162347]'
+                      ? 'bg-[var(--surface)]/50 border-[var(--border)] opacity-60'
+                      : 'bg-[var(--surface-hover)]/80 border-[var(--border)] hover:border-emerald-500/40 hover:bg-[var(--surface-hover)]'
                   }`}
                 >
                   <button
+                    type="button"
                     onClick={(e) => handleDeleteReminder(e, r.id)}
-                    className="absolute top-2.5 right-2.5 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
+                    className="absolute top-2.5 right-2.5 z-10 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
                     title="Eliminar recordatorio"
+                    aria-label="Eliminar recordatorio"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
 
-                  <div className="flex items-center justify-between mb-2 pr-5">
-                    <span className="text-xs font-semibold text-slate-200 truncate">{r.title}</span>
-                    <span
-                      className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
-                        r.isPaid ? 'bg-emerald-500 text-[#0A1128]' : 'border border-[#1E2B4D] text-transparent'
-                      }`}
-                    >
-                      {r.isPaid && <Check className="w-3 h-3 stroke-[3]" />}
-                    </span>
-                  </div>
-                  <p className={`text-base font-bold tabular-nums ${r.isPaid ? 'text-slate-500 line-through' : 'text-slate-100'}`}>
-                    ${Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                  </p>
-                  <p className="text-[10px] text-slate-400 mt-1 tabular-nums">
-                    Vence: {new Date(r.dueDate).toLocaleDateString()}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleReminder(r)}
+                    className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-lg"
+                  >
+                    <div className="flex items-center justify-between mb-2 pr-5">
+                      <span className="text-xs font-semibold text-[var(--foreground)] truncate">{r.title}</span>
+                      <span
+                        className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
+                          r.isPaid ? 'bg-emerald-500 text-[#0A1128]' : 'border border-[var(--border)] text-transparent'
+                        }`}
+                      >
+                        {r.isPaid && <Check className="w-3 h-3 stroke-[3]" />}
+                      </span>
+                    </div>
+                    <p className={`text-base font-bold tabular-nums ${r.isPaid ? 'text-slate-500 line-through' : 'text-[var(--foreground)]'}`}>
+                      ${Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    </p>
+                    <p className="text-[10px] text-[var(--foreground-muted)] mt-1 tabular-nums">
+                      Vence: {new Date(r.dueDate).toLocaleDateString()}
+                    </p>
+                  </button>
                 </div>
               ))}
             </div>
@@ -1470,107 +1577,129 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      {/* Modales */}
-      <TransactionModal
-        isOpen={showTxModal}
-        onClose={() => setShowTxModal(false)}
-        accounts={accounts}
-        categories={categories}
-        initialType={txInitialType}
-        onSubmit={handleCreateTransaction}
-      />
+      {/* Modales (montaje y carga bajo demanda) */}
+      {showTxModal && (
+        <TransactionModal
+          isOpen={showTxModal}
+          onClose={() => setShowTxModal(false)}
+          accounts={accounts}
+          categories={categories}
+          initialType={txInitialType}
+          onSubmit={handleCreateTransaction}
+        />
+      )}
 
-      <AccountModal
-        isOpen={showAccountModal}
-        onClose={() => setShowAccountModal(false)}
-        onSubmit={handleCreateAccount}
-      />
+      {showAccountModal && (
+        <AccountModal
+          isOpen={showAccountModal}
+          onClose={() => setShowAccountModal(false)}
+          onSubmit={handleCreateAccount}
+        />
+      )}
 
-      <EditAccountModal
-        isOpen={showEditAccountModal}
-        onClose={() => {
-          setShowEditAccountModal(false);
-          setSelectedAccountForEdit(null);
-        }}
-        account={selectedAccountForEdit}
-        onConfirm={handleUpdateAccount}
-        onDelete={handleDeleteAccount}
-      />
+      {showEditAccountModal && (
+        <EditAccountModal
+          isOpen={showEditAccountModal}
+          onClose={() => {
+            setShowEditAccountModal(false);
+            setSelectedAccountForEdit(null);
+          }}
+          account={selectedAccountForEdit}
+          onConfirm={handleUpdateAccount}
+          onDelete={handleDeleteAccount}
+        />
+      )}
 
-      <ReminderModal
-        isOpen={showReminderModal}
-        onClose={() => setShowReminderModal(false)}
-        debts={debts}
-        subscriptions={subscriptions}
-        onSubmit={handleCreateReminder}
-      />
+      {showReminderModal && (
+        <ReminderModal
+          isOpen={showReminderModal}
+          onClose={() => setShowReminderModal(false)}
+          debts={debts}
+          subscriptions={subscriptions}
+          onSubmit={handleCreateReminder}
+        />
+      )}
 
-      <PayReminderModal
-        isOpen={showPayReminderModal}
-        onClose={() => {
-          setShowPayReminderModal(false);
-          setSelectedReminderForPay(null);
-        }}
-        reminder={selectedReminderForPay}
-        accounts={accounts}
-        onConfirm={handleConfirmPayReminder}
-      />
+      {showPayReminderModal && (
+        <PayReminderModal
+          isOpen={showPayReminderModal}
+          onClose={() => {
+            setShowPayReminderModal(false);
+            setSelectedReminderForPay(null);
+          }}
+          reminder={selectedReminderForPay}
+          accounts={accounts}
+          onConfirm={handleConfirmPayReminder}
+        />
+      )}
 
-      <PayDebtModal
-        isOpen={showPayDebtModal}
-        onClose={() => {
-          setShowPayDebtModal(false);
-          setSelectedDebtForPay(null);
-        }}
-        debt={selectedDebtForPay}
-        accounts={accounts}
-        onConfirm={handleConfirmPayDebt}
-      />
+      {showPayDebtModal && (
+        <PayDebtModal
+          isOpen={showPayDebtModal}
+          onClose={() => {
+            setShowPayDebtModal(false);
+            setSelectedDebtForPay(null);
+          }}
+          debt={selectedDebtForPay}
+          accounts={accounts}
+          onConfirm={handleConfirmPayDebt}
+        />
+      )}
 
-      <EditTransactionModal
-        isOpen={showEditTxModal}
-        onClose={() => {
-          setShowEditTxModal(false);
-          setSelectedTxForEdit(null);
-        }}
-        transaction={selectedTxForEdit}
-        accounts={accounts}
-        categories={categories}
-        onConfirm={handleSaveEditTx}
-      />
+      {showEditTxModal && (
+        <EditTransactionModal
+          isOpen={showEditTxModal}
+          onClose={() => {
+            setShowEditTxModal(false);
+            setSelectedTxForEdit(null);
+          }}
+          transaction={selectedTxForEdit}
+          accounts={accounts}
+          categories={categories}
+          onConfirm={handleSaveEditTx}
+        />
+      )}
 
-      <VoidTransactionModal
-        isOpen={showVoidTxModal}
-        onClose={() => {
-          setShowVoidTxModal(false);
-          setSelectedTxForVoid(null);
-        }}
-        transaction={selectedTxForVoid}
-        onConfirm={handleConfirmVoidTx}
-      />
+      {showVoidTxModal && (
+        <VoidTransactionModal
+          isOpen={showVoidTxModal}
+          onClose={() => {
+            setShowVoidTxModal(false);
+            setSelectedTxForVoid(null);
+          }}
+          transaction={selectedTxForVoid}
+          onConfirm={handleConfirmVoidTx}
+        />
+      )}
 
-      <ImportModal
-        isOpen={showImportModal}
-        onClose={() => setShowImportModal(false)}
-        accounts={accounts}
-        categories={categories}
-        onImportComplete={fetchData}
-      />
+      {showImportModal && (
+        <ImportModal
+          isOpen={showImportModal}
+          onClose={() => setShowImportModal(false)}
+          accounts={accounts}
+          categories={categories}
+          onImportComplete={fetchData}
+        />
+      )}
 
-      <ReceiptScanModal
-        isOpen={showReceiptModal}
-        onClose={() => setShowReceiptModal(false)}
-        accounts={accounts}
-        categories={categories}
-        onSuccess={fetchData}
-      />
+      {showReceiptModal && (
+        <ReceiptScanModal
+          isOpen={showReceiptModal}
+          onClose={() => setShowReceiptModal(false)}
+          accounts={accounts}
+          categories={categories}
+          onSuccess={fetchData}
+        />
+      )}
 
-      <EmailSyncModal
-        isOpen={showEmailSyncModal}
-        onClose={() => setShowEmailSyncModal(false)}
-        accounts={accounts}
-        onSynced={fetchData}
-      />
+      {showEmailSyncModal && (
+        <EmailSyncModal
+          isOpen={showEmailSyncModal}
+          onClose={() => setShowEmailSyncModal(false)}
+          accounts={accounts}
+          onSynced={fetchData}
+        />
+      )}
     </div>
   );
 }

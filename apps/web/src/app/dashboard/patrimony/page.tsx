@@ -68,6 +68,7 @@ export default function PatrimonyPage() {
 
   const [showValuationModal, setShowValuationModal] = useState(false);
   const [selectedAssetForValuation, setSelectedAssetForValuation] = useState<any>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!getToken()) {
@@ -76,29 +77,46 @@ export default function PatrimonyPage() {
     }
 
     try {
-      const [resPatrimony, resDebts] = await Promise.all([
-        apiFetch('/api/patrimony/net-worth').catch(() => ({
-          totalAssets: 0,
-          liquidAssets: 0,
-          fixedAssets: 0,
-          totalLiabilities: 0,
-          netWorth: 0,
-          liquidNetWorth: 0,
-          solvencyRatio: 1,
-          debtToAssetRatio: 0,
-          totalAppreciation: 0,
-          assetAllocation: [],
-          assetsList: [],
-          accountsList: [],
-          liabilitiesList: [],
-        })),
-        apiFetch('/api/debts').catch(() => []),
+      setFetchError(null);
+      const results = await Promise.allSettled([
+        apiFetch('/api/patrimony/net-worth'),
+        apiFetch('/api/debts'),
       ]);
+
+      const failedCount = results.filter((r) => r.status === 'rejected').length;
+      if (failedCount > 0) {
+        setFetchError(
+          failedCount === results.length
+            ? 'No pudimos conectar con el servidor. El patrimonio neto mostrado puede no reflejar tus datos reales.'
+            : 'No se pudo actualizar una sección de patrimonio. Verifica tu conexión e intenta de nuevo.'
+        );
+      }
+
+      const val = <T,>(idx: number, fallback: T): T =>
+        results[idx].status === 'fulfilled' ? (results[idx] as PromiseFulfilledResult<T>).value : fallback;
+
+      const resPatrimony = val<any>(0, {
+        totalAssets: 0,
+        liquidAssets: 0,
+        fixedAssets: 0,
+        totalLiabilities: 0,
+        netWorth: 0,
+        liquidNetWorth: 0,
+        solvencyRatio: 1,
+        debtToAssetRatio: 0,
+        totalAppreciation: 0,
+        assetAllocation: [],
+        assetsList: [],
+        accountsList: [],
+        liabilitiesList: [],
+      });
+      const resDebts = val<any[]>(1, []);
 
       setPatrimony(resPatrimony);
       setDebts(Array.isArray(resDebts) ? resDebts : []);
     } catch (err) {
       console.error('Error cargando patrimonio:', err);
+      setFetchError('Ocurrió un error al cargar el patrimonio. Intenta recargar.');
     } finally {
       setLoading(false);
     }
@@ -282,6 +300,21 @@ export default function PatrimonyPage() {
       <Navbar user={user} household={household} />
 
       <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+        {fetchError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"
+          >
+            <span>{fetchError}</span>
+            <button
+              type="button"
+              onClick={() => fetchData()}
+              className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-100 font-semibold text-xs transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
         {/* ============================================================ */}
         {/* 1. CABECERA & ACCIÓN PRINCIPAL                               */}
         {/* ============================================================ */}

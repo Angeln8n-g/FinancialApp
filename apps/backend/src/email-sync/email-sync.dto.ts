@@ -1,7 +1,9 @@
 import { Transform } from 'class-transformer';
+import { BankPromotionStatus } from '@prisma/client';
 import {
   IsBoolean,
   IsEmail,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -122,4 +124,11 @@ export class SimulateBankEmailDto {
   @IsOptional()
   @IsString()
   connectionId?: string;
+}
+
+export class UpdateBankPromotionDto {
+  @IsEnum(BankPromotionStatus, {
+    message: 'Estado de promoción no válido',
+  })
+  status!: BankPromotionStatus;
 }

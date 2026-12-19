@@ -249,12 +249,13 @@ PAGO CON TARJETA
             </span>
 
             {/* Dropzone / Preview */}
-            <div
+            <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[220px] relative overflow-hidden group ${
+              className={`w-full border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-colors flex flex-col items-center justify-center min-h-[220px] relative overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 selectedImage
                   ? 'border-emerald-500/40 bg-slate-900/60'
-                  : 'border-[#1E2B4D] hover:border-emerald-500/50 bg-[#0A1128]'
+                  : 'border-[var(--border)] hover:border-emerald-500/50 bg-[var(--input-bg)]'
               }`}
             >
               {selectedImage ? (
@@ -286,16 +287,16 @@ PAGO CON TARJETA
                   </div>
                 </div>
               )}
+            </button>
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleFileChange}
+              className="hidden"
+            />
 
             {/* Muestras interactivas de prueba */}
             <div className="space-y-2">
@@ -348,18 +349,19 @@ PAGO CON TARJETA
                 {/* Comercio y Fecha */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
-                      Comercio / Establecimiento
+                    <label htmlFor="receipt-merchant" className="block text-xs font-semibold text-slate-300 mb-1">
+                      Comercio o establecimiento
                     </label>
                     <div className="relative">
                       <Building2 className="w-4 h-4 text-slate-500 absolute left-3 top-2.5 pointer-events-none" />
                       <input
+                        id="receipt-merchant"
                         type="text"
                         required
                         value={merchantName}
                         onChange={(e) => setMerchantName(e.target.value)}
                         placeholder="ej. Supermercado Nacional"
-                        className="w-full pl-9 pr-3 py-2 bg-[#0A1128] border border-[#1E2B4D] rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full pl-9 pr-3 py-2 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-xs font-bold text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -384,12 +386,13 @@ PAGO CON TARJETA
                 {/* Monto Total e Impuestos */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
-                      Monto Total ($)
+                    <label htmlFor="receipt-amount" className="block text-xs font-semibold text-slate-300 mb-1">
+                      Monto total ($)
                     </label>
                     <div className="relative">
                       <DollarSign className="w-4 h-4 text-emerald-400 absolute left-3 top-2.5 pointer-events-none" />
                       <input
+                        id="receipt-amount"
                         type="number"
                         step="0.01"
                         min="0.01"
@@ -397,22 +400,23 @@ PAGO CON TARJETA
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full pl-9 pr-3 py-2 bg-[#0A1128] border border-emerald-500/40 rounded-xl text-base font-extrabold text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                        className="w-full pl-9 pr-3 py-2 bg-[var(--input-bg)] border border-emerald-500/40 rounded-xl text-base font-extrabold text-[var(--foreground)] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus:border-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
+                    <label htmlFor="receipt-tax" className="block text-xs font-semibold text-slate-300 mb-1">
                       Impuestos detectados (IVA / ITBIS)
                     </label>
                     <input
+                      id="receipt-tax"
                       type="number"
                       step="0.01"
                       value={taxAmount}
                       onChange={(e) => setTaxAmount(e.target.value)}
                       placeholder="0.00"
-                      className="w-full px-3 py-2 bg-[#0A1128] border border-[#1E2B4D] rounded-xl text-xs font-bold text-slate-300 tabular-nums focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 bg-[var(--input-bg)] border border-[var(--border)] rounded-xl text-xs font-bold text-[var(--foreground)] tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus:border-emerald-500"
                     />
                   </div>
                 </div>

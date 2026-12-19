@@ -247,29 +247,31 @@ export default function TransactionModal({
                 <input
                   ref={amountInputRef}
                   type="number"
+                  aria-label="Monto del movimiento"
                   step="0.01"
                   min="0.01"
                   required
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-2xl font-extrabold text-[#1E1B4B] focus:outline-none focus:border-sky-400 tabular-nums"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-2xl font-extrabold text-[#1E1B4B] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus:border-sky-400 tabular-nums"
                 />
               </div>
             </div>
 
             {/* ¿Qué compraste? */}
             <div>
-              <label className="block text-sm font-bold text-[#1E1B4B] mb-1.5">
+              <label htmlFor="kid-tx-description" className="block text-sm font-bold text-[#1E1B4B] mb-1.5">
                 ¿Qué compraste?
               </label>
               <input
+                id="kid-tx-description"
                 type="text"
                 required
                 value={description}
                 onChange={(e) => handleDescriptionChange(e.target.value)}
                 placeholder="Ej. Helado, cuaderno, juguete..."
-                className="w-full px-4 py-3 rounded-2xl bg-white border-2 border-sky-200 text-sm font-semibold text-[#1E1B4B] focus:outline-none focus:border-sky-400"
+                className="w-full px-4 py-3 rounded-2xl bg-white border-2 border-sky-200 text-sm font-semibold text-[#1E1B4B] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus:border-sky-400"
               />
             </div>
 
@@ -434,12 +436,13 @@ export default function TransactionModal({
               <input
                 ref={amountInputRef}
                 type="number"
+                aria-label="Monto de la transacción"
                 step="0.01"
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-2xl font-bold text-slate-100 focus:outline-none focus:border-emerald-400 tabular-nums transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border)] text-2xl font-bold text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 tabular-nums transition-colors"
               />
             </div>
           </div>
@@ -552,10 +555,11 @@ export default function TransactionModal({
                 <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5 pointer-events-none" />
                 <input
                   type="text"
+                  aria-label="Buscar otra categoría"
                   value={categorySearch}
                   onChange={(e) => setCategorySearch(e.target.value)}
                   placeholder="Buscar otra categoría..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#0A1128] border border-[#1E2B4D] text-slate-200 text-xs focus:outline-none focus:border-emerald-400"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--input-bg)] border border-[var(--border)] text-[var(--foreground)] text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400"
                 />
               </div>
 
@@ -645,46 +649,48 @@ export default function TransactionModal({
 
           {/* Descripción / Detalle */}
           <div>
-            <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-              Descripción o Detalle (Opcional)
+            <label htmlFor="tx-description" className="block text-xs font-medium text-[var(--foreground-muted)] mb-1.5">
+              Descripción o detalle (opcional)
             </label>
             <input
+              id="tx-description"
               type="text"
               value={description}
               onChange={(e) => handleDescriptionChange(e.target.value)}
               placeholder="Ej. Almuerzo de trabajo, Gasolina, Supermercado"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-xs focus:outline-none focus:border-emerald-400 transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border)] text-[var(--foreground)] text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 transition-colors"
             />
           </div>
 
           {/* Toggle Gasto Compartido en Pareja (50/50) */}
           {type === 'EXPENSE' && (
-            <div
-              onClick={() => setIsSplit(!isSplit)}
-              className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+            <label
+              htmlFor="tx-split-toggle"
+              className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-colors ${
                 isSplit
                   ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
-                  : 'bg-[#0A1128] border-[#1E2B4D] text-slate-400 hover:border-slate-600'
+                  : 'bg-[var(--input-bg)] border-[var(--border)] text-[var(--foreground-muted)] hover:border-slate-600'
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <span className="text-lg">🤝</span>
+                <span className="text-lg" aria-hidden="true">🤝</span>
                 <div>
-                  <span className="text-xs font-semibold block text-slate-200">
+                  <span className="text-xs font-semibold block text-[var(--foreground)]">
                     Gasto Común en Pareja / Hogar (50/50)
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-[var(--foreground-muted)]">
                     Se sumará al bote compartido y balance de liquidación familiar
                   </span>
                 </div>
               </div>
               <input
+                id="tx-split-toggle"
                 type="checkbox"
                 checked={isSplit}
                 onChange={() => setIsSplit(!isSplit)}
                 className="rounded accent-emerald-500 w-4 h-4 cursor-pointer"
               />
-            </div>
+            </label>
           )}
 
           {/* Acciones del Modal con Modo Continuo */}

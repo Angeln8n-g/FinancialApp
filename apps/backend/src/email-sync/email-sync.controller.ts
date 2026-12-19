@@ -19,6 +19,7 @@ import {
   SimulateBankEmailDto,
   SyncNowDto,
   TestEmailConnectionDto,
+  UpdateBankPromotionDto,
   UpdateEmailConnectionDto,
 } from './email-sync.dto';
 
@@ -199,6 +200,56 @@ export class EmailSyncController {
       user.userId,
       user.householdId,
       dto,
+    );
+  }
+
+  @Get('promotions')
+  async getPromotions(
+    @CurrentUser() user: UserPayload,
+    @Query('status') status?: 'ACTIVE' | 'ALL',
+  ) {
+    return this.emailSyncService.getPromotions(
+      user.householdId,
+      user.userId,
+      status === 'ALL' ? 'ALL' : 'ACTIVE',
+    );
+  }
+
+  @Patch('promotions/:id')
+  async updatePromotion(
+    @CurrentUser() user: UserPayload,
+    @Param('id') id: string,
+    @Body() dto: UpdateBankPromotionDto,
+  ) {
+    return this.emailSyncService.updatePromotionStatus(
+      user.householdId,
+      user.userId,
+      id,
+      dto.status,
+    );
+  }
+
+  @Post('promotions/:id/remind')
+  async remindPromotion(
+    @CurrentUser() user: UserPayload,
+    @Param('id') id: string,
+  ) {
+    return this.emailSyncService.createPromotionReminder(
+      user.householdId,
+      user.userId,
+      id,
+    );
+  }
+
+  @Delete('promotions/:id')
+  async deletePromotion(
+    @CurrentUser() user: UserPayload,
+    @Param('id') id: string,
+  ) {
+    return this.emailSyncService.deletePromotion(
+      user.householdId,
+      user.userId,
+      id,
     );
   }
 }

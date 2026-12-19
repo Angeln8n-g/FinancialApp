@@ -1788,10 +1788,10 @@ export default function FamilyPage() {
                         </div>
                         <div className="w-full bg-white h-3.5 rounded-full overflow-hidden border border-sky-200">
                           <div
-                            className={`h-full ${barColor}`}
+                            className={`w-full h-full transition-transform duration-200 ease-out motion-reduce:transition-none ${barColor}`}
                             style={{
-                              width: `${Math.min(100, pct)}%`,
-                              transition: 'width 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                              transform: `scaleX(${Math.min(1, Math.max(0, pct / 100))})`,
+                              transformOrigin: 'left',
                             }}
                           />
                         </div>

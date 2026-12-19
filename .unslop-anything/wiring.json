@@ -1,0 +1,2025 @@
+{
+  "version": 1,
+  "targets": [
+    "apps/web/src/app/dashboard/budgets/page.tsx",
+    "apps/web/src/app/dashboard/commitments/page.tsx",
+    "apps/web/src/app/dashboard/patrimony/page.tsx",
+    "apps/web/src/app/dashboard/calendar/page.tsx",
+    "apps/web/src/app/dashboard/page.tsx",
+    "apps/web/src/app/dashboard/family/page.tsx",
+    "apps/mobile/app/+not-found.tsx",
+    "apps/mobile/components/modals/ReceiptScanModal.tsx"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "apps/web/src/app/dashboard/budgets/page.tsx",
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 59,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 95,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowBudgetModal",
+      "line": 360,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedBudgetForEdit",
+      "line": 388,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteBudget",
+      "line": 395,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowGoalModal",
+      "line": 499,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedGoalForEdit",
+      "line": 521,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteGoal",
+      "line": 528,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedGoalForContribute",
+      "line": 603,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowBudgetModal",
+      "line": 627,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateBudget",
+      "line": 635,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setBCategoryId",
+      "line": 642,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setBLimitAmount",
+      "line": 667,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowBudgetModal",
+      "line": 677,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowGoalModal",
+      "line": 704,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateGoal",
+      "line": 712,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setGName",
+      "line": 721,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setGTargetAmount",
+      "line": 741,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setGCurrentAmount",
+      "line": 760,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setGTargetDate",
+      "line": 774,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowGoalModal",
+      "line": 782,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setSelectedBudgetForEdit",
+      "line": 802,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleUpdateBudget",
+      "line": 804,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setSelectedGoalForEdit",
+      "line": 810,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleUpdateGoal",
+      "line": 812,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setSelectedGoalForContribute",
+      "line": 818,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleContributeGoal",
+      "line": 821,
+      "file": "apps/web/src/app/dashboard/budgets/page.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "apps/web/src/app/dashboard/commitments/page.tsx",
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 106,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 141,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowDebtModal",
+      "line": 476,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenEditDebt",
+      "line": 618,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteDebt",
+      "line": 629,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenReminderFromDebt",
+      "line": 799,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenPayDebt",
+      "line": 809,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick const",
+      "line": 849,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenEditSub",
+      "line": 887,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteSub",
+      "line": 894,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenReminderFromSub",
+      "line": 970,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleManualDeduct",
+      "line": 980,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowDebtModal",
+      "line": 1009,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateDebt",
+      "line": 1017,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange const",
+      "line": 1025,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDName",
+      "line": 1056,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDTotalAmount",
+      "line": 1072,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDRemainingAmount",
+      "line": 1086,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDInterestRate",
+      "line": 1101,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDCutoffDay",
+      "line": 1124,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDPaymentDueDay",
+      "line": 1139,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDMinimumPayment",
+      "line": 1159,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDAlertDaysBefore",
+      "line": 1172,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDAutoAlert",
+      "line": 1188,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDMitigationStrategy",
+      "line": 1212,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDMitigationStrategy",
+      "line": 1223,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDMitigationStrategy",
+      "line": 1234,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDTargetPayoffDate",
+      "line": 1254,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDMonthlyTargetPayment",
+      "line": 1266,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDNotes",
+      "line": 1280,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowDebtModal",
+      "line": 1290,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowEditDebtModal",
+      "line": 1312,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleUpdateDebt",
+      "line": 1317,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowPayDebtModal",
+      "line": 1325,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handlePayDebt",
+      "line": 1331,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowSubModal",
+      "line": 1346,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateSub",
+      "line": 1354,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSName",
+      "line": 1363,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSCost",
+      "line": 1383,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSPeriod",
+      "line": 1397,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSPeriod",
+      "line": 1408,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSPeriod",
+      "line": 1419,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSNextBillingDate",
+      "line": 1439,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSCategoryId",
+      "line": 1451,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSAutoDeduct",
+      "line": 1472,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSAccountId",
+      "line": 1487,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowSubModal",
+      "line": 1506,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowEditSubModal",
+      "line": 1535,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleUpdateSub",
+      "line": 1543,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEName",
+      "line": 1552,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setECost",
+      "line": 1571,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEPeriod",
+      "line": 1584,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEPeriod",
+      "line": 1595,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEPeriod",
+      "line": 1606,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setENextBillingDate",
+      "line": 1626,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setECategoryId",
+      "line": 1638,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEAutoDeduct",
+      "line": 1659,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEAccountId",
+      "line": 1674,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowEditSubModal",
+      "line": 1690,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowReminderModal",
+      "line": 1719,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateReminder",
+      "line": 1727,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setRemTitle",
+      "line": 1736,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setRemAmount",
+      "line": 1750,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setRemDueDate",
+      "line": 1763,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowReminderModal",
+      "line": 1771,
+      "file": "apps/web/src/app/dashboard/commitments/page.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "apps/web/src/app/dashboard/patrimony/page.tsx",
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/dashboard/commitments",
+      "line": 717,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 74,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 111,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenCreateAsset",
+      "line": 300,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedFilter",
+      "line": 466,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedFilter",
+      "line": 515,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenCreateAsset",
+      "line": 532,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenValuation",
+      "line": 554,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenEditAsset",
+      "line": 561,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteAsset",
+      "line": 568,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenValuation",
+      "line": 670,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowAssetModal",
+      "line": 759,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleConfirmAsset",
+      "line": 765,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowValuationModal",
+      "line": 773,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleConfirmValuation",
+      "line": 778,
+      "file": "apps/web/src/app/dashboard/patrimony/page.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "apps/web/src/app/dashboard/calendar/page.tsx",
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 61,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSelectedAccountId",
+      "line": 204,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handlePrevMonth",
+      "line": 217,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleNextMonth",
+      "line": 228,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedDayNumber",
+      "line": 291,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowDayModal",
+      "line": 345,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowDayModal",
+      "line": 437,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowDayModal",
+      "line": 443,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowAddTxModal",
+      "line": 465,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateTxForDay",
+      "line": 473,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setAddTxType",
+      "line": 477,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setAddTxType",
+      "line": 489,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAddTxAmount",
+      "line": 508,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAddTxDesc",
+      "line": 519,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAddTxAccountId",
+      "line": 529,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAddTxCategoryId",
+      "line": 542,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowAddTxModal",
+      "line": 554,
+      "file": "apps/web/src/app/dashboard/calendar/page.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "apps/web/src/app/dashboard/page.tsx",
+      "file": "apps/web/src/app/dashboard/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/dashboard/family",
+      "line": 699,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/dashboard/reports",
+      "line": 1446,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 124,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 189,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setKidFeedback",
+      "line": 564,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTxInitialType",
+      "line": 677,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowNewGoalModal",
+      "line": 690,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowNewGoalModal",
+      "line": 727,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowNewGoalModal",
+      "line": 746,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedGoalForSave",
+      "line": 812,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setKidTxFilter",
+      "line": 886,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowNewGoalModal",
+      "line": 998,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateKidGoal",
+      "line": 1005,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setNewGoalEmoji",
+      "line": 1015,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNewGoalName",
+      "line": 1038,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNewGoalTarget",
+      "line": 1053,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowNewGoalModal",
+      "line": 1061,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowSaveToGoalModal",
+      "line": 1088,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSaveToKidGoal",
+      "line": 1100,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSaveGoalAmount",
+      "line": 1111,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSaveGoalAmount",
+      "line": 1125,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSaveGoalNote",
+      "line": 1139,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowSaveToGoalModal",
+      "line": 1147,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowTxModal",
+      "line": 1167,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateTransaction",
+      "line": 1172,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick fetchData",
+      "line": 1195,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTxInitialType",
+      "line": 1221,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTxInitialType",
+      "line": 1232,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTxInitialType",
+      "line": 1243,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowImportModal",
+      "line": 1254,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowReceiptModal",
+      "line": 1263,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateTransaction",
+      "line": 1278,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRefresh fetchData",
+      "line": 1279,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenEmailSync setShowEmailSyncModal",
+      "line": 1283,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenModal setTxInitialType",
+      "line": 1284,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onUpdateStatus handleUpdatePromotionStatus",
+      "line": 1293,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCreateReminder handleCreatePromotionReminder",
+      "line": 1294,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCurrencyChange setSelectedCurrency",
+      "line": 1301,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowReminderModal",
+      "line": 1326,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteReminder",
+      "line": 1352,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleToggleReminder",
+      "line": 1362,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowAccountModal",
+      "line": 1398,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowAccountModal",
+      "line": 1410,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onEdit setSelectedAccountForEdit",
+      "line": 1423,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onManualPayrollDeposit handleManualPayrollDeposit",
+      "line": 1427,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPayDebt setSelectedDebtForPay",
+      "line": 1428,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedTxForEdit",
+      "line": 1550,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedTxForVoid",
+      "line": 1560,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowTxModal",
+      "line": 1584,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateTransaction",
+      "line": 1588,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowAccountModal",
+      "line": 1595,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateAccount",
+      "line": 1596,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowEditAccountModal",
+      "line": 1603,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleUpdateAccount",
+      "line": 1608,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDelete handleDeleteAccount",
+      "line": 1609,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowReminderModal",
+      "line": 1616,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateReminder",
+      "line": 1619,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowPayReminderModal",
+      "line": 1626,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleConfirmPayReminder",
+      "line": 1632,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowPayDebtModal",
+      "line": 1639,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleConfirmPayDebt",
+      "line": 1645,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowEditTxModal",
+      "line": 1652,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleSaveEditTx",
+      "line": 1659,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowVoidTxModal",
+      "line": 1666,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onConfirm handleConfirmVoidTx",
+      "line": 1671,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowImportModal",
+      "line": 1678,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onImportComplete fetchData",
+      "line": 1681,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowReceiptModal",
+      "line": 1688,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSuccess fetchData",
+      "line": 1691,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShowEmailSyncModal",
+      "line": 1698,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSynced fetchData",
+      "line": 1700,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "kid-new-goal-name",
+      "line": 1033,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "kid-save-goal-note",
+      "line": 1135,
+      "file": "apps/web/src/app/dashboard/page.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "apps/web/src/app/dashboard/family/page.tsx",
+      "file": "apps/web/src/app/dashboard/family/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/dashboard",
+      "line": 1052,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 152,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 710,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 1093,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleInvite",
+      "line": 1110,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setInviteEmail",
+      "line": 1116,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setInviteRole",
+      "line": 1123,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setInviteParentEmail",
+      "line": 1158,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigator.clipboard.writeText",
+      "line": 1174,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleJoinByCode",
+      "line": 1191,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setJoinCode",
+      "line": 1196,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 1226,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedChildForTopUp",
+      "line": 1327,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedChildForSavings",
+      "line": 1341,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedChildControl",
+      "line": 1358,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleToggleFreezeChild",
+      "line": 1372,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleRespondRequest",
+      "line": 1412,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleRespondRequest",
+      "line": 1418,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleChangeCustomTitle",
+      "line": 1459,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleChangeRole",
+      "line": 1472,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleRemoveMember",
+      "line": 1488,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick fetchSplitSummary",
+      "line": 1514,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenSettleModal",
+      "line": 1595,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 1743,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedAllowanceForRequest",
+      "line": 1804,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteAllowance",
+      "line": 1833,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedAllowance",
+      "line": 1865,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedAllowance",
+      "line": 1875,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleResetAllowance",
+      "line": 1885,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 1952,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleCompleteMission",
+      "line": 2010,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDeleteMission",
+      "line": 2050,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleCompleteMission",
+      "line": 2076,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSelectedMission",
+      "line": 2085,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleUpdateMatching",
+      "line": 2141,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleUpdateMatching",
+      "line": 2147,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleUpdateMatching",
+      "line": 2153,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowMissionModal",
+      "line": 2181,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateMission",
+      "line": 2184,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMissionMemberId",
+      "line": 2189,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMissionTitle",
+      "line": 2206,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMissionDesc",
+      "line": 2217,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMissionAmount",
+      "line": 2231,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowMissionModal",
+      "line": 2239,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowApproveMissionModal",
+      "line": 2264,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleApproveMission",
+      "line": 2273,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMissionPayAccountId",
+      "line": 2280,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowApproveMissionModal",
+      "line": 2294,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowAllowModal",
+      "line": 2317,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateAllowance",
+      "line": 2320,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAllowMemberId",
+      "line": 2325,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAllowTitle",
+      "line": 2342,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAllowAmount",
+      "line": 2356,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAllowPeriod",
+      "line": 2365,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowAllowModal",
+      "line": 2377,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowExpenseModal",
+      "line": 2400,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleRecordExpense",
+      "line": 2408,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setExpenseAmount",
+      "line": 2416,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowExpenseModal",
+      "line": 2425,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowDisburseModal",
+      "line": 2448,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleDisburseAllowance",
+      "line": 2456,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDisburseAccountId",
+      "line": 2461,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDisburseAmount",
+      "line": 2479,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowDisburseModal",
+      "line": 2488,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSettleModalOpen",
+      "line": 2514,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSettleCreateTransfer",
+      "line": 2537,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSettleCreateTransfer",
+      "line": 2558,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSettleFromAccount",
+      "line": 2571,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSettleToAccount",
+      "line": 2588,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSettleNote",
+      "line": 2608,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSettleModalOpen",
+      "line": 2618,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleConfirmSettle",
+      "line": 2625,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowCreateChildModal",
+      "line": 2655,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleCreateChildAccount",
+      "line": 2666,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChildFullName",
+      "line": 2676,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChildEmail",
+      "line": 2689,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChildParentEmail",
+      "line": 2705,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChildPassword",
+      "line": 2717,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChildInitialBalance",
+      "line": 2733,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChildAllowanceAmount",
+      "line": 2745,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChildMaxSingle",
+      "line": 2757,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChildMaxDaily",
+      "line": 2769,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowCreateChildModal",
+      "line": 2778,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowEditParentalModal",
+      "line": 2805,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSaveParentalLimits",
+      "line": 2812,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditParentEmail",
+      "line": 2821,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditMaxSingle",
+      "line": 2836,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditMaxDaily",
+      "line": 2849,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowEditParentalModal",
+      "line": 2858,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowTopUpModal",
+      "line": 2885,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleTopUpChildAccount",
+      "line": 2892,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTopUpFromAccountId",
+      "line": 2899,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTopUpAmount",
+      "line": 2923,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTopUpNotes",
+      "line": 2935,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowTopUpModal",
+      "line": 2943,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowChildSavingsDepositModal",
+      "line": 2970,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleDirectDepositToChildSavings",
+      "line": 2981,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSavingsFromAccountId",
+      "line": 2989,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSavingsGoalId",
+      "line": 3008,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSavingsNewGoalName",
+      "line": 3030,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSavingsNewGoalTarget",
+      "line": 3044,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSavingsDepositAmount",
+      "line": 3061,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSavingsDepositNote",
+      "line": 3073,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowChildSavingsDepositModal",
+      "line": 3081,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowChildRequestModal",
+      "line": 3111,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSendChildRequest",
+      "line": 3118,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setReqAmount",
+      "line": 3129,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setReqReason",
+      "line": 3143,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowChildRequestModal",
+      "line": 3152,
+      "file": "apps/web/src/app/dashboard/family/page.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "apps/mobile/app/+not-found.tsx",
+      "file": "apps/mobile/app/+not-found.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 13,
+      "file": "apps/mobile/app/+not-found.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "apps/mobile/components/modals/ReceiptScanModal.tsx",
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRequestClose onClose",
+      "line": 341,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress onClose",
+      "line": 354,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleTakePhoto",
+      "line": 377,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handlePickImage",
+      "line": 389,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSelectSample",
+      "line": 459,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setRawText",
+      "line": 486,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleAnalyzeText",
+      "line": 493,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleTakePhoto",
+      "line": 514,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handlePickImage",
+      "line": 518,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setMerchantName",
+      "line": 545,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setAmount",
+      "line": 556,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setTaxAmount",
+      "line": 568,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDate",
+      "line": 581,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setAccountId",
+      "line": 592,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setCategoryId",
+      "line": 609,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onValueChange setIsShared",
+      "line": 628,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setNotes",
+      "line": 654,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleReset",
+      "line": 660,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress onClose",
+      "line": 670,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleConfirm",
+      "line": 676,
+      "file": "apps/mobile/components/modals/ReceiptScanModal.tsx"
+    }
+  ]
+}

@@ -585,6 +585,7 @@ export class EmailImapWorkerService implements OnModuleInit, OnModuleDestroy {
     }
 
     let processedCount = 0;
+    let promotionsCount = 0;
     let duplicateCount = 0;
     let ignoredCount = 0;
     let failedCount = 0;
@@ -594,6 +595,7 @@ export class EmailImapWorkerService implements OnModuleInit, OnModuleDestroy {
       const payload = await this.parseRawMimeMessage(raw);
       const res = await this.emailSyncService.processIncomingEmail(conn, payload);
       if (res.status === EmailSyncResultStatus.PROCESSED) processedCount++;
+      else if (res.status === EmailSyncResultStatus.PROMOTION_CAPTURED) promotionsCount++;
       else if (res.status === EmailSyncResultStatus.DUPLICATE) duplicateCount++;
       else if (res.status === EmailSyncResultStatus.FAILED) failedCount++;
       else ignoredCount++;
@@ -610,6 +612,7 @@ export class EmailImapWorkerService implements OnModuleInit, OnModuleDestroy {
       success: true,
       scannedCount: rawMessages.length,
       processedCount,
+      promotionsCount,
       duplicateCount,
       ignoredCount,
       failedCount,

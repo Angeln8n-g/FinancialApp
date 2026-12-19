@@ -62,9 +62,25 @@ enum EmailConnectionStatus {
 
 enum EmailSyncResultStatus {
   PROCESSED
+  PROMOTION_CAPTURED
   DUPLICATE
   IGNORED_NON_BANKING
   FAILED
+}
+
+enum BankPromotionType {
+  CASHBACK
+  DISCOUNT
+  POINTS
+  INSTALLMENTS
+  BONUS
+}
+
+enum BankPromotionStatus {
+  ACTIVE
+  USED
+  DISMISSED
+  EXPIRED
 }
 
 model User {
@@ -104,6 +120,7 @@ model Household {
   notifications    Notification[]
   emailConnections EmailConnection[]
   emailSyncLogs    EmailSyncLog[]
+  bankPromotions   BankPromotion[]
 }
 
 model Reminder {
@@ -202,6 +219,7 @@ model Account {
   debts         Debt[]
   defaultForEmails EmailConnection[] @relation("DefaultEmailAccount")
   emailSyncLogs    EmailSyncLog[]
+  bankPromotions   BankPromotion[]
 
   @@index([householdId])
 }
@@ -449,6 +467,7 @@ model EmailConnection {
   household          Household             @relation(fields: [householdId], references: [id], onDelete: Cascade)
   defaultAccount     Account?              @relation("DefaultEmailAccount", fields: [defaultAccountId], references: [id], onDelete: SetNull)
   syncLogs           EmailSyncLog[]
+  promotions         BankPromotion[]
 
   @@unique([householdId, emailAddress])
   @@index([householdId, isActive])
@@ -485,4 +504,39 @@ model EmailSyncLog {
   @@unique([connectionId, messageId])
   @@index([householdId, createdAt(sort: Desc)])
   @@index([connectionId, createdAt(sort: Desc)])
+}
+
+model BankPromotion {
+  id                   String              @id @default(uuid())
+  householdId          String
+  connectionId         String?
+  accountId            String?
+  messageId            String
+  bankName             String
+  title                String
+  merchant             String?
+  categoryHint         String?
+  promoType            BankPromotionType   @default(CASHBACK)
+  benefitValue         Decimal?            @db.Decimal(10, 2)
+  benefitUnit          String              @default("PERCENT") // PERCENT, FIXED, MULTIPLIER
+  maxBenefitCap        Decimal?            @db.Decimal(12, 2)
+  minSpend             Decimal?            @db.Decimal(12, 2)
+  currency             String?
+  cardHint             String?
+  opportunityProposal  String              @db.Text
+  estimatedSavings     Decimal?            @db.Decimal(12, 2)
+  validUntil           DateTime?
+  rawSnippet           String?             @db.Text
+  sourceSubject        String?
+  sourceFrom           String?
+  status               BankPromotionStatus @default(ACTIVE)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  household            Household           @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  connection           EmailConnection?    @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  account              Account?            @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@unique([householdId, messageId])
+  @@index([householdId, status, createdAt(sort: Desc)])
 }

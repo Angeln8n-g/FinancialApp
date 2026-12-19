@@ -366,6 +366,10 @@ export default function CourseCampusClient({
                             <img
                               src={visualMeta.imageSrc}
                               alt={`Módulo ${mod.id}: ${mod.title}`}
+                              width={1200}
+                              height={675}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                             />
                             <div className="absolute top-3 left-3 flex items-center gap-1.5">

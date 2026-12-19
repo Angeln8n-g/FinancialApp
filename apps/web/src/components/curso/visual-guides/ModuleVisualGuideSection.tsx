@@ -243,6 +243,10 @@ export default function ModuleVisualGuideSection({
               <img
                 src={meta.imageSrc}
                 alt={`${meta.badge}: ${meta.title}`}
+                width={1200}
+                height={675}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-cover block"
               />
             </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import gsap from 'gsap';
@@ -31,10 +32,11 @@ import {
   PiggyBank,
   MoreHorizontal,
 } from 'lucide-react';
-import ThemeModal from './modals/ThemeModal';
-import UserProfileModal from './modals/UserProfileModal';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { useHouseholdSocket } from '@/hooks/useHouseholdSocket';
+
+const ThemeModal = dynamic(() => import('./modals/ThemeModal'), { ssr: false });
+const UserProfileModal = dynamic(() => import('./modals/UserProfileModal'), { ssr: false });
 
 interface NavbarProps {
   user?: any;
@@ -85,8 +87,18 @@ function NotificationBell({
 
   useEffect(() => {
     fetchNotifs();
-    const interval = setInterval(fetchNotifs, 20000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      fetchNotifs();
+    }, 60000);
+    const handleVisibility = () => {
+      if (!document.hidden) fetchNotifs();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, [fetchNotifs]);
 
   // Actualización en tiempo real vía WebSocket
@@ -95,6 +107,7 @@ function NotificationBell({
       !payload ||
       payload.entity === 'notification' ||
       payload.entity === 'email_sync' ||
+      payload.entity === 'bank_promotion' ||
       payload.type === 'TRANSACTION_CREATED'
     ) {
       fetchNotifs();
@@ -200,7 +213,7 @@ function NotificationBell({
       router.push('/dashboard/family');
     } else if (n.type === 'REMINDER_DUE' && !isChildAccount) {
       router.push('/dashboard/commitments');
-    } else if (n.type === 'EMAIL_AUTO_SYNC') {
+    } else if (n.type === 'EMAIL_AUTO_SYNC' || n.type === 'BANK_PROMOTION') {
       router.push('/dashboard');
     } else {
       router.push('/dashboard');
@@ -323,18 +336,21 @@ function NotificationBell({
               displayedNotifs.map((n) => (
                 <div
                   key={n.id}
-                  onClick={() => handleNotificationClick(n)}
-                  className={`p-3 rounded-xl border text-xs transition-colors cursor-pointer group flex items-start justify-between gap-2.5 ${
+                  className={`p-3 rounded-xl border text-xs transition-colors group flex items-start justify-between gap-2.5 ${
                     isChildAccount
                       ? n.isRead
                         ? 'bg-slate-50 border-slate-200 opacity-75 hover:bg-slate-100'
                         : 'bg-sky-50 border-sky-200 hover:bg-sky-100/70'
                       : n.isRead
-                      ? 'bg-[#0A1128]/60 border-[#1E2B4D]/60 opacity-65 hover:opacity-90'
-                      : 'bg-[#162347] border-[var(--primary-border)] hover:bg-[#1D2D5A]'
+                      ? 'bg-[var(--surface)]/60 border-[var(--border)] opacity-65 hover:opacity-90'
+                      : 'bg-[var(--surface-hover)] border-[var(--primary-border)] hover:bg-[var(--surface-active)]'
                   }`}
                 >
-                  <div className="flex items-start gap-2 flex-1 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => handleNotificationClick(n)}
+                    className="flex items-start gap-2 flex-1 min-w-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-lg"
+                  >
                     {!n.isRead && (
                       <span
                         className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
@@ -343,17 +359,17 @@ function NotificationBell({
                       />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className={`font-bold text-xs ${isChildAccount ? 'text-[#1E1B4B]' : 'text-slate-100'}`}>
+                      <p className={`font-bold text-xs ${isChildAccount ? 'text-[#1E1B4B]' : 'text-[var(--foreground)]'}`}>
                         {n.title}
                       </p>
-                      <p className={`text-xs mt-0.5 leading-relaxed ${isChildAccount ? 'text-slate-700' : 'text-slate-300'}`}>
+                      <p className={`text-xs mt-0.5 leading-relaxed ${isChildAccount ? 'text-slate-700' : 'text-[var(--foreground-muted)]'}`}>
                         {n.body}
                       </p>
-                      <span className={`text-[11px] mt-1 block tabular-nums ${isChildAccount ? 'text-slate-500' : 'text-slate-400'}`}>
+                      <span className={`text-[11px] mt-1 block tabular-nums ${isChildAccount ? 'text-slate-500' : 'text-[var(--foreground-subtle)]'}`}>
                         {formatRelativeTime(n.createdAt)}
                       </span>
                     </div>
-                  </div>
+                  </button>
 
                   <div className="flex items-center gap-1 shrink-0">
                     {!n.isRead && (
@@ -366,7 +382,7 @@ function NotificationBell({
                         className={`p-1 rounded-lg transition-colors cursor-pointer ${
                           isChildAccount
                             ? 'text-sky-700 hover:bg-sky-200/70'
-                            : 'text-emerald-400 hover:bg-[#0A1128]'
+                            : 'text-emerald-400 hover:bg-[var(--surface)]'
                         }`}
                         title="Marcar como leída"
                         aria-label="Marcar como leída"
@@ -380,7 +396,7 @@ function NotificationBell({
                       className={`p-1 rounded-lg transition-colors cursor-pointer ${
                         isChildAccount
                           ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
-                          : 'text-slate-500 hover:text-rose-400 hover:bg-[#0A1128]'
+                          : 'text-slate-500 hover:text-rose-400 hover:bg-[var(--surface)]'
                       }`}
                       title="Eliminar notificación"
                       aria-label="Eliminar notificación"
@@ -928,13 +944,17 @@ export default function Navbar({
         )}
       </div>
 
-      <ThemeModal isOpen={showThemeModal} onClose={() => setShowThemeModal(false)} />
-      <UserProfileModal
-        isOpen={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-        user={user}
-        household={household}
-      />
+      {showThemeModal && (
+        <ThemeModal isOpen={showThemeModal} onClose={() => setShowThemeModal(false)} />
+      )}
+      {showProfileModal && (
+        <UserProfileModal
+          isOpen={showProfileModal}
+          onClose={() => setShowProfileModal(false)}
+          user={user}
+          household={household}
+        />
+      )}
     </>
   );
 }

@@ -21,7 +21,7 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     title: 'Mapa de los 3 bolsillos y consolidación multimoneda',
     subtitle:
       'Separa con claridad tu liquidez operativa, tus reservas de ahorro y tus líneas de crédito antes de planificar.',
-    imageSrc: '/images/curso/guias/01-diagnostico-y-cuentas.jpg',
+    imageSrc: '/images/curso/guias/01-diagnostico-y-cuentas.webp',
     svgAriaLabel:
       'Diagrama de los tres bolsillos financieros del hogar: liquidez operativa, ahorro o reserva, y línea de crédito vinculados en la Moneda Base de HogarIQ.',
     takeaways: [
@@ -37,7 +37,7 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     title: 'Árbol de decisión anti-doble conteo y 5 canales de captura',
     subtitle:
       'Clasifica cada movimiento en segundos según si entra, sale o solo cambia de cuenta dentro de tu hogar.',
-    imageSrc: '/images/curso/guias/02-registro-de-movimientos.jpg',
+    imageSrc: '/images/curso/guias/02-registro-de-movimientos.webp',
     svgAriaLabel:
       'Árbol de decisión para diferenciar Ingreso, Gasto y Transferencia entre cuentas propias, junto con los cinco métodos de registro de HogarIQ.',
     takeaways: [
@@ -53,7 +53,7 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     title: 'Anatomía de "Disponible Hoy" y referencia 50 / 30 / 20',
     subtitle:
       'Entiende por qué el saldo del banco engaña y cómo HogarIQ protege tus compromisos antes de calcular tu margen diario.',
-    imageSrc: '/images/curso/guias/03-presupuestos-y-disponible-hoy.jpg',
+    imageSrc: '/images/curso/guias/03-presupuestos-y-disponible-hoy.webp',
     svgAriaLabel:
       'Fórmula visual de Disponible Libre de Culpa y Disponible Hoy en HogarIQ con estados Saludable, Ajustado y Atención, más barra orientativa 50 30 20.',
     takeaways: [
@@ -69,7 +69,7 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     title: 'Escalera de resiliencia: Fondo de Emergencia vs. Metas con fecha',
     subtitle:
       'Aplica "págate a ti primero", avanza por escalones alcanzables y evita mezclar tu colchón de seguridad con proyectos.',
-    imageSrc: '/images/curso/guias/04-fondo-de-emergencia-y-metas.jpg',
+    imageSrc: '/images/curso/guias/04-fondo-de-emergencia-y-metas.webp',
     svgAriaLabel:
       'Escalera de construcción del fondo de emergencia de uno a seis meses de gastos esenciales, separada de las metas de ahorro con fecha objetivo.',
     takeaways: [
@@ -85,7 +85,7 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     title: 'Calendario de flujo mensual y multiplicador anualizado',
     subtitle:
       'Visualiza cómo pequeños cobros acumulados drenan el año y por qué importa alinear vencimientos con tus días de nómina.',
-    imageSrc: '/images/curso/guias/05-suscripciones-y-calendario.jpg',
+    imageSrc: '/images/curso/guias/05-suscripciones-y-calendario.webp',
     svgAriaLabel:
       'Línea de tiempo mensual comparando días de nómina frente a cobros concentrados y gráfico de impacto anualizado de suscripciones y gastos hormiga.',
     takeaways: [
@@ -101,7 +101,7 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     title: 'Ciclo de tarjeta de crédito y Avalancha vs. Bola de Nieve',
     subtitle:
       'Domina las fechas sin intereses, elige tu método de amortización y aplica la regla correcta al abonar en PayDebtModal.',
-    imageSrc: '/images/curso/guias/06-gestion-de-deudas.jpg',
+    imageSrc: '/images/curso/guias/06-gestion-de-deudas.webp',
     svgAriaLabel:
       'Línea del ciclo de tarjeta con Día de Corte y Día Límite de Pago, comparativa entre Método Avalancha y Método Bola de Nieve, y advertencia de PayDebtModal.',
     takeaways: [
@@ -117,7 +117,7 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     title: 'Ecosistema familiar: Split 50/50 y circuito Mi Alcancía',
     subtitle:
       'Coordina acuerdos transparentes entre adultos por roles y acompaña la educación financiera infantil con límites seguros.',
-    imageSrc: '/images/curso/guias/07-finanzas-familiares-y-educacion-infantil.jpg',
+    imageSrc: '/images/curso/guias/07-finanzas-familiares-y-educacion-infantil.webp',
     svgAriaLabel:
       'Diagrama del hogar colaborativo en HogarIQ mostrando roles adultos con división cincuenta cincuenta y el circuito parental hacia Mi Alcancía infantil.',
     takeaways: [
@@ -133,7 +133,7 @@ export const VISUAL_GUIDE_CATALOG: Record<string, VisualGuideMetadata> = {
     title: 'Balanza patrimonial, Simulador What-If y soberanía de datos',
     subtitle:
       'Integra patrimonio neto, proyección de liquidez a 30–60 días y protección de credenciales en el mapa completo de HogarIQ.',
-    imageSrc: '/images/curso/guias/08-patrimonio-proyeccion-y-privacidad.jpg',
+    imageSrc: '/images/curso/guias/08-patrimonio-proyeccion-y-privacidad.webp',
     svgAriaLabel:
       'Balanza de Activos menos Pasivos igual a Patrimonio Neto y mapa de rutas entre /dashboard/patrimony, Simulador What-If en /dashboard, /dashboard/reports y /privacy.',
     takeaways: [

@@ -118,7 +118,7 @@ export default function KPICards({ summary, selectedCurrency = 'USD', onCurrency
             <select
               value={baseCurrency}
               onChange={(e) => onCurrencyChange(e.target.value)}
-              className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer text-xs"
+              className="bg-transparent text-emerald-400 font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-md px-1 cursor-pointer text-xs"
               aria-label="Moneda base"
             >
               <option value="USD" className="bg-[#101A36] text-slate-100">USD ($)</option>

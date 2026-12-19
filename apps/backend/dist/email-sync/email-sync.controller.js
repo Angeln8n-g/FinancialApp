@@ -117,6 +117,18 @@ let EmailSyncController = class EmailSyncController {
     async simulate(user, dto) {
         return this.emailSyncService.simulateBankEmail(user.userId, user.householdId, dto);
     }
+    async getPromotions(user, status) {
+        return this.emailSyncService.getPromotions(user.householdId, user.userId, status === 'ALL' ? 'ALL' : 'ACTIVE');
+    }
+    async updatePromotion(user, id, dto) {
+        return this.emailSyncService.updatePromotionStatus(user.householdId, user.userId, id, dto.status);
+    }
+    async remindPromotion(user, id) {
+        return this.emailSyncService.createPromotionReminder(user.householdId, user.userId, id);
+    }
+    async deletePromotion(user, id) {
+        return this.emailSyncService.deletePromotion(user.householdId, user.userId, id);
+    }
 };
 exports.EmailSyncController = EmailSyncController;
 __decorate([
@@ -193,6 +205,39 @@ __decorate([
         email_sync_dto_1.SimulateBankEmailDto]),
     __metadata("design:returntype", Promise)
 ], EmailSyncController.prototype, "simulate", null);
+__decorate([
+    (0, common_1.Get)('promotions'),
+    __param(0, (0, get_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Query)('status')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [get_user_decorator_1.UserPayload, String]),
+    __metadata("design:returntype", Promise)
+], EmailSyncController.prototype, "getPromotions", null);
+__decorate([
+    (0, common_1.Patch)('promotions/:id'),
+    __param(0, (0, get_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Param)('id')),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [get_user_decorator_1.UserPayload, String, email_sync_dto_1.UpdateBankPromotionDto]),
+    __metadata("design:returntype", Promise)
+], EmailSyncController.prototype, "updatePromotion", null);
+__decorate([
+    (0, common_1.Post)('promotions/:id/remind'),
+    __param(0, (0, get_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [get_user_decorator_1.UserPayload, String]),
+    __metadata("design:returntype", Promise)
+], EmailSyncController.prototype, "remindPromotion", null);
+__decorate([
+    (0, common_1.Delete)('promotions/:id'),
+    __param(0, (0, get_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [get_user_decorator_1.UserPayload, String]),
+    __metadata("design:returntype", Promise)
+], EmailSyncController.prototype, "deletePromotion", null);
 exports.EmailSyncController = EmailSyncController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)(['email-sync', 'api/email-sync']),

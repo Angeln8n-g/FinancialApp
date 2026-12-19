@@ -467,6 +467,7 @@ let EmailImapWorkerService = EmailImapWorkerService_1 = class EmailImapWorkerSer
             throw new common_1.BadRequestException(this.formatImapError(err));
         }
         let processedCount = 0;
+        let promotionsCount = 0;
         let duplicateCount = 0;
         let ignoredCount = 0;
         let failedCount = 0;
@@ -476,6 +477,8 @@ let EmailImapWorkerService = EmailImapWorkerService_1 = class EmailImapWorkerSer
             const res = await this.emailSyncService.processIncomingEmail(conn, payload);
             if (res.status === client_1.EmailSyncResultStatus.PROCESSED)
                 processedCount++;
+            else if (res.status === client_1.EmailSyncResultStatus.PROMOTION_CAPTURED)
+                promotionsCount++;
             else if (res.status === client_1.EmailSyncResultStatus.DUPLICATE)
                 duplicateCount++;
             else if (res.status === client_1.EmailSyncResultStatus.FAILED)
@@ -493,6 +496,7 @@ let EmailImapWorkerService = EmailImapWorkerService_1 = class EmailImapWorkerSer
             success: true,
             scannedCount: rawMessages.length,
             processedCount,
+            promotionsCount,
             duplicateCount,
             ignoredCount,
             failedCount,

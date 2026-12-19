@@ -40,6 +40,7 @@ export declare class EmailImapWorkerService implements OnModuleInit, OnModuleDes
         success: boolean;
         scannedCount: number;
         processedCount: number;
+        promotionsCount: number;
         duplicateCount: number;
         ignoredCount: number;
         failedCount: number;

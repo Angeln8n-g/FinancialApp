@@ -100,6 +100,7 @@ export default function CommitmentsPage() {
   const [remDueDate, setRemDueDate] = useState('');
   const [remSubscriptionId, setRemSubscriptionId] = useState('');
   const [remDebtId, setRemDebtId] = useState('');
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     if (!getToken()) {
@@ -108,16 +109,34 @@ export default function CommitmentsPage() {
     }
 
     try {
-      const [resDebts, resSubs, resAccounts, resCategories] = await Promise.all([
-        apiFetch('/api/debts').catch(() => []),
-        apiFetch('/api/subscriptions').catch(() => ({
-          totalMonthlyConsumption: 0,
-          totalAnnualConsumption: 0,
-          subscriptions: [],
-        })),
-        apiFetch('/api/accounts').catch(() => []),
-        apiFetch('/api/categories').catch(() => []),
+      setFetchError(null);
+      const results = await Promise.allSettled([
+        apiFetch('/api/debts'),
+        apiFetch('/api/subscriptions'),
+        apiFetch('/api/accounts'),
+        apiFetch('/api/categories'),
       ]);
+
+      const failedCount = results.filter((r) => r.status === 'rejected').length;
+      if (failedCount > 0) {
+        setFetchError(
+          failedCount === results.length
+            ? 'No pudimos conectar con el servidor. Las deudas y suscripciones pueden no reflejar tus datos reales.'
+            : `No se pudieron cargar ${failedCount} secciones de compromisos. Verifica tu conexión e intenta de nuevo.`
+        );
+      }
+
+      const val = <T,>(idx: number, fallback: T): T =>
+        results[idx].status === 'fulfilled' ? (results[idx] as PromiseFulfilledResult<T>).value : fallback;
+
+      const resDebts = val<any[]>(0, []);
+      const resSubs = val<any>(1, {
+        totalMonthlyConsumption: 0,
+        totalAnnualConsumption: 0,
+        subscriptions: [],
+      });
+      const resAccounts = val<any[]>(2, []);
+      const resCategories = val<any[]>(3, []);
 
       setDebts(Array.isArray(resDebts) ? resDebts : []);
       setSubData(resSubs);
@@ -129,6 +148,7 @@ export default function CommitmentsPage() {
       }
     } catch (err) {
       console.error('Error cargando compromisos:', err);
+      setFetchError('Ocurrió un error al cargar compromisos. Intenta recargar.');
     } finally {
       setLoading(false);
     }
@@ -458,6 +478,21 @@ export default function CommitmentsPage() {
       <Navbar user={user} household={household} />
 
       <main className="max-w-6xl mx-auto px-4 py-8 space-y-10">
+        {fetchError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"
+          >
+            <span>{fetchError}</span>
+            <button
+              type="button"
+              onClick={() => fetchData()}
+              className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-100 font-semibold text-xs transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
         {/* ============================================================ */}
         {/* 1. SECCIÓN DE DEUDAS, PRÉSTAMOS Y PLANES DE MITIGACIÓN       */}
         {/* ============================================================ */}

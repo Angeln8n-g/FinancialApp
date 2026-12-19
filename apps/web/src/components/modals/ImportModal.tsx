@@ -352,12 +352,15 @@ export default function ImportModal({
 
               {/* Opción de pegar texto crudo */}
               <div className="text-center">
-                <span className="text-xs text-slate-500">O también puedes pegar filas copiadas de tu portal web:</span>
+                <label htmlFor="import-raw-csv" className="text-xs text-slate-400 block">
+                  O también puedes pegar filas copiadas de tu portal web:
+                </label>
                 <textarea
+                  id="import-raw-csv"
                   placeholder="2026-05-12, Supermercado Mercadona, -45.50&#10;2026-05-13, Transferencia Nómina, 2100.00"
                   value={rawText}
                   onChange={(e) => setRawText(e.target.value)}
-                  className="mt-2 w-full h-24 p-3 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500"
+                  className="mt-2 w-full h-24 p-3 rounded-xl bg-[var(--input-bg)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus:border-emerald-500"
                 />
                 {rawText.trim().length > 0 && (
                   <button
@@ -535,9 +538,10 @@ export default function ImportModal({
                         </td>
                         <td className="p-3">
                           <select
+                            aria-label="Categoría de la fila"
                             value={row.categoryId || ''}
                             onChange={(e) => updateRowField(row.id, 'categoryId', e.target.value || undefined)}
-                            className="px-2 py-1 rounded bg-[#0A1128] border border-[#1E2B4D] text-slate-200 text-xs font-medium focus:outline-none"
+                            className="px-2 py-1 rounded bg-[var(--input-bg)] border border-[var(--border)] text-[var(--foreground)] text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                           >
                             <option value="">Sin Categoría</option>
                             {categories.map((cat) => (

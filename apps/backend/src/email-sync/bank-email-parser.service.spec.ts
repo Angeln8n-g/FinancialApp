@@ -1,4 +1,4 @@
-import { TransactionType } from '@prisma/client';
+import { BankPromotionType, TransactionType } from '@prisma/client';
 import { BankEmailParserService } from './bank-email-parser.service';
 
 describe('BankEmailParserService', () => {
@@ -142,5 +142,77 @@ describe('BankEmailParserService', () => {
     expect(declined.isBankingTransaction).toBe(false);
     expect(statement.isBankingTransaction).toBe(false);
     expect(promo.isBankingTransaction).toBe(false);
+  });
+
+  it('should parse a bank cashback promotional email with cap, minSpend, and expiry date', () => {
+    const promo = parser.parseBankPromotion({
+      fromAddress: 'promociones@bhd.com.do',
+      fromName: 'Banco BHD',
+      subject: 'Disfruta 20% de Cashback en Supermercado Nacional',
+      textBody: `
+        Banco BHD premia tus compras con tu Tarjeta de Crédito Visa.
+        Obtén 20% de Cashback en Supermercado Nacional.
+        Compra mínima: $40.00 USD
+        Tope máximo: $50.00 USD
+        Válido hasta el 31 de diciembre de 2026.
+      `,
+      date: new Date('2026-12-18T12:00:00Z'),
+    });
+
+    expect(promo.isBankPromotion).toBe(true);
+    expect(promo.promoType).toBe(BankPromotionType.CASHBACK);
+    expect(promo.benefitValue).toBe(20);
+    expect(promo.benefitUnit).toBe('PERCENT');
+    expect(promo.merchant).toBe('Supermercado Nacional');
+    expect(promo.categoryHint).toBe('Supermercado');
+    expect(promo.bankName).toBe('Banco BHD');
+    expect(promo.minSpend).toBe(40);
+    expect(promo.maxBenefitCap).toBe(50);
+    expect(promo.currency).toBe('USD');
+    expect(promo.cardHint).toContain('Visa');
+    expect(promo.validUntil?.getFullYear()).toBe(2026);
+    expect(promo.validUntil?.getMonth()).toBe(11);
+    expect(promo.validUntil?.getDate()).toBe(31);
+  });
+
+  it('should parse discount and points multiplier promotions', () => {
+    const discount = parser.parseBankPromotion({
+      fromAddress: 'ofertas@popularenlinea.com',
+      subject: '15% de descuento en restaurantes con tu tarjeta Mastercard',
+      textBody: 'Aprovecha un 15% de descuento en restaurantes participantes pagando con Mastercard.',
+    });
+    const points = parser.parseBankPromotion({
+      fromAddress: 'rewards@chase.com',
+      subject: 'Earn 3x puntos en viajes',
+      textBody: 'Usa tu Chase Visa y gana 3x puntos en aerolíneas y hoteles.',
+    });
+
+    expect(discount.isBankPromotion).toBe(true);
+    expect(discount.promoType).toBe(BankPromotionType.DISCOUNT);
+    expect(discount.benefitValue).toBe(15);
+    expect(discount.benefitUnit).toBe('PERCENT');
+    expect(discount.categoryHint).toBe('Comida & Restaurantes');
+
+    expect(points.isBankPromotion).toBe(true);
+    expect(points.promoType).toBe(BankPromotionType.POINTS);
+    expect(points.benefitValue).toBe(3);
+    expect(points.benefitUnit).toBe('MULTIPLIER');
+    expect(points.categoryHint).toBe('Viajes');
+  });
+
+  it('should reject OTP and pre-approved loan spam in parseBankPromotion', () => {
+    const otp = parser.parseBankPromotion({
+      fromAddress: 'seguridad@bhd.com.do',
+      subject: 'Código de verificación',
+      textBody: 'Tu código OTP es 123456 para cashback.',
+    });
+    const loan = parser.parseBankPromotion({
+      fromAddress: 'mercadeo@banreservas.com',
+      subject: 'Préstamo pre-aprobado inmediato',
+      textBody: 'Solicita tu préstamo personal con 20% de descuento en comisiones.',
+    });
+
+    expect(otp.isBankPromotion).toBe(false);
+    expect(loan.isBankPromotion).toBe(false);
   });
 });

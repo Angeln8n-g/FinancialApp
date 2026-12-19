@@ -1,5 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AccountType, EmailSyncResultStatus, TransactionType } from '@prisma/client';
+import {
+  AccountType,
+  BankPromotionStatus,
+  BankPromotionType,
+  EmailSyncResultStatus,
+  TransactionType,
+} from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -21,6 +27,16 @@ describe('EmailSyncService', () => {
     },
     transaction: {
       findFirst: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+    },
+    bankPromotion: {
+      upsert: jest.fn(),
+      create: jest.fn(),
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      update: jest.fn(),
+      updateMany: jest.fn(),
+      delete: jest.fn(),
     },
     debt: {
       findFirst: jest.fn(),
@@ -234,5 +250,82 @@ describe('EmailSyncService', () => {
     });
     expect(dupResult.status).toBe(EmailSyncResultStatus.DUPLICATE);
     expect(mockTransactionsService.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('routes a bank cashback promo email to BankPromotion with personalized savings estimate', async () => {
+    const conn = {
+      id: 'conn_1',
+      userId: 'user_1',
+      householdId: 'hh_1',
+      emailAddress: 'angel@gmail.com',
+      defaultAccountId: 'acc_card',
+      senderFilter: null,
+    };
+
+    mockPrisma.emailSyncLog.findUnique.mockResolvedValueOnce(null);
+    mockPrisma.account.findMany.mockResolvedValue([
+      {
+        id: 'acc_card',
+        name: 'Visa Oro BHD',
+        type: AccountType.CREDIT_CARD,
+        currency: 'USD',
+        institutionName: 'Banco BHD',
+        lastFourDigits: '4521',
+      },
+    ]);
+    // 45-day spend of 360 in Supermercado -> ~240/month -> 20% = 48.00 savings
+    mockPrisma.transaction.findMany.mockResolvedValueOnce([
+      {
+        amount: 360,
+        description: 'Compras Supermercado Nacional',
+        category: { name: 'Supermercado' },
+      },
+    ]);
+    mockPrisma.bankPromotion.upsert.mockImplementationOnce(({ create }: any) =>
+      Promise.resolve({
+        id: 'promo_1',
+        ...create,
+        status: BankPromotionStatus.ACTIVE,
+      }),
+    );
+    mockPrisma.emailSyncLog.create.mockResolvedValueOnce({
+      id: 'log_promo_1',
+      status: EmailSyncResultStatus.PROMOTION_CAPTURED,
+    });
+
+    const result = await service.processIncomingEmail(conn, {
+      uid: 11,
+      messageId: '<promo-001@bhd.com.do>',
+      fromAddress: 'promociones@bhd.com.do',
+      fromName: 'Banco BHD',
+      subject: '20% de Cashback en Supermercado Nacional',
+      textBody:
+        'Disfruta 20% de Cashback en Supermercado Nacional con tu Tarjeta de Crédito Visa *4521. Tope máximo: $60.00 USD. Válido hasta el 31 de diciembre de 2026.',
+      date: new Date('2026-12-18T14:00:00Z'),
+    });
+
+    expect(result.status).toBe(EmailSyncResultStatus.PROMOTION_CAPTURED);
+    expect(mockTransactionsService.create).not.toHaveBeenCalled();
+    expect(mockPrisma.bankPromotion.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          householdId: 'hh_1',
+          accountId: 'acc_card',
+          promoType: BankPromotionType.CASHBACK,
+          estimatedSavings: 48,
+        }),
+      }),
+    );
+    expect(mockNotificationsService.createNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'BANK_PROMOTION',
+      }),
+    );
+    expect(mockEventsGateway.notifyHouseholdChange).toHaveBeenCalledWith(
+      'hh_1',
+      'bank_promotion',
+      'CREATE',
+      'user_1',
+    );
   });
 });

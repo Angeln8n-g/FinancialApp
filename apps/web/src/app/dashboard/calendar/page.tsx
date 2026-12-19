@@ -286,17 +286,19 @@ export default function CalendarPage() {
               const pendingRems = remsForDay.filter(r => !r.isPaid);
 
               return (
-                <div
+                <button
+                  type="button"
                   key={dayNum}
                   onClick={() => {
                     setSelectedDayNumber(dayNum);
                     setShowDayModal(true);
                   }}
-                  className={`min-h-[68px] sm:h-24 lg:h-28 rounded-lg sm:rounded-xl p-1 sm:p-2 bg-[#101A36] border transition-all cursor-pointer flex flex-col justify-between min-w-0 overflow-hidden hover:border-emerald-500/50 hover:bg-[#162347] ${
+                  aria-label={`Ver movimientos y recordatorios del día ${dayNum}`}
+                  className={`w-full text-left min-h-[68px] sm:h-24 lg:h-28 rounded-lg sm:rounded-xl p-1 sm:p-2 bg-[#101A36] border transition-colors cursor-pointer flex flex-col justify-between min-w-0 overflow-hidden hover:border-emerald-500/50 hover:bg-[#162347] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
                     isToday ? 'border-emerald-500 bg-emerald-950/20 shadow-md shadow-emerald-950/30' : 'border-[#1E2B4D]'
                   }`}
                 >
-                  <div className="flex justify-between items-center gap-0.5">
+                  <div className="flex justify-between items-center gap-0.5 w-full">
                     <span className={`text-[11px] sm:text-xs font-bold w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center tabular-nums shrink-0 ${isToday ? 'bg-emerald-500 text-[#0A1128] font-bold' : 'text-slate-300'}`}>
                       {dayNum}
                     </span>
@@ -308,7 +310,7 @@ export default function CalendarPage() {
                     )}
                   </div>
 
-                  <div className="space-y-0.5 sm:space-y-1 my-auto min-w-0">
+                  <div className="space-y-0.5 sm:space-y-1 my-auto min-w-0 w-full">
                     {dayIncome > 0 && (
                       <div className="text-[9px] sm:text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1 sm:px-1.5 py-0.5 rounded border border-emerald-500/20 truncate tabular-nums">
                         +${dayIncome.toLocaleString('en-US', { minimumFractionDigits: 0 })}
@@ -321,10 +323,10 @@ export default function CalendarPage() {
                     )}
                   </div>
 
-                  <div className="hidden sm:block text-[9px] text-slate-400 font-medium text-right tabular-nums truncate">
+                  <div className="hidden sm:block text-[9px] text-slate-400 font-medium text-right tabular-nums truncate w-full">
                     {activeTxs.length > 0 ? `${activeTxs.length} movs` : ''}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -499,26 +501,28 @@ export default function CalendarPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">Monto ($)</label>
+                  <label htmlFor="calendar-tx-amount" className="block text-xs font-medium text-slate-400 mb-1.5">Monto ($)</label>
                   <input
+                    id="calendar-tx-amount"
                     type="number"
                     step="0.01"
                     required
                     value={addTxAmount}
                     onChange={(e) => setAddTxAmount(e.target.value)}
                     placeholder="0.00"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 font-bold focus:outline-none focus:border-emerald-400 tabular-nums transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 tabular-nums transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">Descripción</label>
+                  <label htmlFor="calendar-tx-desc" className="block text-xs font-medium text-slate-400 mb-1.5">Descripción</label>
                   <input
+                    id="calendar-tx-desc"
                     type="text"
                     value={addTxDesc}
                     onChange={(e) => setAddTxDesc(e.target.value)}
                     placeholder="Ej. Supermercado, Factura Luz"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-xs focus:outline-none focus:border-emerald-400 transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A1128] border border-[#1E2B4D] text-slate-100 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus:border-emerald-400 transition-colors"
                   />
                 </div>
 

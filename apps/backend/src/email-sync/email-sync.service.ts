@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import {
   AccountType,
+  BankPromotionStatus,
+  BankPromotionType,
   EmailConnectionStatus,
   EmailSyncResultStatus,
   TransactionType,
@@ -21,6 +23,7 @@ import { ParentalControlHelper } from '../household/parental-control.helper';
 import {
   BankEmailParserService,
   ParsedBankEmailResult,
+  ParsedBankPromotionResult,
 } from './bank-email-parser.service';
 import { encryptSecret } from './email-crypto.util';
 import {
@@ -586,6 +589,92 @@ export class EmailSyncService {
     const receivedAt = rawMessage.date ? new Date(rawMessage.date) : new Date();
 
     if (!parsed.isBankingTransaction || !parsed.amount || !parsed.type) {
+      // Check if it is a bank promotional email (cashback, discounts, points, 0% installments)
+      const parsedPromo = this.parser.parseBankPromotion({
+        fromAddress: rawMessage.fromAddress,
+        fromName: rawMessage.fromName,
+        subject: rawMessage.subject,
+        textBody: rawMessage.textBody,
+        htmlBody: rawMessage.htmlBody,
+        date: rawMessage.date,
+        senderFilter: connection.senderFilter,
+      });
+
+      if (parsedPromo.isBankPromotion) {
+        const opp = await this.buildPromotionOpportunity(
+          connection.householdId,
+          parsedPromo,
+          connection.defaultAccountId,
+        );
+
+        const promotion = await this.upsertBankPromotion({
+          householdId: connection.householdId,
+          connectionId: connection.id,
+          messageId: cleanMessageId,
+          fromAddress: rawMessage.fromAddress,
+          subject: rawMessage.subject,
+          parsedPromo,
+          matchedAccount: opp.matchedAccount,
+          opportunityProposal: opp.opportunityProposal,
+          estimatedSavings: opp.estimatedSavings,
+        });
+
+        const promoLog = await this.prisma.emailSyncLog.create({
+          data: {
+            connectionId: connection.id,
+            householdId: connection.householdId,
+            messageId: cleanMessageId,
+            imapUid: rawMessage.uid ?? null,
+            fromAddress: rawMessage.fromAddress.slice(0, 250),
+            subject: (rawMessage.subject || '(Sin asunto)').slice(0, 250),
+            receivedAt,
+            snippet: parsedPromo.cleanSnippet,
+            status: EmailSyncResultStatus.PROMOTION_CAPTURED,
+            detectedAmount: opp.estimatedSavings ?? null,
+            detectedCurrency: parsedPromo.currency || opp.matchedAccount?.currency || null,
+            detectedMerchant: parsedPromo.merchant || null,
+            detectedBank: parsedPromo.bankName || null,
+            detectedLastFour: parsedPromo.lastFourDigits || null,
+            matchedAccountId: opp.matchedAccount?.id || null,
+          },
+        });
+
+        if (this.notificationsService) {
+          await this.notificationsService
+            .createNotification({
+              userId: connection.userId,
+              householdId: connection.householdId,
+              title: `Oportunidad bancaria: ${promotion.title}`,
+              body: promotion.opportunityProposal,
+              type: 'BANK_PROMOTION',
+              metadata: {
+                promotionId: promotion.id,
+                accountId: opp.matchedAccount?.id || null,
+              },
+            })
+            .catch((err) =>
+              this.logger.warn(`No se pudo crear notificación BANK_PROMOTION: ${err.message}`),
+            );
+        }
+
+        this.eventsGateway?.notifyHouseholdChange(
+          connection.householdId,
+          'bank_promotion',
+          'CREATE',
+          connection.userId,
+        );
+
+        return {
+          status: EmailSyncResultStatus.PROMOTION_CAPTURED,
+          promotion,
+          log: promoLog,
+          matchedAccount: opp.matchedAccount,
+          opportunityProposal: opp.opportunityProposal,
+          estimatedSavings: opp.estimatedSavings,
+          parsedPromotion: parsedPromo,
+        };
+      }
+
       const shouldRecordIgnored =
         Boolean(rawMessage.isFinancialSenderHint) ||
         parsed.isFinancialSender ||
@@ -881,6 +970,92 @@ export class EmailSyncService {
       senderFilter: connection?.senderFilter,
     });
 
+    // If not a real transaction, check if it is a bank promotional email
+    if (!parsed.isBankingTransaction || !parsed.amount || !parsed.type) {
+      const parsedPromo = this.parser.parseBankPromotion({
+        fromAddress: dto.fromAddress,
+        subject: dto.subject,
+        textBody: dto.body,
+        date: new Date(),
+        senderFilter: connection?.senderFilter,
+      });
+
+      if (parsedPromo.isBankPromotion) {
+        const opp = await this.buildPromotionOpportunity(
+          householdId,
+          parsedPromo,
+          connection?.defaultAccountId,
+        );
+
+        if (dto.dryRun) {
+          return {
+            dryRun: true,
+            kind: 'PROMOTION',
+            parsed,
+            parsedPromotion: parsedPromo,
+            matchedAccount: opp.matchedAccount
+              ? {
+                  id: opp.matchedAccount.id,
+                  name: opp.matchedAccount.name,
+                  type: opp.matchedAccount.type,
+                  currency: opp.matchedAccount.currency,
+                  lastFourDigits: opp.matchedAccount.lastFourDigits,
+                  institutionName: opp.matchedAccount.institutionName,
+                }
+              : null,
+            opportunityProposal: opp.opportunityProposal,
+            estimatedSavings: opp.estimatedSavings,
+          };
+        }
+
+        if (connection) {
+          const res = await this.processIncomingEmail(connection, {
+            messageId: `sim-promo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            fromAddress: dto.fromAddress,
+            subject: dto.subject,
+            textBody: dto.body,
+            date: new Date(),
+            isFinancialSenderHint: true,
+          });
+          return {
+            dryRun: false,
+            kind: 'PROMOTION',
+            ...res,
+          };
+        }
+
+        const promotion = await this.upsertBankPromotion({
+          householdId,
+          connectionId: null,
+          messageId: `sim-promo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          fromAddress: dto.fromAddress,
+          subject: dto.subject,
+          parsedPromo,
+          matchedAccount: opp.matchedAccount,
+          opportunityProposal: opp.opportunityProposal,
+          estimatedSavings: opp.estimatedSavings,
+        });
+
+        this.eventsGateway?.notifyHouseholdChange(
+          householdId,
+          'bank_promotion',
+          'CREATE',
+          userId,
+        );
+
+        return {
+          dryRun: false,
+          kind: 'PROMOTION',
+          status: EmailSyncResultStatus.PROMOTION_CAPTURED,
+          promotion,
+          matchedAccount: opp.matchedAccount,
+          opportunityProposal: opp.opportunityProposal,
+          estimatedSavings: opp.estimatedSavings,
+          parsedPromotion: parsedPromo,
+        };
+      }
+    }
+
     const matchedAccount = parsed.isBankingTransaction
       ? await this.matchAccountForEmail(
           householdId,
@@ -1008,5 +1183,343 @@ export class EmailSyncService {
       matchedCategory,
       parsed,
     };
+  }
+
+  /**
+   * Builds a personalized savings opportunity proposal by matching the user's real cards
+   * and analyzing the last 45 days of spending in the relevant category/merchant.
+   */
+  async buildPromotionOpportunity(
+    householdId: string,
+    parsedPromo: ParsedBankPromotionResult,
+    defaultAccountId?: string | null,
+  ) {
+    const pseudoParsed: ParsedBankEmailResult = {
+      isBankingTransaction: true,
+      isFinancialSender: true,
+      bankName: parsedPromo.bankName,
+      lastFourDigits: parsedPromo.lastFourDigits,
+      currency: parsedPromo.currency,
+      cardHint: parsedPromo.cardHint?.toLowerCase().includes('débito')
+        ? 'DEBIT_CARD'
+        : 'CREDIT_CARD',
+      transactionDate: new Date(),
+      cleanSnippet: parsedPromo.cleanSnippet,
+      confidence: parsedPromo.confidence,
+    };
+
+    const matchedAccount = await this.matchAccountForEmail(
+      householdId,
+      pseudoParsed,
+      defaultAccountId,
+    );
+
+    const sinceDate = new Date(Date.now() - 45 * 24 * 3600 * 1000);
+    const recentTxs = this.prisma.transaction?.findMany
+      ? await this.prisma.transaction.findMany({
+          where: {
+            householdId,
+            type: TransactionType.EXPENSE,
+            isVoided: false,
+            date: { gte: sinceDate },
+          },
+          include: {
+            category: true,
+          },
+        })
+      : [];
+
+    const categoryWord = (parsedPromo.categoryHint || '')
+      .toLowerCase()
+      .split(/[\s&]+/)
+      .find((w) => w.length >= 4);
+    const merchantWord = (parsedPromo.merchant || '').toLowerCase().trim();
+
+    let recentSpend45 = 0;
+    for (const tx of recentTxs || []) {
+      const catName = (tx.category?.name || '').toLowerCase();
+      const desc = (tx.description || '').toLowerCase();
+      const matchesMerchant = merchantWord.length >= 3 && desc.includes(merchantWord);
+      const matchesCategory =
+        Boolean(categoryWord) &&
+        (catName.includes(categoryWord!) || desc.includes(categoryWord!));
+      if (matchesMerchant || matchesCategory) {
+        recentSpend45 += Number(tx.amount || 0);
+      }
+    }
+
+    const recentMonthlySpend = Math.round(recentSpend45 * (30 / 45) * 100) / 100;
+    const baseSpend = recentMonthlySpend > 0 ? recentMonthlySpend : parsedPromo.minSpend || 120;
+
+    let estimatedSavings: number | undefined;
+    if (parsedPromo.benefitUnit === 'PERCENT' && parsedPromo.benefitValue) {
+      let est = (baseSpend * parsedPromo.benefitValue) / 100;
+      if (parsedPromo.maxBenefitCap && est > parsedPromo.maxBenefitCap) {
+        est = parsedPromo.maxBenefitCap;
+      }
+      estimatedSavings = Math.round(est * 100) / 100;
+    } else if (
+      parsedPromo.benefitUnit === 'FIXED' &&
+      parsedPromo.benefitValue &&
+      parsedPromo.promoType !== BankPromotionType.INSTALLMENTS
+    ) {
+      estimatedSavings = Math.round(parsedPromo.benefitValue * 100) / 100;
+    }
+
+    const curr = parsedPromo.currency || matchedAccount?.currency || 'USD';
+    const sym = curr === 'DOP' ? 'RD$' : curr === 'EUR' ? '€' : '$';
+    const cardLabel = matchedAccount
+      ? `${matchedAccount.name}${matchedAccount.lastFourDigits ? ` (•••• ${matchedAccount.lastFourDigits})` : ''}`
+      : parsedPromo.cardHint || 'tu tarjeta participante';
+
+    const parts: string[] = [`Usa ${cardLabel}`];
+
+    if (recentMonthlySpend > 0 && estimatedSavings) {
+      const target = parsedPromo.categoryHint || parsedPromo.merchant || 'esta categoría';
+      parts.push(
+        `gastaste ~${sym}${recentMonthlySpend.toFixed(0)} en ${target} recientemente; canalizando esas compras puedes ahorrar ~${sym}${estimatedSavings.toFixed(2)}.`,
+      );
+    } else if (parsedPromo.promoType === BankPromotionType.POINTS && parsedPromo.benefitValue) {
+      const target = parsedPromo.merchant || parsedPromo.categoryHint || 'compras participantes';
+      parts.push(`para multiplicar tus puntos ${parsedPromo.benefitValue}x en ${target}.`);
+    } else if (parsedPromo.promoType === BankPromotionType.INSTALLMENTS) {
+      parts.push(
+        `para diferir compras planificadas${parsedPromo.benefitValue ? ` hasta ${parsedPromo.benefitValue} cuotas` : ''} sin pagar intereses.`,
+      );
+    } else if (estimatedSavings) {
+      parts.push(
+        `y aprovecha hasta ${sym}${estimatedSavings.toFixed(2)} de beneficio estimado${parsedPromo.minSpend ? ` (compra mín. ${sym}${parsedPromo.minSpend.toFixed(0)})` : ''}.`,
+      );
+    } else {
+      parts.push(`en ${parsedPromo.merchant || parsedPromo.categoryHint || 'comercios participantes'} antes de que venza la oferta.`);
+    }
+
+    if (parsedPromo.maxBenefitCap && parsedPromo.benefitUnit === 'PERCENT') {
+      parts.push(`Tope máx.: ${sym}${parsedPromo.maxBenefitCap.toFixed(0)}.`);
+    }
+
+    if (parsedPromo.validUntil) {
+      const daysLeft = Math.ceil(
+        (parsedPromo.validUntil.getTime() - Date.now()) / (24 * 3600 * 1000),
+      );
+      if (daysLeft >= 0 && daysLeft <= 7) {
+        parts.push(daysLeft === 0 ? 'Vence hoy.' : `Vence en ${daysLeft} día(s).`);
+      }
+    }
+
+    return {
+      matchedAccount,
+      recentMonthlySpend,
+      estimatedSavings,
+      opportunityProposal: parts.join(' — ').replace(' — ', ': '),
+    };
+  }
+
+  private async upsertBankPromotion(params: {
+    householdId: string;
+    connectionId: string | null;
+    messageId: string;
+    fromAddress: string;
+    subject: string;
+    parsedPromo: ParsedBankPromotionResult;
+    matchedAccount: any | null;
+    opportunityProposal: string;
+    estimatedSavings?: number;
+  }) {
+    const data = {
+      householdId: params.householdId,
+      connectionId: params.connectionId,
+      accountId: params.matchedAccount?.id || null,
+      messageId: params.messageId.slice(0, 250),
+      bankName: (params.parsedPromo.bankName || 'Tu Banco').slice(0, 100),
+      title: (params.parsedPromo.title || params.subject || 'Promoción Bancaria').slice(0, 160),
+      merchant: params.parsedPromo.merchant?.slice(0, 120) || null,
+      categoryHint: params.parsedPromo.categoryHint || null,
+      promoType: params.parsedPromo.promoType || BankPromotionType.CASHBACK,
+      benefitValue: params.parsedPromo.benefitValue ?? null,
+      benefitUnit: params.parsedPromo.benefitUnit || 'PERCENT',
+      maxBenefitCap: params.parsedPromo.maxBenefitCap ?? null,
+      minSpend: params.parsedPromo.minSpend ?? null,
+      currency: params.parsedPromo.currency || params.matchedAccount?.currency || 'USD',
+      cardHint: params.parsedPromo.cardHint || null,
+      opportunityProposal: params.opportunityProposal,
+      estimatedSavings: params.estimatedSavings ?? null,
+      validUntil: params.parsedPromo.validUntil || null,
+      rawSnippet: params.parsedPromo.cleanSnippet || null,
+      sourceSubject: (params.subject || '').slice(0, 250),
+      sourceFrom: (params.fromAddress || '').slice(0, 250),
+      status: BankPromotionStatus.ACTIVE,
+    };
+
+    if (this.prisma.bankPromotion?.upsert) {
+      return this.prisma.bankPromotion.upsert({
+        where: {
+          householdId_messageId: {
+            householdId: params.householdId,
+            messageId: data.messageId,
+          },
+        },
+        update: {},
+        create: data,
+        include: {
+          account: {
+            select: {
+              id: true,
+              name: true,
+              type: true,
+              currency: true,
+              institutionName: true,
+              lastFourDigits: true,
+            },
+          },
+        },
+      });
+    }
+
+    return this.prisma.bankPromotion.create({
+      data,
+      include: {
+        account: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            currency: true,
+            institutionName: true,
+            lastFourDigits: true,
+          },
+        },
+      },
+    });
+  }
+
+  async getPromotions(
+    householdId: string,
+    userId: string,
+    statusFilter: 'ACTIVE' | 'ALL' = 'ACTIVE',
+  ) {
+    await this.assertAdultUser(householdId, userId);
+
+    // Auto-expire past-due active promotions
+    if (this.prisma.bankPromotion?.updateMany) {
+      await this.prisma.bankPromotion
+        .updateMany({
+          where: {
+            householdId,
+            status: BankPromotionStatus.ACTIVE,
+            validUntil: { lt: new Date() },
+          },
+          data: { status: BankPromotionStatus.EXPIRED },
+        })
+        .catch(() => {});
+    }
+
+    return this.prisma.bankPromotion.findMany({
+      where: {
+        householdId,
+        ...(statusFilter === 'ALL' ? {} : { status: BankPromotionStatus.ACTIVE }),
+      },
+      include: {
+        account: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            currency: true,
+            institutionName: true,
+            lastFourDigits: true,
+          },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }],
+      take: 30,
+    });
+  }
+
+  async updatePromotionStatus(
+    householdId: string,
+    userId: string,
+    id: string,
+    status: BankPromotionStatus,
+  ) {
+    await this.assertAdultUser(householdId, userId);
+    const existing = await this.prisma.bankPromotion.findFirst({
+      where: { id, householdId },
+    });
+    if (!existing) {
+      throw new NotFoundException('Promoción bancaria no encontrada');
+    }
+
+    const updated = await this.prisma.bankPromotion.update({
+      where: { id: existing.id },
+      data: { status },
+      include: {
+        account: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            currency: true,
+            institutionName: true,
+            lastFourDigits: true,
+          },
+        },
+      },
+    });
+
+    this.eventsGateway?.notifyHouseholdChange(
+      householdId,
+      'bank_promotion',
+      'UPDATE',
+      userId,
+    );
+    return updated;
+  }
+
+  async createPromotionReminder(householdId: string, userId: string, id: string) {
+    await this.assertAdultUser(householdId, userId);
+    const promo = await this.prisma.bankPromotion.findFirst({
+      where: { id, householdId },
+    });
+    if (!promo) {
+      throw new NotFoundException('Promoción bancaria no encontrada');
+    }
+
+    const now = Date.now();
+    let dueDate = new Date(now + 2 * 24 * 3600 * 1000);
+    if (promo.validUntil && promo.validUntil.getTime() > now + 24 * 3600 * 1000) {
+      dueDate = new Date(promo.validUntil.getTime() - 24 * 3600 * 1000);
+    }
+
+    const reminder = await this.prisma.reminder.create({
+      data: {
+        householdId,
+        title: `Aprovechar promo: ${promo.title}`.slice(0, 120),
+        amount: Number(promo.minSpend || promo.estimatedSavings || 0),
+        dueDate,
+        isPaid: false,
+      },
+    });
+
+    this.eventsGateway?.notifyHouseholdChange(householdId, 'reminder', 'CREATE', userId);
+    return reminder;
+  }
+
+  async deletePromotion(householdId: string, userId: string, id: string) {
+    await this.assertAdultUser(householdId, userId);
+    const existing = await this.prisma.bankPromotion.findFirst({
+      where: { id, householdId },
+    });
+    if (!existing) {
+      throw new NotFoundException('Promoción bancaria no encontrada');
+    }
+    await this.prisma.bankPromotion.delete({ where: { id: existing.id } });
+    this.eventsGateway?.notifyHouseholdChange(
+      householdId,
+      'bank_promotion',
+      'DELETE',
+      userId,
+    );
+    return { success: true, id: existing.id };
   }
 }

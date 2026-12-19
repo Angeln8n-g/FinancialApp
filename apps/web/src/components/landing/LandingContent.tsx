@@ -133,7 +133,7 @@ const COURSE_MODULES: CourseModulePreview[] = [
     durationMinutes: 25,
     audioMinutes: 7,
     level: 'Inicial',
-    imageSrc: '/images/curso/guias/01-diagnostico-y-cuentas.jpg',
+    imageSrc: '/images/curso/guias/01-diagnostico-y-cuentas.webp',
   },
   {
     order: '02',
@@ -143,7 +143,7 @@ const COURSE_MODULES: CourseModulePreview[] = [
     durationMinutes: 25,
     audioMinutes: 7,
     level: 'Inicial',
-    imageSrc: '/images/curso/guias/02-registro-de-movimientos.jpg',
+    imageSrc: '/images/curso/guias/02-registro-de-movimientos.webp',
   },
   {
     order: '03',
@@ -153,7 +153,7 @@ const COURSE_MODULES: CourseModulePreview[] = [
     durationMinutes: 30,
     audioMinutes: 7,
     level: 'Intermedio',
-    imageSrc: '/images/curso/guias/03-presupuestos-y-disponible-hoy.jpg',
+    imageSrc: '/images/curso/guias/03-presupuestos-y-disponible-hoy.webp',
   },
   {
     order: '04',
@@ -163,7 +163,7 @@ const COURSE_MODULES: CourseModulePreview[] = [
     durationMinutes: 25,
     audioMinutes: 7,
     level: 'Intermedio',
-    imageSrc: '/images/curso/guias/04-fondo-de-emergencia-y-metas.jpg',
+    imageSrc: '/images/curso/guias/04-fondo-de-emergencia-y-metas.webp',
   },
   {
     order: '05',
@@ -173,7 +173,7 @@ const COURSE_MODULES: CourseModulePreview[] = [
     durationMinutes: 25,
     audioMinutes: 7,
     level: 'Intermedio',
-    imageSrc: '/images/curso/guias/05-suscripciones-y-calendario.jpg',
+    imageSrc: '/images/curso/guias/05-suscripciones-y-calendario.webp',
   },
   {
     order: '06',
@@ -183,7 +183,7 @@ const COURSE_MODULES: CourseModulePreview[] = [
     durationMinutes: 30,
     audioMinutes: 7,
     level: 'Intermedio',
-    imageSrc: '/images/curso/guias/06-gestion-de-deudas.jpg',
+    imageSrc: '/images/curso/guias/06-gestion-de-deudas.webp',
   },
   {
     order: '07',
@@ -193,7 +193,7 @@ const COURSE_MODULES: CourseModulePreview[] = [
     durationMinutes: 30,
     audioMinutes: 7,
     level: 'Avanzado',
-    imageSrc: '/images/curso/guias/07-finanzas-familiares-y-educacion-infantil.jpg',
+    imageSrc: '/images/curso/guias/07-finanzas-familiares-y-educacion-infantil.webp',
   },
   {
     order: '08',
@@ -203,7 +203,7 @@ const COURSE_MODULES: CourseModulePreview[] = [
     durationMinutes: 30,
     audioMinutes: 8,
     level: 'Avanzado',
-    imageSrc: '/images/curso/guias/08-patrimonio-proyeccion-y-privacidad.jpg',
+    imageSrc: '/images/curso/guias/08-patrimonio-proyeccion-y-privacidad.webp',
   },
 ];
 
@@ -596,6 +596,10 @@ export default function LandingContent() {
                     <img
                       src={mod.imageSrc}
                       alt={`Módulo ${mod.order}: ${mod.title}`}
+                      width={1200}
+                      height={675}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                     <span
