@@ -548,8 +548,9 @@ export class EmailImapWorkerService implements OnModuleInit, OnModuleDestroy {
       try {
         const sinceDate = new Date(Date.now() - lookbackHours * 3600 * 1000);
         const searchResult = await client.search({ since: sinceDate }, { uid: true });
+        const maxMessages = lookbackHours > 24 ? 100 : 40;
         const uids = Array.isArray(searchResult)
-          ? searchResult.slice(-40)
+          ? searchResult.slice(-maxMessages)
           : [];
 
         if (uids.length > 0) {

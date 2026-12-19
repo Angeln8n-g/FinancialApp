@@ -16,6 +16,9 @@ import {
   Layers,
   Award,
   Gift,
+  RefreshCw,
+  FlaskConical,
+  Mail,
 } from 'lucide-react';
 
 export interface BankPromotionItem {
@@ -52,6 +55,12 @@ interface BankPromotionsBannerProps {
   promotions: BankPromotionItem[];
   onUpdateStatus: (id: string, status: 'USED' | 'DISMISSED') => Promise<void>;
   onCreateReminder: (id: string) => Promise<void>;
+  hasLiveEmailSync?: boolean;
+  scanningPromos?: boolean;
+  scanFeedback?: string | null;
+  onScanPromotions?: () => Promise<void>;
+  onOpenSimulator?: () => void;
+  onOpenEmailConnect?: () => void;
 }
 
 function getCurrencySymbol(currency?: string | null) {
@@ -119,14 +128,117 @@ export default function BankPromotionsBanner({
   promotions,
   onUpdateStatus,
   onCreateReminder,
+  hasLiveEmailSync = false,
+  scanningPromos = false,
+  scanFeedback = null,
+  onScanPromotions,
+  onOpenSimulator,
+  onOpenEmailConnect,
 }: BankPromotionsBannerProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedPromo, setSelectedPromo] = useState<BankPromotionItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reminderDoneId, setReminderDoneId] = useState<string | null>(null);
+  const [radarDismissed, setRadarDismissed] = useState(false);
 
+  // Empty state: render visible Opportunity Radar strip so feature is always discoverable
   if (!promotions || promotions.length === 0) {
-    return null;
+    if (radarDismissed) return null;
+
+    return (
+      <section
+        data-gsap="reveal"
+        aria-label="Radar de promociones bancarias por correo"
+        className="mint-card relative overflow-hidden px-4 py-3.5 sm:px-5 border border-[var(--primary-border)]"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--primary)]/50 to-transparent"
+        />
+
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0">
+          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-xl bg-[var(--primary-muted)] border border-[var(--primary-border)] flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 text-[var(--primary)] shrink-0" />
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs sm:text-[13px] font-bold text-slate-100">
+                  Oportunidades y Promociones Bancarias
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                    hasLiveEmailSync
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-[var(--primary-muted)] text-[var(--primary-text)] border-[var(--primary-border)]'
+                  }`}
+                >
+                  {hasLiveEmailSync && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  )}
+                  {hasLiveEmailSync ? 'Escuchando promociones' : 'Radar de Promociones'}
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {scanFeedback
+                  ? scanFeedback
+                  : hasLiveEmailSync
+                  ? 'Aún no hay ofertas activas capturadas. Escanea los últimos 7 días de tu correo para detectar cashback o descuentos de tus bancos.'
+                  : 'Conecta tu correo bancario para capturar promociones de cashback, descuentos y puntos con propuestas personalizadas de ahorro.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {hasLiveEmailSync && onScanPromotions ? (
+              <button
+                type="button"
+                disabled={scanningPromos}
+                onClick={onScanPromotions}
+                className="px-3 py-1.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-60 transition-colors"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${scanningPromos ? 'animate-spin' : ''}`} />
+                <span>{scanningPromos ? 'Escaneando...' : 'Escanear últimos 7 días'}</span>
+              </button>
+            ) : (
+              onOpenEmailConnect && (
+                <button
+                  type="button"
+                  onClick={onOpenEmailConnect}
+                  className="px-3 py-1.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  <span>Conectar Correo</span>
+                </button>
+              )
+            )}
+
+            {onOpenSimulator && (
+              <button
+                type="button"
+                onClick={onOpenSimulator}
+                className="px-3 py-1.5 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] border border-[#1E2B4D] text-slate-200 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+              >
+                <FlaskConical className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Probar con Simulador</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setRadarDismissed(true)}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-[#162347] transition-colors cursor-pointer"
+              title="Ocultar por ahora"
+              aria-label="Ocultar radar de promociones"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   const safeIndex = activeIndex % promotions.length;
@@ -250,6 +362,19 @@ export default function BankPromotionsBanner({
 
           {/* Right: Actions & Carousel Controls */}
           <div className="flex flex-wrap items-center gap-2 shrink-0 lg:justify-end">
+            {hasLiveEmailSync && onScanPromotions && (
+              <button
+                type="button"
+                disabled={scanningPromos}
+                onClick={onScanPromotions}
+                className="px-2.5 py-2 rounded-xl bg-[#162347] hover:bg-[#1D2D5A] border border-[#1E2B4D] text-slate-200 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-60 transition-colors"
+                title="Escanear correos de los últimos 7 días en busca de nuevas promociones"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${scanningPromos ? 'animate-spin' : ''}`} />
+                <span>Escanear 7d</span>
+              </button>
+            )}
+
             {promotions.length > 1 && (
               <div className="inline-flex items-center gap-1 bg-[#0A1128] border border-[#1E2B4D] rounded-xl p-1">
                 <button

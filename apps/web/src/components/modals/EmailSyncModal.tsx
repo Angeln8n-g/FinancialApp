@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Mail,
   X,
@@ -34,6 +34,8 @@ interface EmailSyncModalProps {
   onClose: () => void;
   accounts: any[];
   onSynced?: () => void;
+  initialTab?: 'connect' | 'logs' | 'simulate';
+  initialSimTemplate?: 'PURCHASE' | 'WITHDRAWAL' | 'DEPOSIT' | 'PROMO';
 }
 
 interface ProviderPreset {
@@ -124,8 +126,11 @@ export default function EmailSyncModal({
   onClose,
   accounts,
   onSynced,
+  initialTab = 'connect',
+  initialSimTemplate,
 }: EmailSyncModalProps) {
-  const [activeTab, setActiveTab] = useState<'connect' | 'logs' | 'simulate'>('connect');
+  const [activeTab, setActiveTab] = useState<'connect' | 'logs' | 'simulate'>(initialTab);
+  const wasOpenRef = useRef(false);
   const [presets, setPresets] = useState<ProviderPreset[]>(DEFAULT_PRESETS);
   const [connections, setConnections] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
@@ -184,10 +189,24 @@ export default function EmailSyncModal({
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
-    setFeedback(null);
-    loadAll();
-  }, [isOpen, loadAll]);
+    if (isOpen && !wasOpenRef.current) {
+      setFeedback(null);
+      setActiveTab(initialTab);
+      if (initialSimTemplate === 'PROMO') {
+        const sampleAcc = configuredBankAccounts[0] || adultAccounts[0];
+        const sampleDigits = sampleAcc?.lastFourDigits || '4521';
+        const sampleBank = sampleAcc?.institutionName || 'Banco Popular';
+        setSimPreview(null);
+        setSimFrom('promociones@banca.com');
+        setSimSubject('20% de Cashback en Supermercado Nacional');
+        setSimBody(
+          `${sampleBank} premia tus compras con tu Tarjeta de Crédito Visa *${sampleDigits}.\nDisfruta 20% de Cashback en Supermercado Nacional.\nCompra mínima: $40.00 USD\nTope máximo: $60.00 USD\nVálido hasta el 31 de diciembre de 2026.`,
+        );
+      }
+      loadAll();
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen, initialTab, initialSimTemplate, loadAll, adultAccounts, configuredBankAccounts]);
 
   useEffect(() => {
     if (adultAccounts.length > 0 && !defaultAccountId) {

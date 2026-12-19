@@ -101,8 +101,12 @@ export default function DashboardPage() {
   const [showImportModal, setShowImportModal] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [showEmailSyncModal, setShowEmailSyncModal] = useState(false);
+  const [emailModalInitialTab, setEmailModalInitialTab] = useState<'connect' | 'logs' | 'simulate'>('connect');
+  const [emailModalInitialTemplate, setEmailModalInitialTemplate] = useState<'PURCHASE' | 'WITHDRAWAL' | 'DEPOSIT' | 'PROMO' | undefined>(undefined);
   const [emailConnections, setEmailConnections] = useState<any[]>([]);
   const [bankPromotions, setBankPromotions] = useState<BankPromotionItem[]>([]);
+  const [scanningPromos, setScanningPromos] = useState(false);
+  const [promoScanFeedback, setPromoScanFeedback] = useState<string | null>(null);
   const [txInitialType, setTxInitialType] = useState<'EXPENSE' | 'INCOME' | 'TRANSFER'>('EXPENSE');
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showEditAccountModal, setShowEditAccountModal] = useState(false);
@@ -360,6 +364,53 @@ export default function DashboardPage() {
       method: 'POST',
     });
     await fetchData();
+  };
+
+  const handleScanPromotions = async () => {
+    const activeConn =
+      emailConnections.find(
+        (c) => c.isActive && (c.status === 'IDLE_LISTENING' || c.status === 'CONNECTED'),
+      ) || emailConnections[0];
+    if (!activeConn) {
+      setEmailModalInitialTab('connect');
+      setEmailModalInitialTemplate(undefined);
+      setShowEmailSyncModal(true);
+      return;
+    }
+
+    setScanningPromos(true);
+    setPromoScanFeedback(null);
+    try {
+      const res = await apiFetch(`/api/email-sync/connections/${activeConn.id}/sync-now`, {
+        method: 'POST',
+        body: JSON.stringify({ lookbackHours: 168 }),
+      });
+      const promoCount = Number(res?.promotionsCount || 0);
+      const txCount = Number(res?.processedCount || 0);
+      const scanned = Number(res?.scannedCount || 0);
+      setPromoScanFeedback(
+        promoCount > 0
+          ? `Se detectaron ${promoCount} promociones bancarias en ${scanned} correos revisados.`
+          : `Se revisaron ${scanned} correos de los últimos 7 días (${txCount} movimientos, 0 promociones nuevas).`,
+      );
+      await fetchData();
+    } catch (err: any) {
+      setPromoScanFeedback(err?.message || 'No se pudieron escanear los correos recientes.');
+    } finally {
+      setScanningPromos(false);
+    }
+  };
+
+  const openEmailConnectModal = () => {
+    setEmailModalInitialTab('connect');
+    setEmailModalInitialTemplate(undefined);
+    setShowEmailSyncModal(true);
+  };
+
+  const openPromoSimulatorModal = () => {
+    setEmailModalInitialTab('simulate');
+    setEmailModalInitialTemplate('PROMO');
+    setShowEmailSyncModal(true);
   };
 
   const handleCreateReminder = async (data: any) => {
@@ -1280,7 +1331,7 @@ export default function DashboardPage() {
           hasLiveEmailSync={emailConnections.some(
             (c) => c.isActive && (c.status === 'IDLE_LISTENING' || c.status === 'CONNECTED'),
           )}
-          onOpenEmailSync={() => setShowEmailSyncModal(true)}
+          onOpenEmailSync={openEmailConnectModal}
           onOpenModal={(type) => {
             setTxInitialType(type);
             setShowTxModal(true);
@@ -1292,6 +1343,14 @@ export default function DashboardPage() {
           promotions={bankPromotions}
           onUpdateStatus={handleUpdatePromotionStatus}
           onCreateReminder={handleCreatePromotionReminder}
+          hasLiveEmailSync={emailConnections.some(
+            (c) => c.isActive && (c.status === 'IDLE_LISTENING' || c.status === 'CONNECTED'),
+          )}
+          scanningPromos={scanningPromos}
+          scanFeedback={promoScanFeedback}
+          onScanPromotions={handleScanPromotions}
+          onOpenSimulator={openPromoSimulatorModal}
+          onOpenEmailConnect={openEmailConnectModal}
         />
 
         {/* 📊 KPI Cards */}
@@ -1695,9 +1754,14 @@ export default function DashboardPage() {
       {showEmailSyncModal && (
         <EmailSyncModal
           isOpen={showEmailSyncModal}
-          onClose={() => setShowEmailSyncModal(false)}
+          onClose={() => {
+            setShowEmailSyncModal(false);
+            setEmailModalInitialTemplate(undefined);
+          }}
           accounts={accounts}
           onSynced={fetchData}
+          initialTab={emailModalInitialTab}
+          initialSimTemplate={emailModalInitialTemplate}
         />
       )}
     </div>

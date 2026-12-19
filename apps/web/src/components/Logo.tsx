@@ -109,7 +109,7 @@ export default function Logo({
                 </span>
                 <span
                   className={`${badgeSizes[size]} ${
-                    compactBadge ? 'hidden 2xl:inline-flex' : 'inline-flex'
+                    compactBadge ? 'hidden' : 'inline-flex'
                   } font-semibold rounded-md bg-[var(--primary-muted)] text-[var(--primary-text)] border border-[var(--primary-border)] tracking-wider leading-none`}
                 >
                   HOGAR

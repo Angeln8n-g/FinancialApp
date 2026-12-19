@@ -488,7 +488,7 @@ function HouseholdSelector({
         className={`${
           compact
             ? 'inline-flex w-full justify-center'
-            : 'hidden xl:inline-flex max-w-[125px] 2xl:max-w-[165px]'
+            : 'hidden xl:inline-flex max-w-[115px] 2xl:max-w-[130px]'
         } items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--primary-muted)] border border-[var(--primary-border)] text-[11px] text-[var(--primary-text)] font-medium whitespace-nowrap shrink-0`}
         title={currentHousehold?.name || 'Hogar'}
       >
@@ -504,7 +504,7 @@ function HouseholdSelector({
         value={currentHousehold?.id || ''}
         onChange={(e) => handleSwitchHousehold(e.target.value)}
         className={`${
-          compact ? 'w-full' : 'max-w-[125px] 2xl:max-w-[165px]'
+          compact ? 'w-full' : 'max-w-[115px] 2xl:max-w-[130px]'
         } px-2.5 py-1 pr-6 rounded-lg bg-[#162347] border border-[var(--primary-border)] text-[11px] text-[var(--primary-text)] font-medium focus:outline-none focus:border-[var(--primary)] cursor-pointer appearance-none whitespace-nowrap truncate`}
       >
         {availableHouseholds.map((h) => (
@@ -633,8 +633,8 @@ export default function Navbar({
             : 'border-b border-[#1E2B4D] bg-[#101A36]'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-2 xl:gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-2 xl:gap-2.5 min-w-0">
             <Link href="/dashboard" className="flex items-center gap-2 shrink-0 min-w-0">
               <Logo
                 size="sm"
@@ -652,7 +652,7 @@ export default function Navbar({
             {/* Desktop Navigation Links */}
             <nav
               ref={navRef}
-              className={`relative hidden lg:flex items-center gap-0.5 xl:gap-1 pl-2.5 xl:pl-3 min-w-0 shrink-0 ${
+              className={`relative hidden lg:flex items-center gap-0.5 xl:gap-1 pl-2 xl:pl-2.5 min-w-0 shrink-0 ${
                 isChildAccount ? 'border-l-2 border-sky-200' : 'border-l border-[var(--border)]'
               }`}
             >
@@ -671,7 +671,7 @@ export default function Navbar({
                     key={link.href}
                     href={link.href}
                     data-nav-active={isActive ? 'true' : 'false'}
-                    className={`relative z-10 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs xl:text-[12.5px] font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                    className={`relative z-10 px-2 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                       isChildAccount
                         ? isActive
                           ? 'kids-nav-active'
@@ -763,7 +763,7 @@ export default function Navbar({
                 >
                   <User className="w-4 h-4" />
                 </div>
-                <div className="hidden xl:flex flex-col min-w-0 max-w-[120px] 2xl:max-w-[155px]">
+                <div className="hidden xl:flex flex-col min-w-0 max-w-[110px] 2xl:max-w-[135px]">
                   <p
                     className={`text-xs font-bold leading-tight truncate whitespace-nowrap transition-colors ${
                       isChildAccount
